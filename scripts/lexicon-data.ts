@@ -1068,4 +1068,189 @@ export const LEXICON = `
 رَدِّدْ ; reddid ; tekrar et, tekrarla ; repeat ; f ; n=Mazisi: رَدَّدَ (raddada) tekrarladı.
 اُنْظُرْ إِلَى الصُّورَةِ وَأَجِبْ ; unzur ile's-sûrati ve ecib ; resme bak ve cevap ver ; look at the picture and answer ; k
 اِسْتَمِعْ وَلَاحِظِ الْفَرْقَ ; istemi‘ ve lâhızi'l-fark ; dinle ve farka dikkat et ; listen and notice the difference ; k
+
+# İş (kitaptan: Silsiletü'l-Lisan Arapçaya Giriş 1, 5. ders)
+أَعْمَلُ ; a‘melu ; çalışıyorum ; I work ; f ; n=Mazisi: عَمِلَ (‘amile) çalıştı.
+تَعْمَلُ ; ta‘melu ; çalışıyorsun, o (kadın) çalışıyor ; you work, she works ; f ; n=Mazisi: عَمِلَ (‘amile) çalıştı.
+يَعْمَلُ ; ya‘melu ; çalışıyor ; he works ; f ; n=Mazisi: عَمِلَ (‘amile) çalıştı.
+مُدِيرَة ; mudîra ; müdire, yönetici (kadın) ; manager (f.) ; i
+مَاهِر ; mâhir ; usta, becerikli ; skilled ; s
+بِجِدٍّ ; bi-ciddin ; ciddiyetle, gayretle ; diligently ; zf
+مَاذَا عَنْكَ ; mâzâ ‘anke ; ya sen, senden ne haber ; what about you ; k
+مُبَرْمِج حَاسُوب ; mubermicu hâsûb ; bilgisayar programcısı ; computer programmer ; i
+أَبْنِي ; ebnî ; inşa ediyorum, yapıyorum ; I build ; f ; n=Mazisi: بَنَى (benâ) inşa etti.
+تَذْهَبُ ; tezhebu ; gidiyorsun ; you go ; f ; n=Mazisi: ذَهَبَ (zehebe) gitti.
+ثَلَاث ; selâs ; üç (dişil isimlerle) ; three ; i ; n=ثَلَاثُ لُغَاتٍ: üç dil.
+تُحِبُّ ; tuhibbu ; seviyorsun ; you love ; f ; n=Mazisi: أَحَبَّ (ehabbe) sevdi.
+أَدَوَاتُ الِاسْتِفْهَامِ ; edevâtu'l-istifhâm ; soru edatları ; question words ; k ; n=كَيْفَ، لِمَاذَا، مَاذَا، هَلْ، أَيْنَ، مَتَى، كَمْ، أَيّ، مَنْ، مَا
+يَبْدَأُ ; yebde'u ; başlıyor ; it begins ; f ; n=Mazisi: بَدَأَ (bede'e) başladı.
+صِلْ ; sıl ; birleştir, eşleştir ; match ; f
+تَسْكُنُ ; teskunu ; oturuyorsun, yaşıyorsun ; you live ; f ; n=Mazisi: سَكَنَ (sekene) oturdu.
+عِنْدَكَ ; ‘indeke ; sende var ; you have ; h ; n=عِنْدِي: bende var.
+تَتَعَلَّمُ ; teteallemu ; öğreniyorsun ; you learn ; f ; n=Mazisi: تَعَلَّمَ (te‘alleme) öğrendi.
+وَالِد ; vâlid ; baba ; father ; i ; n=وَالِدَانِ: anne baba.
+وَالِدَة ; vâlide ; anne ; mother ; i
+يَنْتَهِي ; yentehî ; bitiyor ; it ends ; f ; n=Mazisi: اِنْتَهَى (intehâ) bitti.
+تُرِيدُ ; turîdu ; istiyorsun ; you want ; f ; n=Mazisi: أَرَادَ (erâde) istedi.
+تَجْلِسُ ; teclisu ; oturuyorsun ; you sit ; f ; n=Mazisi: جَلَسَ (celese) oturdu.
+شُرْطِيُّ مُرُورٍ ; şurtiyyu murûr ; trafik polisi ; traffic policeman ; i
+بَعْدَ الظُّهْرِ ; ba‘de'z-zuhr ; öğleden sonra ; in the afternoon ; k
+قَبْلَ الظُّهْرِ ; kable'z-zuhr ; öğleden önce ; before noon ; k
+ضَابِط ; dâbit ; subay ; officer ; i
+زَرَعَ ; zera‘a ; ekti, dikti ; he planted ; f ; mu=يَزْرَعُ/yezra‘u
+يَصْنَعُ ; yesna‘u ; yapıyor, imal ediyor ; he makes ; f ; n=Mazisi: صَنَعَ (sana‘a) yaptı.
+يَحْمِلُ ; yahmilu ; taşıyor ; he carries ; f ; n=Mazisi: حَمَلَ (hamele) taşıdı.
+مَاذَا تَدْرُسُ ; mâzâ tedrusu ; ne okuyorsun ; what do you study ; k
+لِمَاذَا تَدْرُسُ الْعَرَبِيَّةَ ; limâzâ tedrusu'l-‘arabiyye ; neden Arapça öğreniyorsun ; why do you study Arabic ; k
+لِأَنِّي أُحِبُّهَا ; li-ennî uhibbuhâ ; çünkü onu seviyorum ; because I love it ; k
+أَيْنَ تَدْرُسُ الْعَرَبِيَّةَ ; eyne tedrusu'l-‘arabiyye ; Arapçayı nerede öğreniyorsun ; where do you study Arabic ; k
+مَتَى تَذْهَبُ إِلَى الْمَعْهَدِ ; metâ tezhebu ile'l-ma‘hed ; kursa ne zaman gidiyorsun ; when do you go to the institute ; k
+أَيُّ لُغَةٍ تُحِبُّ ; eyyu luğatin tuhibbu ; hangi dili seviyorsun ; which language do you like ; k
+مَنْ مُعَلِّمُكَ ; men mu‘allimuke ; öğretmenin kim ; who is your teacher ; k
+مَاذَا يَعْمَلُ وَالِدُكَ ; mâzâ ya‘melu vâliduke ; baban ne iş yapıyor ; what does your father do ; k
+اُنْظُرْ إِلَى الْجُمَلِ الْآتِيَةِ ; unzur ile'l-cumeli'l-âtiye ; aşağıdaki cümlelere bak ; look at the following sentences ; k
+صِلْ بَيْنَ أَدَاةِ الِاسْتِفْهَامِ وَمَا يُنَاسِبُهَا ; sıl beyne edâti'l-istifhâmi ve mâ yunâsibuhâ ; soru edatını uygun olanla eşleştir ; match the question word with what fits it ; k
+اُكْتُبْ أَدَاةَ الِاسْتِفْهَامِ الْمُنَاسِبَةَ فِي الْفَرَاغِ ; uktub edâte'l-istifhâmi'l-munâsibete fi'l-ferâğ ; boşluğa uygun soru edatını yaz ; write the suitable question word in the blank ; k
+صِلْ بَيْنَ الْكَلِمَةِ وَالصُّورَةِ ; sıl beyne'l-kelimeti ve's-sûra ; kelimeyle resmi eşleştir ; match the word and the picture ; k
+
+# İletişim (kitaptan: Silsiletü'l-Lisan Arapçaya Giriş 1, 6. ders)
+الِاتِّصَالَات ; el-ittisâlât ; iletişim ; communications ; i
+جِهَاز ; cihâz ; cihaz, alet ; device ; i
+أَتَحَدَّثُ ; etehaddesu ; konuşuyorum, sohbet ediyorum ; I talk ; f ; n=Mazisi: تَحَدَّثَ (tehaddese) konuştu.
+شَبَكَة ; şebeke ; ağ, şebeke, internet ; network ; i
+بِالتَّأْكِيدِ ; bi't-te'kîd ; elbette, kesinlikle ; certainly ; zf
+أَسْتَطِيعُ ; estatî‘u ; -ebilirim, yapabilirim ; I can ; f ; n=Mazisi: اِسْتَطَاعَ (istetâ‘a) başardı.
+مُشْتَرٍ ; muşterin ; alıcı, müşteri ; buyer ; i ; n=Belirli hâli: الْمُشْتَرِي (el-muşterî).
+أَشْتَرِي ; eşterî ; satın alıyorum ; I buy ; f ; n=Mazisi: اِشْتَرَى (iştera) satın aldı.
+حَدِيث ; hadîs ; yeni, modern ; modern ; s
+مَا رَأْيُكَ ; mâ ra'yuke ; ne düşünüyorsun, sence ; what do you think ; k
+ضَمَان ; damân ; garanti ; warranty ; i
+مَحَلّ ; mahall ; dükkân, mağaza ; shop ; i
+مُمْتَاز ; mumtâz ; mükemmel, harika ; excellent ; s
+أَرْجُو ; ercû ; rica ederim, umarım ; please, I hope ; f ; n=أَرْجُو أَنْ تُرْسِلَ: göndermeni rica ederim.
+سَآخُذُهُ ; se'âhuzuhû ; onu alacağım ; I will take it ; k
+غَالِي الثَّمَنِ ; ğâli's-semen ; pahalı ; expensive ; k
+تَكْتُبُ ; tektubu ; yazıyor (kadın), yazıyorsun ; she writes, you write ; f ; n=Mazisi: كَتَبَ (ketebe) yazdı.
+يَقْرَأُ ; yakra'u ; okuyor ; he reads ; f ; n=Mazisi: قَرَأَ (kara'e) okudu.
+يَوْمِيًّا ; yevmiyyen ; her gün ; daily ; zf
+إِلِكْتُرُونِيَّات ; iliktrûniyyât ; elektronik eşyalar ; electronics ; i
+أَكْرَهُ ; ekrahu ; sevmiyorum, nefret ediyorum ; I hate ; f ; n=Mazisi: كَرِهَ (kerihe) sevmedi.
+صِلِ الْكَلِمَاتِ الْآتِيَةَ بِالصُّورَةِ الْمُنَاسِبَةِ ; sılı'l-kelimâti'l-âtiye bi's-sûreti'l-munâsibe ; aşağıdaki kelimeleri uygun resimle eşleştir ; match the following words with the suitable picture ; k
+
+# Aile (kitaptan: Silsiletü'l-Lisan Arapçaya Giriş 1, 7. ders)
+عَائِلَة ; ‘âile ; aile ; family ; i
+إِخْوَة ; ihve ; erkek kardeşler ; brothers ; i ; n=Tekili: أَخ (ah).
+أَخَوَات ; ehavât ; kız kardeşler ; sisters ; i ; n=Tekili: أُخْت (uht).
+اِبْنَة ; ibne ; kız evlat ; daughter ; i
+أَوْلَاد ; evlâd ; çocuklar, evlatlar ; children ; i ; n=Tekili: وَلَد (veled).
+قَابَلْتُ ; kâbeltu ; karşılaştım, buluştum ; I met ; f ; n=Mazisi: قَابَلَ (kâbele) karşılaştı.
+أَمْضَيْتُ ; emdaytu ; geçirdim (zaman) ; I spent (time) ; f ; n=Mazisi: أَمْضَى (emdâ) geçirdi. أَيْنَ أَمْضَيْتَ الْعُطْلَةَ: tatili nerede geçirdin?
+اِبْنُ أَخِي ; ibnu ahî ; yeğenim (erkek kardeşimin oğlu) ; my nephew ; k
+اِبْنُ عَمِّي ; ibnu ‘ammî ; amcamın oğlu, kuzenim ; my cousin ; k
+اِبْنُ أُخْتِي ; ibnu uhtî ; yeğenim (kız kardeşimin oğlu) ; my nephew ; k
+ذَهَبْتُ ; zehebtu ; gittim ; I went ; f ; n=Mazisi: ذَهَبَ (zehebe) gitti.
+رِيف ; rîf ; kırsal, köy ; countryside ; i
+فَعَلْتَ ; fe‘alte ; yaptın ; you did ; f ; n=Mazisi: فَعَلَ (fe‘ale) yaptı. مَاذَا فَعَلْتَ: ne yaptın?
+لَكَ ; leke ; senin için, senin ; for you ; h ; n=كَمْ أَخًا لَكَ: kaç erkek kardeşin var?
+إِذًا ; izen ; o hâlde, öyleyse ; so, then ; zf
+أَوْسَط ; evsat ; ortanca ; middle ; s
+يَمْشِي ; yemşî ; yürüyor ; he walks ; f ; n=Mazisi: مَشَى (meşâ) yürüdü.
+أُغَنِّي ; uğannî ; şarkı söylüyorum ; I sing ; f ; n=Mazisi: غَنَّى (ğannâ) şarkı söyledi.
+أُسَاعِدُ ; usâ‘idu ; yardım ediyorum ; I help ; f ; n=Mazisi: سَاعَدَ (sâ‘ade) yardım etti.
+تَلْعَبُ ; tel‘abu ; oynuyor (kadın), oynuyorsun ; she plays, you play ; f ; n=Mazisi: لَعِبَ (le‘ibe) oynadı.
+صَدِيقَة ; sadîka ; arkadaş (kadın) ; friend (f.) ; i
+كَمْ أَخًا لَكَ ; kem ahen leke ; kaç erkek kardeşin var ; how many brothers do you have ; k
+اُنْظُرْ إِلَى مَا يَأْتِي ; unzur ilâ mâ ye'tî ; aşağıdakilere bak ; look at the following ; k
+
+# Günlük etkinlikler (kitaptan: Silsiletü'l-Lisan Arapçaya Giriş 1, 8. ders)
+نَشَاطَاتٌ يَوْمِيَّةٌ ; neşâtâtun yevmiyye ; günlük etkinlikler ; daily activities ; k
+أَسْتَيْقِظُ ; esteykızu ; uyanıyorum ; I wake up ; f ; n=Mazisi: اِسْتَيْقَظَ (isteykaza) uyandı.
+أَشْرَبُ ; eşrabu ; içiyorum ; I drink ; f ; n=Mazisi: شَرِبَ (şeribe) içti.
+أَخْرُجُ ; ahrucu ; çıkıyorum ; I go out ; f ; n=Mazisi: خَرَجَ (harace) çıktı.
+أُمَارِسُ ; umârisu ; yapıyorum (spor), uyguluyorum ; I practice ; f ; n=أُمَارِسُ الرِّيَاضَةَ: spor yapıyorum.
+جَرْي ; cery ; koşu ; running ; i
+أَذْهَبُ ; ezhebu ; gidiyorum ; I go ; f ; n=Mazisi: ذَهَبَ (zehebe) gitti.
+أَعُودُ ; e‘ûdu ; dönüyorum ; I return ; f ; n=Mazisi: عَادَ (‘âde) döndü.
+أَسْتَحِمُّ ; estehımmu ; duş alıyorum, yıkanıyorum ; I take a bath ; f ; n=Mazisi: اِسْتَحَمَّ (istehamme) yıkandı.
+أَتَنَاوَلُ ; etenâvelu ; yiyorum (yemek) ; I have (a meal) ; f ; n=Mazisi: تَنَاوَلَ (tenâvele) yedi, aldı.
+أَنَامُ ; enâmu ; uyuyorum ; I sleep ; f ; n=Mazisi: نَامَ (nâme) uyudu.
+أُشَاهِدُ ; uşâhidu ; izliyorum ; I watch ; f ; n=Mazisi: شَاهَدَ (şâhede) izledi.
+نَزُورُ ; nezûru ; ziyaret ediyoruz ; we visit ; f ; n=Mazisi: زَارَ (zâra) ziyaret etti.
+أَزُورُ ; ezûru ; ziyaret ediyorum ; I visit ; f ; n=Mazisi: زَارَ (zâra) ziyaret etti.
+أَقَارِب ; ekârib ; akrabalar ; relatives ; i
+نَلْعَبُ ; nel‘abu ; oynuyoruz ; we play ; f ; n=Mazisi: لَعِبَ (le‘ibe) oynadı.
+أَبْدَأُ ; ebde'u ; başlıyorum ; I begin ; f ; n=Mazisi: بَدَأَ (bede'e) başladı.
+أُفَكِّرُ ; ufekkiru ; düşünüyorum ; I think ; f ; n=Mazisi: فَكَّرَ (fekkera) düşündü.
+يَسْبَحُ ; yesbahu ; yüzüyor ; he swims ; f ; n=Mazisi: سَبَحَ (sebeha) yüzdü.
+كُلَّ يَوْمٍ ; kulle yevm ; her gün ; every day ; k
+عَادَةً ; ‘âdeten ; genellikle ; usually ; zf
+عُطْلَةُ نِهَايَةِ الْأُسْبُوعِ ; ‘utletu nihâyeti'l-usbû‘ ; hafta sonu tatili ; weekend ; k
+الْأَلْعَابُ الْإِلِكْتُرُونِيَّةُ ; el-el‘âbu'l-iliktrûniyye ; elektronik oyunlar ; video games ; k
+حَدِيقَةُ الْحَيَوَانِ ; hadîkatu'l-hayevân ; hayvanat bahçesi ; zoo ; k
+مُبَكِّرًا ; mubekkiran ; erken ; early ; zf
+شُرْفَة ; şurfe ; balkon ; balcony ; i
+الثَّامِنَة ; es-sâmine ; sekizinci, saat sekiz ; the eighth ; s ; n=فِي السَّاعَةِ الثَّامِنَةِ: saat sekizde.
+السَّادِسَة ; es-sâdise ; altıncı, saat altı ; the sixth ; s
+الرَّابِعَة ; er-râbi‘a ; dördüncü, saat dört ; the fourth ; s
+أَتَيْتُ ; eteytu ; geldim ; I came ; f ; n=Mazisi: أَتَى (etâ) geldi.
+دَرَسْتُ ; derestu ; ders çalıştım, okudum ; I studied ; f ; n=Mazisi: دَرَسَ (derese) ders çalıştı.
+رَأَيْتُ ; ra'eytu ; gördüm ; I saw ; f ; n=Mazisi: رَأَى (re'â) gördü.
+طُيُور ; tuyûr ; kuşlar ; birds ; i ; n=Tekili: طَائِر (tâir).
+تَبْحَثُ ; tebhasu ; arıyor (kadın), arıyorsun ; she searches, you search ; f ; n=تَبْحَثُ عَنْ: -i arıyor.
+أَحْتَاجُ ; ehtâcu ; ihtiyacım var ; I need ; f ; n=أَحْتَاجُ إِلَى: -e ihtiyacım var.
+إِيطَالِيَا ; îtâlyâ ; İtalya ; Italy ; i ; n=Kitapta إِيطَالِيَة diye yazılmış.
+تَصِلُ ; tasılu ; varıyorsun, ulaşıyorsun ; you arrive ; f ; n=Mazisi: وَصَلَ (vasale) vardı.
+ظُهْر ; zuhr ; öğle ; noon ; i ; n=بَعْدَ الظُّهْرِ: öğleden sonra.
+سَاخِن ; sâhin ; sıcak ; hot ; s
+شُوكُولَاتَة ; şûkûlâta ; çikolata ; chocolate ; i ; n=Kitapta الشُّوكُولَا diye geçiyor.
+بَعْدَ ذٰلِكَ ; ba‘de zâlike ; ondan sonra ; after that ; k
+رَائِع ; râi‘ ; harika ; wonderful ; s
+فِكْرَةٌ رَائِعَةٌ ; fikratun râi‘a ; harika bir fikir ; great idea ; k
+صَحِّحْ ; sahhih ; düzelt ; correct ; f
+أُسْبُوعِيًّا ; usbû‘iyyen ; haftada bir ; weekly ; zf
+تُوت ; tût ; dut ; mulberry ; i
+اِخْتَرْ ; ihtar ; seç ; choose ; f
+إِجَابَة ; icâbe ; cevap ; answer ; i
+نَشَاط ; neşât ; etkinlik, faaliyet ; activity ; i ; n=Çoğulu: نَشَاطَات (neşâtât).
+نَادِي ; nâdî ; kulüp, spor salonu ; club ; i
+نَادِرًا ; nâdiran ; nadiren ; rarely ; zf
+سَأُسَافِرُ ; se'usâfiru ; yolculuk edeceğim ; I will travel ; f
+سَأَبْقَى ; se'ebkâ ; kalacağım ; I will stay ; f
+التَّاءُ الْمَفْتُوحَةُ ; et-tâu'l-meftûha ; açık te (ت) ; open ta ; k ; n=Durakta da geçişte de t okunur.
+التَّاءُ الْمَرْبُوطَةُ ; et-tâu'l-merbûta ; yuvarlak te (ة) ; tied ta ; k ; n=Geçişte t, durakta h okunur.
+أَجِبْ عَنِ الْأَسْئِلَةِ الْآتِيَةِ ; ecib ‘ani'l-es'ileti'l-âtiye ; aşağıdaki soruları cevapla ; answer the following questions ; k
+صَحِّحِ الْجُمَلَ الْآتِيَةَ ; sahhihi'l-cumele'l-âtiye ; aşağıdaki cümleleri düzelt ; correct the following sentences ; k
+اِخْتَرِ الْإِجَابَةَ الصَّحِيحَةَ ; ihtari'l-icâbete's-sahîha ; doğru cevabı seç ; choose the correct answer ; k
+
+# Giyim alışverişi (kitaptan: Silsiletü'l-Lisan Arapçaya Giriş 1, 9. ders)
+بَدْلَة ; badle ; takım elbise ; suit ; i
+عَبَاءَة ; ‘abâe ; aba, uzun dış elbise ; abaya, cloak ; i
+جَرِّبْ ; cerrib ; dene ; try ; f ; n=Mazisi: جَرَّبَ (cerrebe) denedi.
+أَنِيق ; enîk ; şık ; elegant ; s
+قُمَاش ; kumâş ; kumaş ; fabric ; i
+تَنْزِيلَات ; tenzîlât ; indirim, ucuzluk ; sale ; i
+أَلْوَان ; elvân ; renkler ; colors ; i ; n=Tekili: لَوْن (levn).
+دَاكِن ; dâkin ; koyu (renk) ; dark (color) ; s
+يَلْبَسُ ; yelbesu ; giyiyor ; he wears ; f ; n=Mazisi: لَبِسَ (lebise) giydi.
+أَلْبَسُ ; elbesu ; giyiyorum ; I wear ; f ; n=Mazisi: لَبِسَ (lebise) giydi.
+كَيْفَ أُسَاعِدُكَ ; keyfe usâ‘iduke ; size nasıl yardım edebilirim ; how can I help you ; k
+كَمِ الثَّمَنُ ; kemi's-semen ; fiyatı ne kadar ; how much is it ; k
+أَلْبِسَة دَاخِلِيَّة ; elbise dâhiliyye ; iç çamaşırı ; underwear ; i
+مُتَوَسِّط ; mutevessıt ; orta (beden) ; medium ; s
+حَسْم ; hasm ; indirim ; discount ; i
+شَدَّة ; şedde ; şedde (ـّ) ; shadda ; i
+كُنْتُ ; kuntu ; idim, -daydım ; I was ; f ; n=Mazisi: كَانَ (kâne) idi.
+يَبْدُو ; yebdû ; görünüyor ; it seems ; f ; n=يَبْدُو أَنَّهُ: görünüşe göre.
+لَيْسَ ; leyse ; değil ; is not ; f
+حَقًّا ; hakkan ; gerçekten ; really ; zf
+أَتَمَنَّى ; etemennâ ; dilerim, umarım ; I wish ; f
+تَسَوُّق ; tesevvuk ; alışveriş ; shopping ; i
+مَقَاس ; makâs ; beden, ölçü ; size ; i
+مَا مَقَاسُكَ ; mâ makâsuke ; bedenin ne ; what is your size ; k
+أَيُّ لَوْنٍ تُفَضِّلُ ; eyyu levnin tufaddılu ; hangi rengi tercih edersin ; which color do you prefer ; k
+مَاذَا تَلْبَسُ ; mâzâ telbesu ; ne giyiyorsun ; what do you wear ; k
+تَدَرَّبْ ; tedarreb ; alıştırma yap ; practice ; f
+تَدَرَّبْ عَلَى مَا يَأْتِي ; tedarreb ‘alâ mâ ye'tî ; aşağıdakiler üzerinde alıştırma yap ; practice the following ; k
+اُنْظُرْ إِلَى الْكَلِمَاتِ الْآتِيَةِ ; unzur ile'l-kelimâti'l-âtiye ; aşağıdaki kelimelere bak ; look at the following words ; k
+ضَعْ خَطًّا تَحْتَ الْكَلِمَةِ الَّتِي تَسْمَعُهَا ; da‘ hattan tahte'l-kelimeti'lletî tesme‘uhâ ; duyduğun kelimenin altını çiz ; underline the word you hear ; k
 `;
