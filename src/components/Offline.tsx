@@ -42,7 +42,7 @@ export function OfflineBanner() {
   }, [user, online]);
   if (online) return null;
   return (
-    <div role="status" className="sticky top-0 z-[60] px-4 py-2.5 bg-progbg border-b border-progln text-prog text-sm font-semibold flex items-center justify-center gap-2 text-center">
+    <div role="status" className="sticky top-0 z-60 px-4 py-2.5 bg-progbg border-b border-progln text-prog text-sm font-semibold flex items-center justify-center gap-2 text-center">
       <Raw html={I.wifiOff(16)} />
       <span>Çevrimdışısın. İndirdiğin ve daha önce açtığın sayfalar çalışır{user ? `; çalışmaların bağlantı gelince hesabına kaydedilecek${queued ? ` (${queued} kayıt bekliyor)` : ''}` : ''}.</span>
     </div>
@@ -128,8 +128,8 @@ export function OfflineDialog() {
   const LABEL: Record<Part, string> = { pages: 'Dersler ve sayfalar', lists: 'Listelerim', audio: 'Kelime sesleri', narration: 'Ders anlatımı sesleri' };
 
   return (
-    <div className="fixed inset-0 z-[95] bg-black/60 flex items-center justify-center p-4" onClick={(e) => { if (e.target === e.currentTarget && !prog) setOpen(false); }}>
-      <div ref={dlg} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="cevrimdisi-baslik" className="w-full max-w-[520px] max-h-[90vh] overflow-y-auto p-6 rounded-2xl bg-s4 border border-line3 shadow-2xl outline-none flex flex-col gap-4">
+    <div className="fixed inset-0 z-95 bg-black/60 flex items-center justify-center p-4" onClick={(e) => { if (e.target === e.currentTarget && !prog) setOpen(false); }}>
+      <div ref={dlg} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="cevrimdisi-baslik" className="w-full max-w-[520px] max-h-[90vh] overflow-y-auto p-6 rounded-2xl bg-s4 border border-line3 shadow-2xl outline-hidden flex flex-col gap-4">
         <div className="flex items-center justify-between gap-3">
           <h2 id="cevrimdisi-baslik" className="m-0 text-xl font-bold inline-flex items-center gap-2"><Raw html={I.download(20)} /> Çevrimdışı kullanım</h2>
           <button type="button" disabled={!!prog} onClick={() => setOpen(false)} aria-label="Kapat" className="w-10 h-10 rounded-full bg-chip border border-line3 text-ink inline-flex items-center justify-center hover:border-lineh disabled:opacity-40"><Raw html={I.x(16)} /></button>

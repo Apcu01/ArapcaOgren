@@ -54,7 +54,7 @@ function Overview({ list, update, reload }: { list: WordList; update: (fn: (l: W
         <Link href="/listelerim" className="self-start inline-flex items-center gap-2 text-sm text-mute hover:text-ink"><Raw html={I.back()} /> Listelerim</Link>
         <div className="flex flex-wrap gap-4 items-start justify-between">
           <div className="flex flex-col gap-1.5 min-w-0">
-            <h1 className="m-0 text-[30px] sm:text-[38px] leading-tight font-bold tracking-tight break-words">{list.title}</h1>
+            <h1 className="m-0 text-[30px] sm:text-[38px] leading-tight font-bold tracking-tight wrap-break-word">{list.title}</h1>
             <span className="text-mute">{n} kelime{list.description ? ' · ' + list.description : ''}</span>
           </div>
           <div className="flex gap-2">
@@ -144,7 +144,7 @@ function Overview({ list, update, reload }: { list: WordList; update: (fn: (l: W
             {shown.map((it) => (
               <div key={it.id} className="flex items-center gap-3 sm:gap-5 px-4 sm:px-5 py-3 rounded-2xl bg-s4 border border-line3">
                 <div className="flex-1 min-w-0 flex flex-col">
-                  <span className="text-[16px] font-semibold text-ink break-words">{it.tr}</span>
+                  <span className="text-[16px] font-semibold text-ink wrap-break-word">{it.tr}</span>
                   {it.note && <span className="text-xs text-faint">{it.note}</span>}
                 </div>
                 <div className="flex flex-col items-end">

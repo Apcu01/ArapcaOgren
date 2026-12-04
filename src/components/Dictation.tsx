@@ -133,7 +133,7 @@ export default function Dictation({ items, onAnswer, onProgress, onFinish }: {
       <form onSubmit={(e) => { e.preventDefault(); if (res) go(); else check(); }} className="flex flex-col gap-3">
         <input ref={input} value={val} onChange={(e) => setVal(e.target.value)} readOnly={!!res} maxLength={80} autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false}
           dir={/[؀-ۿ]/.test(val) ? 'rtl' : 'ltr'} aria-label="Duyduğun kelime" placeholder="كتاب ya da kitâb"
-          className={`h-16 px-4 rounded-2xl bg-s2 border text-ink text-[22px] text-center outline-none focus:border-acc ${res ? (ok ? 'border-okln' : 'border-badln') : 'border-line3'}`} />
+          className={`h-16 px-4 rounded-2xl bg-s2 border text-ink text-[22px] text-center outline-hidden focus:border-acc ${res ? (ok ? 'border-okln' : 'border-badln') : 'border-line3'}`} />
         {!res && (
           <div className="flex flex-wrap gap-2 items-center">
             <button type="button" onClick={() => setKb(!kb)} aria-pressed={kb} className={`h-10 px-3.5 rounded-xl border text-sm font-semibold inline-flex items-center gap-2 ${kb ? 'border-acc text-acct bg-chip' : 'border-line3 text-soft bg-s2 hover:text-ink'}`}><Raw html={I.keyboard(16)} /> Arapça klavye</button>
@@ -150,7 +150,7 @@ export default function Dictation({ items, onAnswer, onProgress, onFinish }: {
                 {row.map((k) => <button key={k} type="button" onClick={() => type(k)} className="ar flex-1 max-w-[46px] h-11 rounded-lg bg-s3 border border-line2 text-ink text-[22px] hover:border-lineh" lang="ar">{k}</button>)}
                 {i === KEYS.length - 1 && (
                   <>
-                    <button type="button" onClick={() => type(' ')} className="flex-[2] max-w-[120px] h-11 rounded-lg bg-s3 border border-line2 text-soft text-xs font-semibold">boşluk</button>
+                    <button type="button" onClick={() => type(' ')} className="flex-2 max-w-[120px] h-11 rounded-lg bg-s3 border border-line2 text-soft text-xs font-semibold">boşluk</button>
                     <button type="button" onClick={back} aria-label="Sil" className="flex-1 max-w-[60px] h-11 rounded-lg bg-s3 border border-line2 text-soft inline-flex items-center justify-center"><Raw html={I.back(18)} /></button>
                   </>
                 )}

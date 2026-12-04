@@ -150,7 +150,7 @@ export default function Blast({ list, items, opts, study }: ModeProps) {
             style={{ width: ROCK, height: ROCK, transform: `translate(${r.x}px, ${r.y}px)` }}
             className={`absolute left-0 top-0 rounded-full border-2 flex items-center justify-center p-2.5 text-center transition-[opacity,scale] duration-300
               ${r.state === 'hit' ? 'scale-150 opacity-0 bg-okbg border-okln' : r.state === 'bad' ? 'scale-75 opacity-0 bg-badbg border-badln' : 'bg-s4 border-lineh shadow-lg hover:border-acc'}`}>
-            {ans === 'ar' ? <Ar t={r.item.ar} className="text-[20px] leading-[1.3] text-ink" /> : <span className="text-[13px] font-semibold leading-tight text-ink break-words">{r.item.tr}</span>}
+            {ans === 'ar' ? <Ar t={r.item.ar} className="text-[20px] leading-[1.3] text-ink" /> : <span className="text-[13px] font-semibold leading-tight text-ink wrap-break-word">{r.item.tr}</span>}
           </button>
         ))}
         <div className="absolute left-0 right-0 bottom-0 h-[92px] border-t border-line3 bg-s4/95 flex items-center justify-center gap-3 px-4">

@@ -32,7 +32,7 @@ export default async function SharedListPage({ params }: Params) {
       <section className="flex flex-col gap-4 p-6 sm:p-8 rounded-[24px] bg-s3 border border-line">
         <span className="text-[13px] font-semibold tracking-[.12em] uppercase text-lab">Paylaşılan kelime listesi</span>
         <div className="flex flex-col gap-1.5">
-          <h1 className="m-0 text-[30px] sm:text-[38px] leading-tight font-bold tracking-tight break-words">{l.title}</h1>
+          <h1 className="m-0 text-[30px] sm:text-[38px] leading-tight font-bold tracking-tight wrap-break-word">{l.title}</h1>
           <span className="text-mute">{l.owner} paylaştı · {l.count} kelime{l.description ? ' · ' + l.description : ''}</span>
         </div>
         <p className="m-0 text-soft leading-relaxed max-w-[640px]">Listeyi kendi listelerine kopyala; kartlarla, adım adım öğrenerek, testlerle ve oyunlarla çalış. Kopya senin olur: istediğin gibi düzenleyebilirsin, ilerlemen yalnızca sende saklanır.</p>
@@ -48,7 +48,7 @@ export default async function SharedListPage({ params }: Params) {
           {l.items.map((it, i) => (
             <div key={i} className="flex items-center gap-3 sm:gap-5 px-4 sm:px-5 py-3 rounded-2xl bg-s4 border border-line3">
               <div className="flex-1 min-w-0 flex flex-col">
-                <span className="text-[16px] font-semibold text-ink break-words">{it.tr}</span>
+                <span className="text-[16px] font-semibold text-ink wrap-break-word">{it.tr}</span>
                 {it.note && <span className="text-xs text-faint">{it.note}</span>}
               </div>
               <div className="flex flex-col items-end">

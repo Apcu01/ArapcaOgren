@@ -246,7 +246,7 @@ function Lookup({ words, slugs }: { words: DictWord[]; slugs: Record<string, str
           <label className="flex-1 flex items-center gap-3 px-[18px] h-[58px] rounded-[14px] bg-s2 border border-line2 text-faint focus-within:border-lineh">
             <Raw html={I.search()} /><span className="sr-only">Kelime</span>
             <input ref={inputRef} data-search value={input} onChange={(e) => setInput(e.target.value)} maxLength={40} autoComplete="off" autoCapitalize="none" spellCheck={false} enterKeyHint="search"
-              placeholder="Örnek: ketebe, afvan, müderris" className="flex-1 min-w-0 bg-transparent border-0 outline-none text-ink font-semibold text-lg placeholder:text-faint placeholder:font-medium" />
+              placeholder="Örnek: ketebe, afvan, müderris" className="flex-1 min-w-0 bg-transparent border-0 outline-hidden text-ink font-semibold text-lg placeholder:text-faint placeholder:font-medium" />
             {canVoice && (
               <button type="button" onClick={voice} aria-label={listening ? 'Dinleniyor, durdurmak için dokun' : 'Söyleyerek ara'} title="Söyleyerek ara"
                 className={`w-10 h-10 -mr-2 shrink-0 rounded-full inline-flex items-center justify-center ${listening ? 'bg-bad text-onacc animate-pulse' : 'text-acct hover:bg-chip'}`}>
@@ -260,7 +260,7 @@ function Lookup({ words, slugs }: { words: DictWord[]; slugs: Record<string, str
           <span className="text-sm font-semibold text-soft">Bu kelime nerede geçiyor? <span className="font-normal text-faint">(isteğe bağlı)</span></span>
           <input value={ctxInput} onChange={(e) => setCtxInput(e.target.value)} maxLength={CONTEXT_MAX} autoComplete="off" dir="auto" enterKeyHint="search"
             placeholder="Örneğin: teknoloji ünitesi, hastanede, lokantada ya da geçtiği cümle"
-            className="h-12 px-4 rounded-xl bg-s2 border border-line2 text-ink outline-none focus:border-lineh placeholder:text-faint" />
+            className="h-12 px-4 rounded-xl bg-s2 border border-line2 text-ink outline-hidden focus:border-lineh placeholder:text-faint" />
           <span className="text-xs text-faint">Yazarsan o konuya uyan anlam öne çıkar; kelimenin geçtiği cümleyi Arapça da yapıştırabilirsin.</span>
         </label>
         {err && <p role="alert" className="m-0 text-sm text-bad">{err}</p>}

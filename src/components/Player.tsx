@@ -129,7 +129,7 @@ export default function Player({ topic, act, list, onClose, onSwitch, preview = 
 
   const props = { topic, act, finish, setHdr, toTop, endlessRef, close, log, miss, hit, preview, tally };
   return (
-    <div id="player" ref={root} tabIndex={-1} onKeyDown={onKey} className="fixed inset-0 z-[80] bg-bg overflow-y-auto outline-none" role="dialog" aria-modal="true">
+    <div id="player" ref={root} tabIndex={-1} onKeyDown={onKey} className="fixed inset-0 z-80 bg-bg overflow-y-auto outline-hidden" role="dialog" aria-modal="true">
       <div className="min-h-full flex flex-col">
         <div className="sticky top-0 z-10 bg-head/95 backdrop-blur border-b border-line">
           <div className="max-w-[860px] mx-auto px-4 sm:px-6 py-3.5 flex items-center gap-4">
@@ -965,7 +965,7 @@ function DigitAnswer({ picked, answer, onDone }: { picked: string | null; answer
     <form onSubmit={(e) => { e.preventDefault(); if (clean && !picked) onDone(clean); }} className="flex flex-col sm:flex-row gap-3 items-stretch justify-center">
       <input ref={ref} value={picked ?? v} onChange={(e) => setV(e.target.value)} disabled={!!picked} inputMode="numeric" autoComplete="off" maxLength={14} aria-label="Cevabın (rakamlarla)"
         placeholder="Rakamlarla yaz" dir="ltr"
-        className={`h-16 px-5 rounded-2xl border-2 text-center text-[28px] font-bold tracking-[.12em] tabular-nums outline-none ${picked ? (picked === answer ? 'border-okln bg-okbg text-okt' : 'border-badln bg-badbg text-bad') : 'border-line3 bg-s2 text-ink focus:border-acc'}`} />
+        className={`h-16 px-5 rounded-2xl border-2 text-center text-[28px] font-bold tracking-[.12em] tabular-nums outline-hidden ${picked ? (picked === answer ? 'border-okln bg-okbg text-okt' : 'border-badln bg-badbg text-bad') : 'border-line3 bg-s2 text-ink focus:border-acc'}`} />
       {!picked && <button type="submit" disabled={!clean} className="h-16 px-7 rounded-2xl bg-acc text-onacc font-bold disabled:opacity-50">Kontrol et</button>}
     </form>
   );

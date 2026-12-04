@@ -50,7 +50,7 @@ function ShareDialog({ list, update, onClose }: { list: WordList; update: (fn: (
   const canShare = typeof navigator !== 'undefined' && 'share' in navigator;
 
   return (
-    <div className="fixed inset-0 z-[95] bg-black/60 flex items-end sm:items-center justify-center p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    <div className="fixed inset-0 z-95 bg-black/60 flex items-end sm:items-center justify-center p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
       onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape') onClose(); }}>
       <div ref={box} role="dialog" aria-modal="true" aria-labelledby="share-h" className="pop w-full max-w-[500px] rounded-3xl bg-s4 border border-line3 shadow-2xl p-6 flex flex-col gap-5">
         <div className="flex items-start justify-between gap-3">
@@ -70,7 +70,7 @@ function ShareDialog({ list, update, onClose }: { list: WordList; update: (fn: (
           <div className="flex flex-col gap-3">
             <div className="flex gap-2">
               <input readOnly value={link} aria-label="Paylaşım bağlantısı" onFocus={(e) => e.target.select()}
-                className="flex-1 min-w-0 h-11 px-3 rounded-xl bg-s2 border border-line3 text-soft text-sm outline-none focus:border-acc" />
+                className="flex-1 min-w-0 h-11 px-3 rounded-xl bg-s2 border border-line3 text-soft text-sm outline-hidden focus:border-acc" />
               <button type="button" onClick={copy} className="h-11 px-4 rounded-xl bg-acc text-onacc text-sm font-bold shrink-0">Kopyala</button>
             </div>
             <div className="flex flex-wrap gap-2 items-center">

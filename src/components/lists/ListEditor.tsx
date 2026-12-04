@@ -139,18 +139,18 @@ function Editor({ list, topics }: { list?: WordList; topics: TopicWords[] }) {
         <label className="flex flex-col gap-1.5">
           <span className="text-sm font-semibold text-soft">Liste adı</span>
           <input value={title} onChange={(e) => { dirty.current = true; setTitle(e.target.value); }} maxLength={80} placeholder="Örneğin: 3. ünite kelimeleri"
-            className="h-12 px-4 rounded-xl bg-s2 border border-line3 text-ink text-[16px] outline-none focus:border-acc" />
+            className="h-12 px-4 rounded-xl bg-s2 border border-line3 text-ink text-[16px] outline-hidden focus:border-acc" />
         </label>
         <label className="flex flex-col gap-1.5">
           <span className="text-sm font-semibold text-soft">Açıklama <span className="font-normal text-faint">(isteğe bağlı)</span></span>
           <input value={desc} onChange={(e) => { dirty.current = true; setDesc(e.target.value); }} maxLength={300} placeholder="Kısa bir not"
-            className="h-12 px-4 rounded-xl bg-s2 border border-line3 text-ink text-[16px] outline-none focus:border-acc" />
+            className="h-12 px-4 rounded-xl bg-s2 border border-line3 text-ink text-[16px] outline-hidden focus:border-acc" />
         </label>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="flex flex-col gap-1.5">
             <span className="text-sm font-semibold text-soft">Klasör <span className="font-normal text-faint">(isteğe bağlı)</span></span>
             <input value={folder} onChange={(e) => { dirty.current = true; setFolder(e.target.value); }} maxLength={40} list="list-folders" placeholder="Örneğin: 1. dönem"
-              className="h-12 px-4 rounded-xl bg-s2 border border-line3 text-ink text-[16px] outline-none focus:border-acc" />
+              className="h-12 px-4 rounded-xl bg-s2 border border-line3 text-ink text-[16px] outline-hidden focus:border-acc" />
             <datalist id="list-folders">{known.folders.map((f) => <option key={f} value={f} />)}</datalist>
           </label>
           <TagInput tags={tags} known={known.tags} onChange={(t) => { dirty.current = true; setTags(t); }} />
@@ -214,7 +214,7 @@ function TagInput({ tags, known, onChange }: { tags: string[]; known: string[]; 
             onChange={(e) => (e.target.value.endsWith(',') ? add(e.target.value) : setText(e.target.value))}
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(text); } else if (e.key === 'Backspace' && !text && tags.length) onChange(tags.slice(0, -1)); }}
             onBlur={() => text.trim() && add(text)}
-            className="flex-1 min-w-[120px] h-8 px-2 bg-transparent border-0 outline-none text-ink text-[16px] placeholder:text-faint" />
+            className="flex-1 min-w-[120px] h-8 px-2 bg-transparent border-0 outline-hidden text-ink text-[16px] placeholder:text-faint" />
         )}
         <datalist id="list-tags">{known.filter((k) => !tags.includes(k)).map((k) => <option key={k} value={k} />)}</datalist>
       </div>
@@ -249,7 +249,7 @@ function RowEdit({ r, n, set, remove, move, last }: { r: Row; n: number; set: (k
       maxLength={f === 'tr' ? 300 : 120} autoComplete="off" spellCheck={false} dir={f === 'ar' ? 'rtl' : 'ltr'} lang={f === 'ar' ? 'ar' : undefined}
       onChange={(e) => { set(r.key, { [f]: e.target.value }); ask(f, e.target.value); }}
       onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }}
-      className={`h-12 w-full min-w-0 px-3.5 rounded-xl bg-s2 border border-line3 text-ink outline-none focus:border-acc ${extra}`} />
+      className={`h-12 w-full min-w-0 px-3.5 rounded-xl bg-s2 border border-line3 text-ink outline-hidden focus:border-acc ${extra}`} />
   );
   return (
     <div ref={box} className="relative p-3 sm:p-2 rounded-2xl bg-s1 border border-line sm:border-0 sm:bg-transparent">
@@ -291,7 +291,7 @@ function BulkPanel({ onAdd }: { onAdd: (items: Omit<Row, 'key'>[]) => void }) {
     <div className="pop flex flex-col gap-3 p-5 rounded-2xl bg-s4 border border-line3">
       <p className="m-0 text-sm text-mute leading-relaxed">Her satıra bir kelime yaz: <b className="text-soft">Arapça ; okunuş ; anlam</b>. Okunuş yazmak zorunlu değil (<span className="text-soft">كتاب ; kitap</span>). Sekme, noktalı virgül ya da tire ile ayırabilirsin; Excel ve Word tablolarından kopyalayıp yapıştırabilirsin.</p>
       <textarea value={text} onChange={(e) => setText(e.target.value)} rows={6} placeholder={'كَتَبَ ; ketebe ; yazdı\nقَلَمٌ ; kalemun ; kalem'}
-        className="w-full px-4 py-3 rounded-xl bg-s2 border border-line3 text-ink text-[15px] leading-relaxed outline-none focus:border-acc resize-y" />
+        className="w-full px-4 py-3 rounded-xl bg-s2 border border-line3 text-ink text-[15px] leading-relaxed outline-hidden focus:border-acc resize-y" />
       <div className="flex items-center gap-3 justify-end">
         <span className="text-sm text-mute">{parsed.length} kelime</span>
         <button type="button" disabled={!parsed.length} onClick={() => onAdd(parsed)} className="h-10 px-5 rounded-xl bg-acc text-onacc text-sm font-bold disabled:opacity-50">Ekle</button>

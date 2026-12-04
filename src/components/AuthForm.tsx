@@ -43,7 +43,7 @@ export async function mergeGuestProgress() {
   return false;
 }
 
-export const inputCls = 'w-full h-[52px] px-4 rounded-[14px] bg-s2 border border-line2 text-ink font-medium text-base outline-none focus:border-lineh placeholder:text-faint';
+export const inputCls = 'w-full h-[52px] px-4 rounded-[14px] bg-s2 border border-line2 text-ink font-medium text-base outline-hidden focus:border-lineh placeholder:text-faint';
 
 export function Field({ label, children, hint }: { label: string; children: React.ReactNode; hint?: string }) {
   return (

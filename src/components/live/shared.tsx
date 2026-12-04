@@ -89,7 +89,7 @@ export function Ring({ left, total, size = 84 }: { left: number; total: number; 
 
 /** Soru metni: Arapça ise büyük ve sağdan sola */
 export function Prompt({ text, tl, side, size = 'lg' }: { text: string; tl?: string; side: 'ar' | 'tr'; size?: 'lg' | 'md' }) {
-  if (side === 'tr') return <span className={`${size === 'lg' ? 'text-[32px] sm:text-[44px]' : 'text-[22px]'} font-bold text-ink leading-tight text-center break-words`}>{text}</span>;
+  if (side === 'tr') return <span className={`${size === 'lg' ? 'text-[32px] sm:text-[44px]' : 'text-[22px]'} font-bold text-ink leading-tight text-center wrap-break-word`}>{text}</span>;
   return (
     <span className="flex flex-col items-center gap-1">
       <span lang="ar" dir="rtl" className={`ar ${size === 'lg' ? 'text-[52px] sm:text-[72px]' : 'text-[34px]'} leading-[1.4] text-ink`}>{text}</span>
@@ -102,4 +102,4 @@ export function Prompt({ text, tl, side, size = 'lg' }: { text: string; tl?: str
 export const OptText = ({ text, big }: { text: string; big?: boolean }) =>
   /[؀-ۿ]/.test(text)
     ? <span lang="ar" dir="rtl" className={`ar ${big ? 'text-[30px] sm:text-[36px]' : 'text-[24px]'} leading-[1.4]`}>{text}</span>
-    : <span className={`${big ? 'text-[20px] sm:text-[24px]' : 'text-[17px]'} font-bold leading-snug break-words`}>{text}</span>;
+    : <span className={`${big ? 'text-[20px] sm:text-[24px]' : 'text-[17px]'} font-bold leading-snug wrap-break-word`}>{text}</span>;

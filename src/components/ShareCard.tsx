@@ -83,7 +83,7 @@ export default function ShareCard(p: Props) {
   }
 
   return (
-    <div className="fixed inset-0 z-[85] bg-bg/90 backdrop-blur flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Paylaşım kartı" onClick={p.onClose}>
+    <div className="fixed inset-0 z-85 bg-bg/90 backdrop-blur flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Paylaşım kartı" onClick={p.onClose}>
       <div className="w-full max-w-[760px] p-5 sm:p-6 rounded-[22px] bg-s4 border border-line3 flex flex-col gap-5" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-1">
@@ -93,7 +93,7 @@ export default function ShareCard(p: Props) {
           <button type="button" onClick={p.onClose} aria-label="Kapat" className="w-10 h-10 shrink-0 rounded-full bg-chip border border-line3 text-ink flex items-center justify-center hover:border-lineh" dangerouslySetInnerHTML={{ __html: I.x(16) }} />
         </div>
         <canvas ref={ref} width={W} height={H} className="hidden" />
-        <div className="rounded-xl overflow-hidden border border-line2 bg-bg aspect-[1200/630]">
+        <div className="rounded-xl overflow-hidden border border-line2 bg-bg aspect-1200/630">
           {url ? <img src={url} alt={`${p.topicName} dersi tamamlandı kartı`} className="w-full h-full object-contain" /> : <div className="w-full h-full flex items-center justify-center text-faint text-sm">Kart hazırlanıyor</div>}
         </div>
         <div className="flex flex-wrap gap-2 justify-end">

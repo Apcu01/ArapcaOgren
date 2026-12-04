@@ -64,11 +64,11 @@ export default function StudyCalendar({ days, counts }: { days: string[]; counts
       </div>
       <div ref={scroller} className="overflow-x-auto pb-1">
         <div className="inline-flex gap-1.5" role="img" aria-label={`Son bir yılda ${data.activeDays} gün çalıştın, toplam ${data.total} çalışma.`}>
-          <div className="grid gap-[3px] [grid-template-rows:14px_repeat(7,12px)]">
+          <div className="grid gap-[3px] grid-rows-[14px_repeat(7,12px)]">
             <span />
             {DAYS.map((d, i) => <span key={i} className="text-[10px] leading-[12px] text-faint">{d}</span>)}
           </div>
-          <div className="grid gap-[3px] [grid-auto-flow:column] [grid-auto-columns:12px] [grid-template-rows:14px_repeat(7,12px)]">
+          <div className="grid gap-[3px] grid-flow-col auto-cols-[12px] grid-rows-[14px_repeat(7,12px)]">
           {data.weeks.map((w, wi) => (
             <div key={wi} className="contents">
               <span className="w-0 text-[10px] leading-[14px] text-faint whitespace-nowrap">{data.months[wi]}</span>

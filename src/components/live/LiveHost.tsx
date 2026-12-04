@@ -83,7 +83,7 @@ function Host({ code, hostKey }: { code: string; hostKey: string }) {
   );
   // Yarışma sürerken geç gelenler için
   const qrDialog = qr && joinUrl && (
-    <div className="fixed inset-0 z-[95] bg-black/70 flex items-center justify-center p-4" onClick={() => setQr(false)} onKeyDown={(e) => { if (e.key === 'Escape') setQr(false); }}>
+    <div className="fixed inset-0 z-95 bg-black/70 flex items-center justify-center p-4" onClick={() => setQr(false)} onKeyDown={(e) => { if (e.key === 'Escape') setQr(false); }}>
       <div role="dialog" aria-modal="true" aria-label="Katılma karekodu" className="pop flex flex-col items-center gap-4 p-8 rounded-[28px] bg-s4 border border-line3 text-center">
         <QrCode text={joinUrl} size={360} label={`Yarışmaya katılma bağlantısı: ${joinUrl}`} />
         <span className="text-[44px] font-bold tracking-[.12em] tabular-nums">{code.slice(0, 3)} {code.slice(3)}</span>

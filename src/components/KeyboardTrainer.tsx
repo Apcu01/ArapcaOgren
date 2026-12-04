@@ -107,7 +107,7 @@ export default function KeyboardTrainer() {
         <p className="m-0 text-mute text-lg leading-relaxed">Standart Arapça (101) klavye düzeninde harflerin yerini adım adım çalış. Bilgisayarına Arapça klavye eklemesen de çalışır: tuşlara Türkçe klavyendeki yerlerinden basarsın. Telefonda tuşlara dokunarak çalışabilirsin.</p>
       </div>
 
-      <section className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(220px,1fr))]" aria-label="Alıştırmalar">
+      <section className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(220px,1fr))]" aria-label="Alıştırmalar">
         {KB_MODES.map((m) => {
           const b = best[m.id];
           return (
@@ -122,7 +122,7 @@ export default function KeyboardTrainer() {
       </section>
 
       {run && (
-        <section ref={box} tabIndex={-1} aria-label="Yazma alanı" className="outline-none flex flex-col gap-5 p-5 sm:p-7 rounded-[22px] bg-s1 border border-line">
+        <section ref={box} tabIndex={-1} aria-label="Yazma alanı" className="outline-hidden flex flex-col gap-5 p-5 sm:p-7 rounded-[22px] bg-s1 border border-line">
           <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
             <span className="font-bold text-ink">{KB_MODES.find((m) => m.id === run.mode)!.title}</span>
             <span className="flex flex-wrap gap-2">
@@ -137,7 +137,7 @@ export default function KeyboardTrainer() {
               <span className="text-xs font-semibold uppercase tracking-[.1em] text-lab">{run.mode === 'kelime' ? 'Bu kelimeyi yaz' : 'Bu harfi yaz'}</span>
               <span className="font-ar text-[72px] sm:text-[88px] leading-[1.25] text-ink" lang="ar" dir="rtl">
                 {run.mode === 'kelime'
-                  ? [...t.text].map((c, k) => <span key={k} className={k < run.pos ? 'text-okt' : k === run.pos ? 'text-acct underline decoration-4 underline-offset-[14px]' : 'text-faint'}>{c}</span>)
+                  ? [...t.text].map((c, k) => <span key={k} className={k < run.pos ? 'text-okt' : k === run.pos ? 'text-acct underline decoration-4 underline-offset-14' : 'text-faint'}>{c}</span>)
                   : showChar(t.text)}
               </span>
               {t.tr && <span className="text-mute">{t.tr}</span>}

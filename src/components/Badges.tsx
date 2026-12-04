@@ -38,7 +38,7 @@ export default function BadgeGrid() {
           <li key={b.id} className={`min-w-0 p-4 rounded-2xl border flex flex-col gap-2.5 ${b.earned ? 'bg-s4 border-lineh' : 'bg-s1 border-line'}`} title={b.desc}>
             <span className="flex flex-col items-start gap-2 min-[440px]:flex-row min-[440px]:items-center min-[440px]:gap-3">
               <span aria-hidden="true" className={`shrink-0 w-12 h-12 rounded-full flex items-center justify-center font-ar text-[17px] font-bold border-2 ${b.earned ? 'bg-acc text-onacc border-accs' : 'bg-s2 text-dim border-line3'}`}>{b.glyph}</span>
-              <span className="flex flex-col min-w-0 break-words">
+              <span className="flex flex-col min-w-0 wrap-break-word">
                 <span className={`font-bold leading-tight ${b.earned ? 'text-ink' : 'text-soft'}`}>{b.title}</span>
                 <span className="text-xs text-mute2 leading-snug">{b.desc}</span>
               </span>

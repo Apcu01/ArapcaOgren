@@ -65,7 +65,7 @@ function Review({ listId, diff, onClose, onDone }: { listId: number; diff: SyncD
   const row = 'flex items-center gap-3 px-3 py-2.5 rounded-xl bg-s2 border border-line3 cursor-pointer';
   const n = add.size + change.size + remove.size;
   return (
-    <div className="fixed inset-0 z-[95] bg-black/60 flex items-end sm:items-center justify-center p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    <div className="fixed inset-0 z-95 bg-black/60 flex items-end sm:items-center justify-center p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
       onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape') onClose(); }}>
       <div ref={box} role="dialog" aria-modal="true" aria-labelledby="upd-h" className="pop w-full max-w-[600px] max-h-[88vh] rounded-3xl bg-s4 border border-line3 shadow-2xl flex flex-col">
         <div className="flex items-start justify-between gap-3 p-6 pb-3">

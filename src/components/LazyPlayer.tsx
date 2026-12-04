@@ -45,7 +45,7 @@ export default function Player(props: ComponentProps<Mod['default']>) {
   }, [m]);
   if (m) return <m.default {...props} />;
   return (
-    <div className="fixed inset-0 z-[80] bg-bg flex flex-col items-center justify-center gap-4 p-6 text-center" role="status" aria-live="polite">
+    <div className="fixed inset-0 z-80 bg-bg flex flex-col items-center justify-center gap-4 p-6 text-center" role="status" aria-live="polite">
       <span className="text-mute">{failed ? 'Etkinlik yüklenemedi. Bağlantını kontrol edip tekrar dene.' : 'Etkinlik hazırlanıyor'}</span>
       {failed && <button type="button" onClick={props.onClose} className="h-11 px-5 rounded-xl border border-line3 text-soft font-semibold hover:text-ink">Kapat</button>}
     </div>

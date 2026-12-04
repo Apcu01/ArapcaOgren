@@ -32,7 +32,7 @@ function Form({ initial, submit, onCancel, label }: { initial: Draft; submit: (d
     setBusy(false);
     if (e2) setErr(e2); else if (!onCancel) setD(EMPTY);
   }
-  const field = 'w-full px-4 rounded-xl bg-s2 border border-line3 text-ink outline-none focus:border-acc';
+  const field = 'w-full px-4 rounded-xl bg-s2 border border-line3 text-ink outline-hidden focus:border-acc';
   return (
     <form onSubmit={go} className="flex flex-col gap-3">
       <label className="flex flex-col gap-1.5">

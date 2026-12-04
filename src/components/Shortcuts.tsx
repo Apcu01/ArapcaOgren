@@ -92,8 +92,8 @@ export default function Shortcuts() {
     </li>
   );
   return (
-    <div className="fixed inset-0 z-[95] bg-black/60 flex items-center justify-center p-4" onClick={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
-      <div ref={dlg} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="kisayol-baslik" className="w-full max-w-[640px] max-h-[88vh] overflow-y-auto p-6 rounded-2xl bg-s4 border border-line3 shadow-2xl outline-none flex flex-col gap-5">
+    <div className="fixed inset-0 z-95 bg-black/60 flex items-center justify-center p-4" onClick={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
+      <div ref={dlg} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="kisayol-baslik" className="w-full max-w-[640px] max-h-[88vh] overflow-y-auto p-6 rounded-2xl bg-s4 border border-line3 shadow-2xl outline-hidden flex flex-col gap-5">
         <div className="flex items-center justify-between gap-3">
           <h2 id="kisayol-baslik" className="m-0 text-xl font-bold inline-flex items-center gap-2"><Raw html={I.keyboard(20)} /> Klavye kısayolları</h2>
           <button type="button" onClick={() => setOpen(false)} aria-label="Kapat" className="w-10 h-10 rounded-full bg-chip border border-line3 text-ink inline-flex items-center justify-center hover:border-lineh"><Raw html={I.x(16)} /></button>

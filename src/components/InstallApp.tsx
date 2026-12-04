@@ -108,7 +108,7 @@ function IosHelp({ onClose }: { onClose: () => void }) {
     ['3', I.check(18), 'Sağ üstteki "Ekle" düğmesine dokun. ArapcaOgren ana ekranında görünür.']
   ];
   return (
-    <div className="fixed inset-0 z-[95] bg-black/60 flex items-end sm:items-center justify-center p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    <div className="fixed inset-0 z-95 bg-black/60 flex items-end sm:items-center justify-center p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
       onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape') onClose(); }}>
       <div ref={box} role="dialog" aria-modal="true" aria-labelledby="ios-h" className="pop w-full max-w-[420px] rounded-3xl bg-s4 border border-line3 shadow-2xl p-6 flex flex-col gap-4 text-left">
         <div className="flex items-start justify-between gap-3">

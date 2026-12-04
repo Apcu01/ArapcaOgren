@@ -40,7 +40,7 @@ export function Loading() {
 export function Face({ item, side, size = 'md', say = false }: { item: ListItem; side: Side; size?: 'sm' | 'md' | 'lg'; say?: boolean }) {
   if (side === 'tr') {
     const cls = size === 'lg' ? 'text-[28px] sm:text-[34px]' : size === 'md' ? 'text-[22px]' : 'text-[16px]';
-    return <span className={`${cls} font-semibold text-ink leading-snug break-words`}>{item.tr}</span>;
+    return <span className={`${cls} font-semibold text-ink leading-snug wrap-break-word`}>{item.tr}</span>;
   }
   const cls = size === 'lg' ? 'text-[44px] sm:text-[56px]' : size === 'md' ? 'text-[32px]' : 'text-[22px]';
   return (
@@ -131,7 +131,7 @@ export function WriteQuestion({ q, onAnswer, onNext }: { q: WriteQ; onAnswer: (o
         <input ref={input} value={val} onChange={(e) => setVal(e.target.value)} readOnly={!!res} maxLength={120} autoComplete="off" autoCapitalize="off" spellCheck={false}
           dir={q.dir === 'tr' && /[؀-ۿ]/.test(val) ? 'rtl' : 'ltr'} aria-label="Cevabın"
           placeholder={q.dir === 'ar' ? 'Cevabını yaz' : 'كتاب ya da kitab'}
-          className={`h-14 px-4 rounded-xl bg-s2 border text-ink text-lg outline-none focus:border-acc ${res === 'wrong' && !override ? 'border-badln' : res ? 'border-okln' : 'border-line3'}`} />
+          className={`h-14 px-4 rounded-xl bg-s2 border text-ink text-lg outline-hidden focus:border-acc ${res === 'wrong' && !override ? 'border-badln' : res ? 'border-okln' : 'border-line3'}`} />
         {!res && (
           <div className="flex gap-2 justify-end">
             <button type="button" onClick={() => submit(true)} className="h-11 px-4 rounded-xl text-soft font-semibold hover:text-ink">Bilmiyorum</button>

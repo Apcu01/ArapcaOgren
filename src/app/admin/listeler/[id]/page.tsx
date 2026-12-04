@@ -33,7 +33,7 @@ export default async function AdminListDetail({ params }: { params: Promise<{ id
       <Link href="/admin/listeler" className="self-start text-sm text-mute hover:text-ink">← Kelime listeleri</Link>
       <div className="flex flex-wrap items-start gap-5 justify-between">
         <div className="flex flex-col gap-1.5 min-w-0">
-          <h1 className="m-0 text-[28px] sm:text-[34px] font-bold tracking-tight leading-tight break-words">{l.title}</h1>
+          <h1 className="m-0 text-[28px] sm:text-[34px] font-bold tracking-tight leading-tight wrap-break-word">{l.title}</h1>
           <p className="m-0 text-mute">
             Sahibi: <Link href={`/admin/kullanicilar/${l.userId}`}>{l.userName}</Link> <span className="text-faint">({l.userEmail})</span>
           </p>

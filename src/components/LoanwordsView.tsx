@@ -88,7 +88,7 @@ export default function LoanwordsView() {
       <div className="flex flex-wrap items-center gap-3">
         <label className="flex-[1_1_280px] flex items-center gap-3 px-[18px] h-[52px] rounded-[14px] bg-s2 border border-line2 text-faint focus-within:border-lineh">
           <Raw html={I.search()} /><span className="sr-only">Kelime ara</span>
-          <input value={q} onChange={(e) => setQ(e.target.value)} type="search" autoComplete="off" placeholder="Ara: saat, sevgi, مدرسة" className="flex-1 min-w-0 bg-transparent border-0 outline-none text-ink font-medium text-base placeholder:text-faint" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} type="search" autoComplete="off" placeholder="Ara: saat, sevgi, مدرسة" className="flex-1 min-w-0 bg-transparent border-0 outline-hidden text-ink font-medium text-base placeholder:text-faint" />
         </label>
         <div role="radiogroup" aria-label="Kelimeleri süz" className="flex flex-wrap gap-2">
           {FILTERS.map(([k, l]) => (
@@ -110,7 +110,7 @@ export default function LoanwordsView() {
               <h2 id={'grup-' + gr.id} className="m-0 text-2xl font-bold">{gr.title} <span className="text-sm font-semibold text-faint">· {list.length} kelime</span></h2>
               <span className="text-sm text-mute2">{gr.sub}</span>
             </div>
-            <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(250px,1fr))]">{list.map(card)}</div>
+            <div className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(250px,1fr))]">{list.map(card)}</div>
           </section>
         );
       })}

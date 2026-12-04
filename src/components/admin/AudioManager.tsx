@@ -34,7 +34,7 @@ export default function AudioManager({ map: initial, records, topics }: { map: A
       <Card title="Herhangi bir metin için ses ekle">
         <div className="flex flex-wrap items-center gap-3">
           <input value={text} onChange={(e) => setText(e.target.value)} dir="rtl" placeholder="Arapça metin, örn. كَيْفَ حَالُكَ؟"
-            className="flex-[1_1_320px] min-h-[46px] px-4 rounded-xl bg-s2 border border-line2 text-ink font-ar text-[22px] outline-none focus:border-lineh placeholder:text-faint placeholder:text-base" />
+            className="flex-[1_1_320px] min-h-[46px] px-4 rounded-xl bg-s2 border border-line2 text-ink font-ar text-[22px] outline-hidden focus:border-lineh placeholder:text-faint placeholder:text-base" />
           {text.trim() && <AudioControl text={text} map={map} onChange={change} />}
         </div>
       </Card>

@@ -42,7 +42,7 @@ export default function LookupsView({ rows, totals, model, dailyLimit, lexiconSi
         <Stat label="Bu ay" value={usd(totals.month)} />
       </div>
       <Card title="Aramalar" right={
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ara" className="h-10 px-3 rounded-xl bg-s2 border border-line2 text-ink text-sm outline-none focus:border-lineh" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ara" className="h-10 px-3 rounded-xl bg-s2 border border-line2 text-ink text-sm outline-hidden focus:border-lineh" />
       }>
         {!shown.length && <p className="m-0 text-mute">Henüz arama yok.</p>}
         <div className="flex flex-col">

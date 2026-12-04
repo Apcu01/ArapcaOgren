@@ -80,7 +80,7 @@ const cells = (s: string) => s.split('|').map((x) => x.trim());
 const LEVELS = ['Başlangıç', 'Orta', 'İleri'];
 const Q_TYPES: [QType, string][] = [['mc', 'Çoktan seçmeli'], ['fill', 'Boşluk doldurma'], ['tf', 'Doğru / Yanlış'], ['order', 'Cümle kurma']];
 
-const inCls = 'w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-s2 border border-line2 text-ink text-[15px] outline-none focus:border-lineh placeholder:text-faint';
+const inCls = 'w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-s2 border border-line2 text-ink text-[15px] outline-hidden focus:border-lineh placeholder:text-faint';
 const arCls = ' font-ar text-[22px] leading-[1.6]';
 
 function F({ label, children, hint, className = '' }: { label: string; children: React.ReactNode; hint?: React.ReactNode; className?: string }) {

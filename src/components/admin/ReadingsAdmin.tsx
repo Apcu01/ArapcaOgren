@@ -48,7 +48,7 @@ export default function ReadingsAdmin({ readings, topics }: { readings: Row[]; t
           <p className="m-0 text-sm text-mute">Konuyu yaz; yapay zekâ harekeli metni, kelime anlamlarını, çeviriyi ve soruları hazırlar. Taslak yayında olmaz; okuyup düzelttikten sonra yayınla. Bir taslak yaklaşık 0,001 $ tutar.</p>
           <div className="flex flex-wrap gap-3 items-end">
             <label className="flex-[2_1_260px] flex flex-col gap-1.5"><span className="text-sm text-mute">Konu</span>
-              <input value={draft.theme} onChange={(e) => setDraft({ ...draft, theme: e.target.value })} maxLength={200} placeholder="Örneğin: hastanede doktora gitmek" className="h-11 px-3 rounded-xl bg-s2 border border-line3 text-ink outline-none focus:border-acc" /></label>
+              <input value={draft.theme} onChange={(e) => setDraft({ ...draft, theme: e.target.value })} maxLength={200} placeholder="Örneğin: hastanede doktora gitmek" className="h-11 px-3 rounded-xl bg-s2 border border-line3 text-ink outline-hidden focus:border-acc" /></label>
             <label className="flex-[1_1_140px] flex flex-col gap-1.5"><span className="text-sm text-mute">Seviye</span>
               <select value={draft.level} onChange={(e) => setDraft({ ...draft, level: e.target.value as Reading['level'] })} className="h-11 px-3 rounded-xl bg-s2 border border-line3 text-ink">
                 {READING_LEVELS.map((l) => <option key={l} value={l} className="bg-s2">{l}</option>)}</select></label>

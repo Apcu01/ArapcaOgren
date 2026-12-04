@@ -52,7 +52,7 @@ export default function HomeView({ topics }: { topics: TopicSummary[] }) {
           <label className="mt-2 max-w-[520px] flex items-center gap-3 px-[18px] h-[54px] rounded-[14px] bg-s2 border border-line2 text-faint focus-within:border-lineh">
             <Raw html={I.search()} />
             <span className="sr-only">Konu ara</span>
-            <input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); toResults(); } }} type="search" autoComplete="off" placeholder="Konu ara: saatler, zamirler, sıfatlar" className="flex-1 min-w-0 bg-transparent border-0 outline-none text-ink font-medium text-base placeholder:text-faint" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); toResults(); } }} type="search" autoComplete="off" placeholder="Konu ara: saatler, zamirler, sıfatlar" className="flex-1 min-w-0 bg-transparent border-0 outline-hidden text-ink font-medium text-base placeholder:text-faint" />
           </label>
           {/* Sonuçlar aşağıdaki listede; ekranın dışında kalabildiği için kaç konu bulunduğu burada da söylenir */}
           <p className="m-0 -mt-1 text-sm text-mute2 empty:hidden" aria-live="polite">
@@ -103,7 +103,7 @@ export default function HomeView({ topics }: { topics: TopicSummary[] }) {
             ))}
           </div>
         </div>
-        <div className="grid gap-[18px] [grid-template-columns:repeat(auto-fill,minmax(270px,1fr))]">
+        <div className="grid gap-[18px] grid-cols-[repeat(auto-fill,minmax(270px,1fr))]">
           {!list.length && (
             <div className="col-span-full p-10 rounded-2xl border border-dashed border-line3 text-center text-mute">"{q}" için konu bulunamadı. Başka bir kelime dene.</div>
           )}

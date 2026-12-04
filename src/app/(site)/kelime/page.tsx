@@ -29,7 +29,7 @@ export default async function WordIndexPage() {
       {letters.map((l) => (
         <section key={l} id={`harf-${l}`} className="scroll-mt-6 flex flex-col gap-3">
           <h2 className="m-0 text-2xl font-bold text-acct">{l}</h2>
-          <ul className="m-0 p-0 list-none grid gap-x-6 gap-y-1 [grid-template-columns:repeat(auto-fill,minmax(250px,1fr))]">
+          <ul className="m-0 p-0 list-none grid gap-x-6 gap-y-1 grid-cols-[repeat(auto-fill,minmax(250px,1fr))]">
             {groups.get(l)!.map((w) => (
               <li key={w.slug}>
                 <Link href={`/kelime/${w.slug}`} prefetch={false} className="flex items-baseline justify-between gap-3 py-1.5 border-b border-line4 text-ink hover:text-acct">

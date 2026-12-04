@@ -68,7 +68,7 @@ function Join({ code, onJoined }: { code: string; onJoined: (c: Creds) => void }
           <label className="flex flex-col gap-1.5 text-left">
             <span className="text-sm font-semibold text-soft">Adın</span>
             <input value={name} onChange={(e) => setName(e.target.value)} maxLength={20} autoFocus autoComplete="nickname" placeholder="Ekranda görünecek ad"
-              className="h-14 px-4 rounded-xl bg-s2 border border-line3 text-ink text-lg outline-none focus:border-acc" />
+              className="h-14 px-4 rounded-xl bg-s2 border border-line3 text-ink text-lg outline-hidden focus:border-acc" />
           </label>
           {err && <p className="m-0 text-sm text-bad" role="alert">{err}</p>}
           <button type="submit" disabled={busy} className="h-14 rounded-xl bg-acc text-onacc text-lg font-bold disabled:opacity-60">{busy ? 'Katılıyor' : 'Katıl'}</button>

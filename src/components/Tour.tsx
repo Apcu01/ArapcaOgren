@@ -64,9 +64,9 @@ export default function Tour() {
   const s = STEPS[step];
   const last = step === STEPS.length - 1;
   return (
-    <div className="fixed inset-0 z-[95] bg-black/60 flex items-center justify-center p-4" onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
+    <div className="fixed inset-0 z-95 bg-black/60 flex items-center justify-center p-4" onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
       <div ref={dlg} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="tur-baslik" aria-describedby="tur-metin"
-        className="pop w-full max-w-[460px] p-6 sm:p-7 rounded-2xl bg-s4 border border-line3 shadow-2xl outline-none flex flex-col gap-5">
+        className="pop w-full max-w-[460px] p-6 sm:p-7 rounded-2xl bg-s4 border border-line3 shadow-2xl outline-hidden flex flex-col gap-5">
         <div className="flex items-start justify-between gap-3">
           <span className="w-14 h-14 rounded-2xl bg-chip border border-chipln text-acct flex items-center justify-center"><Raw html={I[s.icon](26)} /></span>
           <button type="button" onClick={close} className="h-9 px-3 rounded-lg text-sm font-semibold text-faint hover:text-ink">Atla</button>

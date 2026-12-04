@@ -51,7 +51,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body className="bg-bg text-ink font-sans min-h-screen flex flex-col" suppressHydrationWarning>
         <script dangerouslySetInnerHTML={{ __html: SETTINGS_SCRIPT }} />
-        <a href="#app" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-acc focus:text-onacc">İçeriğe geç</a>
+        <a href="#app" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-100 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-acc focus:text-onacc">İçeriğe geç</a>
         <AppProvider audioV={audioV}>
           {children}
         </AppProvider>

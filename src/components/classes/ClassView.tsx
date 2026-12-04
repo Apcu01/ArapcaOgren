@@ -152,7 +152,7 @@ function Posts({ posts, owner, onPost, onDelete }: { posts: ClassPost[]; owner: 
       {owner && (
         <form onSubmit={async (e) => { e.preventDefault(); if (!body.trim()) return; setBusy(true); if (await onPost(body.trim())) setBody(''); setBusy(false); }} className="flex flex-col gap-2 p-4 rounded-2xl bg-s3 border border-line">
           <textarea value={body} onChange={(e) => setBody(e.target.value)} maxLength={POST_MAX} rows={2} placeholder="Öğrencilerine bir duyuru yaz. Örneğin: Cumaya kadar Evimiz okuma metnini bitirin." aria-label="Duyuru"
-            className="px-3 py-2 rounded-xl bg-s2 border border-line3 text-ink outline-none focus:border-acc leading-relaxed" />
+            className="px-3 py-2 rounded-xl bg-s2 border border-line3 text-ink outline-hidden focus:border-acc leading-relaxed" />
           <div className="flex items-center justify-between gap-3"><span className="text-xs text-faint">{body.length} / {POST_MAX}</span>
             <button type="submit" disabled={!body.trim() || busy} className="h-10 px-4 rounded-xl bg-acc text-onacc text-sm font-bold disabled:opacity-50">{busy ? 'Paylaşılıyor' : 'Paylaş'}</button></div>
         </form>
@@ -163,7 +163,7 @@ function Posts({ posts, owner, onPost, onDelete }: { posts: ClassPost[]; owner: 
           <li key={p.id} className="flex gap-3 p-4 rounded-2xl bg-s4 border border-line3">
             <span className="w-9 h-9 shrink-0 rounded-full bg-chip border border-chipln text-acct inline-flex items-center justify-center"><Raw html={I.flag(16)} /></span>
             <span className="flex-1 min-w-0 flex flex-col gap-1">
-              <span className="text-ink whitespace-pre-line break-words leading-relaxed">{p.body}</span>
+              <span className="text-ink whitespace-pre-line wrap-break-word leading-relaxed">{p.body}</span>
               <span className="text-xs text-faint">{fmtWhen(p.createdAt)}</span>
             </span>
             {owner && <button type="button" onClick={() => onDelete(p.id)} aria-label="Duyuruyu sil" className="w-8 h-8 shrink-0 rounded-lg text-faint hover:text-bad inline-flex items-center justify-center"><Raw html={I.trash(15)} /></button>}
@@ -234,14 +234,14 @@ function NewTask({ topics, readings, onAdd }: { topics: Opt[]; readings: Opt[]; 
       <div className="flex flex-wrap gap-3 items-end">
         <label className="flex-1 min-w-[220px] flex flex-col gap-1.5">
           <span className="text-sm text-mute">{TASK_KIND[kind]}</span>
-          <select value={ref} onChange={(e) => setRef(e.target.value)} className="h-11 px-3 rounded-xl bg-s2 border border-line3 text-ink outline-none focus:border-acc">
+          <select value={ref} onChange={(e) => setRef(e.target.value)} className="h-11 px-3 rounded-xl bg-s2 border border-line3 text-ink outline-hidden focus:border-acc">
             <option value="" className="bg-s2">{kind === 'list' && !lists ? 'Listeler yükleniyor' : 'Seç'}</option>
             {opts.map((o) => <option key={o.id} value={o.id} className="bg-s2">{o.name}</option>)}
           </select>
         </label>
         <label className="flex flex-col gap-1.5">
           <span className="text-sm text-mute">Son gün (isteğe bağlı)</span>
-          <input type="date" value={due} min={trDay()} onChange={(e) => setDue(e.target.value)} className="h-11 px-3 rounded-xl bg-s2 border border-line3 text-ink outline-none focus:border-acc" />
+          <input type="date" value={due} min={trDay()} onChange={(e) => setDue(e.target.value)} className="h-11 px-3 rounded-xl bg-s2 border border-line3 text-ink outline-hidden focus:border-acc" />
         </label>
         <button type="submit" disabled={!ref || busy} className="h-11 px-5 rounded-xl bg-acc text-onacc font-bold disabled:opacity-50">{busy ? 'Veriliyor' : 'Ödev ver'}</button>
       </div>
@@ -312,7 +312,7 @@ function Settings({ name, onRename, onDelete }: { name: string; onRename: (n: st
       <form onSubmit={(e) => { e.preventDefault(); if (v.trim() && v.trim() !== name) void onRename(v.trim()); }} className="flex flex-wrap gap-3 items-end">
         <label className="flex-1 min-w-[220px] flex flex-col gap-1.5">
           <span className="text-sm text-mute">Sınıfın adı</span>
-          <input value={v} onChange={(e) => setV(e.target.value)} maxLength={80} className="h-11 px-3 rounded-xl bg-s2 border border-line3 text-ink outline-none focus:border-acc" />
+          <input value={v} onChange={(e) => setV(e.target.value)} maxLength={80} className="h-11 px-3 rounded-xl bg-s2 border border-line3 text-ink outline-hidden focus:border-acc" />
         </label>
         <button type="submit" disabled={!v.trim() || v.trim() === name} className="h-11 px-5 rounded-xl border border-line3 bg-s2 text-soft font-semibold disabled:opacity-50">Kaydet</button>
       </form>

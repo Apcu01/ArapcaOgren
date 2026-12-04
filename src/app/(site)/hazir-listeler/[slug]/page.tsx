@@ -53,7 +53,7 @@ export default async function ReadyListPage({ params }: Params) {
         <div className="flex flex-col gap-2">
           {words.map((w) => (
             <div key={w.ar} className="flex items-center gap-3 sm:gap-5 px-4 sm:px-5 py-3 rounded-2xl bg-s4 border border-line3">
-              <Link href={`/kelime/${w.slug}`} prefetch={false} className="flex-1 min-w-0 text-[16px] font-semibold text-ink hover:text-acct break-words">{w.tr}</Link>
+              <Link href={`/kelime/${w.slug}`} prefetch={false} className="flex-1 min-w-0 text-[16px] font-semibold text-ink hover:text-acct wrap-break-word">{w.tr}</Link>
               <div className="flex flex-col items-end">
                 <Ar t={w.ar} className="text-[24px] text-ink leading-[1.5]" />
                 <span className="tl text-xs text-mute">{w.tl}</span>

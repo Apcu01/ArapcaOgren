@@ -180,13 +180,13 @@ function Lesson({ t, tx, lessonRead, onDone, la }: { t: Topic; tx: TextFns; less
   const tip = (text: string, i: number) => (
     <div key={i} className="flex gap-3 p-4 sm:p-5 rounded-2xl bg-progbg/60 border border-progln">
       <span className="text-prog shrink-0 mt-0.5"><Raw html={I.bulb(20)} /></span>
-      <div className="prose-l"><p className="!text-[15.5px]"><b className="text-prog">Püf noktası: </b><Raw html={rich(text)} /></p></div>
+      <div className="prose-l"><p className="text-[15.5px]!"><b className="text-prog">Püf noktası: </b><Raw html={rich(text)} /></p></div>
     </div>
   );
   const compare = (c: NonNullable<Section['cmp']>) => (
     <div className="grid sm:grid-cols-2 gap-3">
-      {c.tr && <div className="p-4 sm:p-5 rounded-2xl bg-s1 border border-line flex flex-col gap-2"><span className="text-xs font-bold tracking-[.1em] uppercase text-lab">Türkçede</span><div className="prose-l"><p className="!text-[15px]" dangerouslySetInnerHTML={{ __html: rich(c.tr) }} /></div></div>}
-      {c.en && <div className="en p-4 sm:p-5 rounded-2xl bg-s1 border border-line flex flex-col gap-2"><span className="text-xs font-bold tracking-[.1em] uppercase text-lab">İngilizcede</span><div className="prose-l"><p className="!text-[15px]" dangerouslySetInnerHTML={{ __html: rich(c.en) }} /></div></div>}
+      {c.tr && <div className="p-4 sm:p-5 rounded-2xl bg-s1 border border-line flex flex-col gap-2"><span className="text-xs font-bold tracking-[.1em] uppercase text-lab">Türkçede</span><div className="prose-l"><p className="text-[15px]!" dangerouslySetInnerHTML={{ __html: rich(c.tr) }} /></div></div>}
+      {c.en && <div className="en p-4 sm:p-5 rounded-2xl bg-s1 border border-line flex flex-col gap-2"><span className="text-xs font-bold tracking-[.1em] uppercase text-lab">İngilizcede</span><div className="prose-l"><p className="text-[15px]!" dangerouslySetInnerHTML={{ __html: rich(c.en) }} /></div></div>}
     </div>
   );
 
@@ -272,7 +272,7 @@ function Activities({ t, list, kind, setKind, nextId, onOpen, extras }: {
           {kinds.map((k) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className={`h-11 px-4 rounded-full font-semibold text-sm border ${kind === k ? 'bg-acc text-onacc border-acc' : 'bg-s2 text-soft border-line2 hover:border-lineh'}`}>{k}</button>)}
         </div>
       </div>
-      <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(260px,1fr))]">
+      <div className="grid gap-4 grid-cols-[repeat(auto-fill,minmax(260px,1fr))]">
         {shown.map((a) => {
           const [bl, bc] = badge(a);
           const cur = nextId === a.id;

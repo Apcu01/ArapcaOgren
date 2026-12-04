@@ -25,7 +25,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
         <form className="flex gap-2 flex-[0_1_420px]" action="/admin/kullanicilar">
           <label className="flex-1 flex items-center px-4 h-11 rounded-xl bg-s2 border border-line2 focus-within:border-lineh">
             <span className="sr-only">Ad ya da e-posta ara</span>
-            <input name="q" defaultValue={q} placeholder="Ad ya da e-posta ara" className="flex-1 min-w-0 bg-transparent border-0 outline-none text-ink text-sm placeholder:text-faint" />
+            <input name="q" defaultValue={q} placeholder="Ad ya da e-posta ara" className="flex-1 min-w-0 bg-transparent border-0 outline-hidden text-ink text-sm placeholder:text-faint" />
           </label>
           <button type="submit" className="h-11 px-4 rounded-xl bg-acc text-onacc font-bold text-sm">Ara</button>
         </form>

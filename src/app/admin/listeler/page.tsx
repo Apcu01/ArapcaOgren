@@ -29,7 +29,7 @@ export default async function AdminListsPage({ searchParams }: { searchParams: P
           {filter !== 'all' && <input type="hidden" name="f" value={filter} />}
           <label className="flex-1 flex items-center px-4 h-11 rounded-xl bg-s2 border border-line2 focus-within:border-lineh">
             <span className="sr-only">Liste adı, üye adı ya da e-posta ara</span>
-            <input name="q" defaultValue={q} placeholder="Liste adı, üye adı ya da e-posta" className="flex-1 min-w-0 bg-transparent border-0 outline-none text-ink text-sm placeholder:text-faint" />
+            <input name="q" defaultValue={q} placeholder="Liste adı, üye adı ya da e-posta" className="flex-1 min-w-0 bg-transparent border-0 outline-hidden text-ink text-sm placeholder:text-faint" />
           </label>
           <button type="submit" className="h-11 px-4 rounded-xl bg-acc text-onacc font-bold text-sm">Ara</button>
         </form>

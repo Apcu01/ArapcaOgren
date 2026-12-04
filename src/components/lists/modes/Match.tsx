@@ -86,7 +86,7 @@ export default function Match({ list, items, study }: ModeProps) {
           return (
             <button key={t.key} type="button" onClick={() => tap(t)} disabled={off} aria-hidden={off}
               className={`min-h-[96px] sm:min-h-[120px] p-2.5 rounded-2xl border-2 text-ink flex items-center justify-center text-center transition-all duration-200 ${cls}`}>
-              {t.side === 'ar' ? <Ar t={t.item.ar} className="text-[22px] sm:text-[26px] leading-[1.4]" /> : <span className="text-[14px] sm:text-[16px] font-semibold leading-snug break-words">{t.item.tr}</span>}
+              {t.side === 'ar' ? <Ar t={t.item.ar} className="text-[22px] sm:text-[26px] leading-[1.4]" /> : <span className="text-[14px] sm:text-[16px] font-semibold leading-snug wrap-break-word">{t.item.tr}</span>}
             </button>
           );
         })}

@@ -181,7 +181,7 @@ function QView({ q, a, set, done, oks }: { q: Q; a: Ans | undefined; set: (v: An
         <div className={q.dir === 'ar' ? 'text-center' : ''}><Face item={q.item} side={q.dir} /></div>
         <input value={v} readOnly={done} onChange={(e) => set(e.target.value)} maxLength={120} autoComplete="off" spellCheck={false} aria-label="Cevabın"
           placeholder={q.dir === 'ar' ? 'Türkçe anlamını yaz' : 'Arapçasını ya da okunuşunu yaz'}
-          className={`h-12 px-4 rounded-xl bg-s2 border text-ink text-[16px] outline-none focus:border-acc ${done ? (oks?.[0] ? 'border-okln' : 'border-badln') : 'border-line3'}`} />
+          className={`h-12 px-4 rounded-xl bg-s2 border text-ink text-[16px] outline-hidden focus:border-acc ${done ? (oks?.[0] ? 'border-okln' : 'border-badln') : 'border-line3'}`} />
         {done && !oks?.[0] && <span className="text-sm"><span className="text-mute">Doğru cevap: </span>{q.dir === 'ar' ? <b className="text-ink">{answerOf(q.item, q.dir)}</b> : <><Ar t={q.item.ar} className="text-[20px] text-ink" /> <span className="text-mute">({q.item.tl})</span></>}</span>}
       </div>
     );

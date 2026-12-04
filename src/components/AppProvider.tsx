@@ -482,7 +482,7 @@ export function AppProvider({ audioV, children }: {
       <div
         id="toast"
         role="status"
-        className="fixed left-1/2 -translate-x-1/2 bottom-6 z-[90] max-w-[92vw] w-[440px] px-5 py-4 rounded-2xl bg-s5 border border-line3 text-sm text-ink shadow-2xl transition-opacity duration-200 pointer-events-none"
+        className="fixed left-1/2 -translate-x-1/2 bottom-6 z-90 max-w-[92vw] w-[440px] px-5 py-4 rounded-2xl bg-s5 border border-line3 text-sm text-ink shadow-2xl transition-opacity duration-200 pointer-events-none"
         style={{ opacity: toastMsg ? 1 : 0 }}
       >
         {toastMsg}
@@ -522,6 +522,9 @@ export function Ar({ t, className = '' }: { t: string; className?: string }) {
   return <span className={`ar ${className}`} lang="ar" dir="rtl">{tx.showAr(t)}</span>;
 }
 
+/** Boyut verilmişse (w-9 h-9 gibi) varsayılan w-10 h-10 eklenmez: iki boyut sınıfı yan yana olursa hangisinin kazanacağı Tailwind sürümüne bağlı */
+const sayCls = (cls: string) => `inline-flex items-center justify-center shrink-0 ${/(^|\s)w-/.test(cls) ? '' : 'w-10 h-10 '}rounded-full border border-line3 bg-chip text-acct hover:text-ink hover:border-lineh ${cls}`;
+
 /** Sesli dinleme düğmesi (eski sayBtn) */
 export function SayBtn({ text, cls = '', size = 18 }: { text: string; cls?: string; size?: number }) {
   return (
@@ -530,10 +533,10 @@ export function SayBtn({ text, cls = '', size = 18 }: { text: string; cls?: stri
       data-say={text}
       aria-label="Sesli dinle"
       title="Dinle"
-      className={`inline-flex items-center justify-center shrink-0 w-10 h-10 rounded-full border border-line3 bg-chip text-acct hover:text-ink hover:border-lineh ${cls}`}
+      className={sayCls(cls)}
       dangerouslySetInnerHTML={{ __html: I.speaker(size) }}
     />
   );
 }
 export const sayBtnHtml = (text: string, cls = '', size = 18) =>
-  `<button type="button" data-say="${esc(text)}" aria-label="Sesli dinle" title="Dinle" class="inline-flex items-center justify-center shrink-0 w-10 h-10 rounded-full border border-line3 bg-chip text-acct hover:text-ink hover:border-lineh ${cls}">${I.speaker(size)}</button>`;
+  `<button type="button" data-say="${esc(text)}" aria-label="Sesli dinle" title="Dinle" class="${sayCls(cls)}">${I.speaker(size)}</button>`;

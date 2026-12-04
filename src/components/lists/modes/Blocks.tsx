@@ -208,7 +208,7 @@ export default function Blocks({ list, items, opts, study }: ModeProps) {
         )}
       </div>
       {ghostPos && drag.current && pieces[drag.current.i] && (
-        <div className="fixed z-[90] pointer-events-none opacity-80" style={{ left: ghostPos.x, top: ghostPos.y, transform: 'translate(-50%, -50%)' }}>
+        <div className="fixed z-90 pointer-events-none opacity-80" style={{ left: ghostPos.x, top: ghostPos.y, transform: 'translate(-50%, -50%)' }}>
           <Mini p={pieces[drag.current.i]!} size={30} />
         </div>
       )}

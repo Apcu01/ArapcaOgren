@@ -71,7 +71,7 @@ export default async function LookupsPage({ searchParams }: { searchParams: Prom
         <form className="flex gap-2 flex-[0_1_380px]" action="/admin/kelime-aramalari">
           <label className="flex-1 flex items-center px-4 h-11 rounded-xl bg-s2 border border-line2 focus-within:border-lineh">
             <span className="sr-only">Aramalarda ara</span>
-            <input name="q" defaultValue={q} placeholder="Aranan kelime ya da anlam" className="flex-1 min-w-0 bg-transparent border-0 outline-none text-ink text-sm placeholder:text-faint" />
+            <input name="q" defaultValue={q} placeholder="Aranan kelime ya da anlam" className="flex-1 min-w-0 bg-transparent border-0 outline-hidden text-ink text-sm placeholder:text-faint" />
           </label>
           <button type="submit" className="h-11 px-4 rounded-xl bg-acc text-onacc font-bold text-sm">Ara</button>
         </form>

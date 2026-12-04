@@ -87,7 +87,7 @@ export default function AddToList({ word, className = '', compact = false }: { w
               </span>
               <form onSubmit={(e) => { e.preventDefault(); create(); }} className="flex gap-1.5 p-1.5 border-t border-line mt-1 pt-2">
                 <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder="Yeni liste adı" aria-label="Yeni liste adı"
-                  className="flex-1 min-w-0 h-9 px-3 rounded-lg bg-s2 border border-line3 text-ink text-sm outline-none focus:border-acc" />
+                  className="flex-1 min-w-0 h-9 px-3 rounded-lg bg-s2 border border-line3 text-ink text-sm outline-hidden focus:border-acc" />
                 <button type="submit" disabled={busy || !name.trim()} className="h-9 px-3 rounded-lg bg-acc text-onacc text-sm font-bold disabled:opacity-50">Oluştur</button>
               </form>
             </>

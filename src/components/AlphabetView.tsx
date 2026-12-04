@@ -63,7 +63,7 @@ export default function AlphabetView() {
         <p className="m-0 text-[15.5px] leading-relaxed text-prose"><b className="text-prog">Püf noktası:</b> Birçok harf aynı gövdeyi paylaşır, farkı noktalar yaratır: ب ت ث ن ي (başta hepsi ـبـ gibi görünür). Önce gövdeyi, sonra noktanın yerini ve sayısını öğren. Bitişmeyen altı harf: <Raw html={tx.ar('ا د ذ ر ز و')} /> Bunlardan sonra kelime içinde boşluk varmış gibi görünür.</p>
       </div>
 
-      <section className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(220px,1fr))]">
+      <section className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(220px,1fr))]">
         {LETTERS.map((l) => {
           const f = forms(l[0], l[5]);
           return (
@@ -94,7 +94,7 @@ export default function AlphabetView() {
           </div>
           {drillBtn('sesler', 'Benzer sesler pratiği')}
         </div>
-        <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(300px,1fr))]">
+        <div className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(300px,1fr))]">
           {SOUND_GROUPS.map((g) => (
             <div key={g.id} className="p-5 rounded-2xl bg-s1 border border-line flex flex-col gap-3">
               <span className="flex items-center justify-between gap-3">
@@ -162,7 +162,7 @@ export default function AlphabetView() {
       <section className="flex flex-col gap-4">
         <h2 className="m-0 text-2xl font-bold">Harekeler (sesli harf işaretleri)</h2>
         <p className="m-0 text-mute max-w-[780px] leading-relaxed">Gazete ve kitaplarda harekeler çoğunlukla yazılmaz; okuyucu kelimeyi tanıdığı için okur. Öğrenirken ise harekeli metin çok önemlidir. Sağ üstteki ayarlardan harekeleri gizleyip kendini deneyebilirsin.</p>
-        <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(250px,1fr))]">
+        <div className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(250px,1fr))]">
           {HARAKAT.map(([c, n, tl, d]) => (
             <button key={c} type="button" data-say={c} className="cat text-left p-5 rounded-2xl bg-s3 border border-line flex gap-4 items-center text-ink">
               <span className="font-ar text-[44px] leading-none text-ink w-16 text-center" lang="ar" dir="rtl">{c}</span>

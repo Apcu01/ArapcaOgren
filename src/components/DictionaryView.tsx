@@ -58,11 +58,11 @@ export default function DictionaryView({ topics, slugs = {} }: { topics: Pick<To
       <div className="flex flex-wrap gap-3">
         <label className="flex-[1_1_320px] flex items-center gap-3 px-[18px] h-[54px] rounded-[14px] bg-s2 border border-line2 text-faint focus-within:border-lineh">
           <Raw html={I.search()} /><span className="sr-only">Kelime ara</span>
-          <input value={q} onChange={(e) => setQ(e.target.value)} type="search" autoComplete="off" placeholder="Ara: kitap, book, كتاب" className="flex-1 min-w-0 bg-transparent border-0 outline-none text-ink font-medium text-base placeholder:text-faint" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} type="search" autoComplete="off" placeholder="Ara: kitap, book, كتاب" className="flex-1 min-w-0 bg-transparent border-0 outline-hidden text-ink font-medium text-base placeholder:text-faint" />
         </label>
         <label className="flex-[0_1_260px] flex items-center gap-2 px-4 h-[54px] rounded-[14px] bg-s2 border border-line2 text-mute">
           <span className="sr-only">Derse göre filtrele</span>
-          <select value={konu} onChange={(e) => setKonu(e.target.value)} className="flex-1 bg-transparent border-0 outline-none text-ink font-semibold text-[15px]">
+          <select value={konu} onChange={(e) => setKonu(e.target.value)} className="flex-1 bg-transparent border-0 outline-hidden text-ink font-semibold text-[15px]">
             <option value="" className="bg-s2">Tüm dersler</option>
             {topics.map((t) => <option key={t.id} value={t.id} className="bg-s2">{t.n}. {t.name}</option>)}
           </select>

@@ -37,7 +37,7 @@ export default function PairsView() {
         <h2 className="m-0 text-2xl font-bold">{title} <span className="text-sm font-semibold text-faint">· {list.length} çift</span></h2>
         <span className="text-sm text-mute2">{sub}</span>
       </div>
-      <div className="grid gap-2 [grid-template-columns:repeat(auto-fill,minmax(320px,1fr))]">
+      <div className="grid gap-2 grid-cols-[repeat(auto-fill,minmax(320px,1fr))]">
         {list.map(([a, at, b, bt]) => (
           <div key={a + b} className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 p-2 rounded-2xl bg-s1 border border-line">
             {([[a, at], [b, bt]] as const).map(([w, t], i) => (

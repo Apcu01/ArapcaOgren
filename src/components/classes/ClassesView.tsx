@@ -88,7 +88,7 @@ export default function ClassesView() {
           <label className="flex flex-col gap-1.5">
             <span className="text-sm text-mute">Öğretmeninin verdiği 6 haneli kod</span>
             <input value={code} onChange={(e) => setCode(normCode(e.target.value))} maxLength={6} autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder="ABC234"
-              className="h-12 px-4 rounded-xl bg-s2 border border-line3 text-ink font-mono font-bold tracking-[.3em] text-lg uppercase outline-none focus:border-acc" />
+              className="h-12 px-4 rounded-xl bg-s2 border border-line3 text-ink font-mono font-bold tracking-[.3em] text-lg uppercase outline-hidden focus:border-acc" />
           </label>
           {err.join && <p role="alert" className="m-0 text-sm text-bad">{err.join}</p>}
           <button type="submit" disabled={code.length !== 6 || !!busy} className="self-start h-11 px-5 rounded-xl bg-acc text-onacc font-bold disabled:opacity-50">{busy === 'join' ? 'Katılınıyor' : 'Katıl'}</button>
@@ -97,7 +97,7 @@ export default function ClassesView() {
           <h2 className="m-0 text-lg font-bold">Yeni sınıf aç <span className="text-sm font-normal text-faint">(öğretmenler için)</span></h2>
           <label className="flex flex-col gap-1.5">
             <span className="text-sm text-mute">Sınıfın adı</span>
-            <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder="Örneğin: 9-A Arapça" className="h-12 px-4 rounded-xl bg-s2 border border-line3 text-ink outline-none focus:border-acc" />
+            <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder="Örneğin: 9-A Arapça" className="h-12 px-4 rounded-xl bg-s2 border border-line3 text-ink outline-hidden focus:border-acc" />
           </label>
           {err.create && <p role="alert" className="m-0 text-sm text-bad">{err.create}</p>}
           <button type="submit" disabled={!name.trim() || !!busy} className="self-start h-11 px-5 rounded-xl bg-acc text-onacc font-bold disabled:opacity-50 inline-flex items-center gap-2"><Raw html={I.plus(16)} /> {busy === 'create' ? 'Açılıyor' : 'Sınıfı aç'}</button>

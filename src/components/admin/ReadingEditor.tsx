@@ -15,7 +15,7 @@ type Opt = { id: string; name: string };
 type Sent = { text: string; meanings: string[]; tr: string };
 const toks = (s: string) => s.trim().split(/\s+/).filter(Boolean);
 const toSent = (x: Reading['sentences'][number]): Sent => ({ text: x.w.map((t) => t[0]).join(' '), meanings: x.w.map((t) => t[1]), tr: x.tr });
-const input = 'h-11 px-3 rounded-xl bg-s2 border border-line3 text-ink outline-none focus:border-acc';
+const input = 'h-11 px-3 rounded-xl bg-s2 border border-line3 text-ink outline-hidden focus:border-acc';
 
 /** Arapça cümle değişince anlamlar korunur: önce aynı kelimenin anlamı, yoksa aynı sıradaki */
 function remap(prev: Sent, text: string): Sent {
@@ -145,14 +145,14 @@ export default function ReadingEditor({ initial, isNew, topics }: { initial: Rea
                   <button type="button" onClick={() => { setDirty(true); setSents((a) => a.filter((_, k) => k !== i)); }} disabled={sents.length === 1} aria-label={`${i + 1}. cümleyi sil`} className="w-8 h-8 rounded-lg text-faint hover:text-bad disabled:opacity-30"><Raw html={I.trash(15)} /></button>
                 </div>
                 <textarea value={s.text} onChange={(e) => upSent(i, (x) => remap(x, e.target.value))} rows={2} dir="rtl" lang="ar" aria-label={`${i + 1}. cümle Arapça`} placeholder="أَنَا طَالِبٌ فِي الْمَدْرَسَةِ."
-                  className="px-3 py-2 rounded-xl bg-s1 border border-line3 text-ink outline-none focus:border-acc ar text-[24px] leading-relaxed" />
+                  className="px-3 py-2 rounded-xl bg-s1 border border-line3 text-ink outline-hidden focus:border-acc ar text-[24px] leading-relaxed" />
                 {w.length > 0 && (
-                  <div dir="rtl" className="grid gap-2 [grid-template-columns:repeat(auto-fill,minmax(150px,1fr))]">
+                  <div dir="rtl" className="grid gap-2 grid-cols-[repeat(auto-fill,minmax(150px,1fr))]">
                     {w.map((t, k) => (
                       <label key={k} className="flex flex-col gap-1 p-2 rounded-lg bg-s1 border border-line">
                         <span className="ar text-[19px] text-ink" lang="ar">{t}</span>
                         <input dir="ltr" value={s.meanings[k] || ''} onChange={(e) => upSent(i, (x) => { const m = [...x.meanings]; m[k] = e.target.value; return { ...x, meanings: m }; })} maxLength={80} placeholder="anlamı"
-                          className={`h-9 px-2 rounded-md bg-s2 border text-sm text-ink outline-none focus:border-acc ${s.meanings[k]?.trim() ? 'border-line3' : 'border-badln'}`} />
+                          className={`h-9 px-2 rounded-md bg-s2 border text-sm text-ink outline-hidden focus:border-acc ${s.meanings[k]?.trim() ? 'border-line3' : 'border-badln'}`} />
                       </label>
                     ))}
                   </div>

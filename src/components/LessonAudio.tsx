@@ -133,7 +133,7 @@ export function NowPlaying({ la }: { la: LessonAudio }) {
   const frac = la.dur ? la.pos / la.dur : 0;
   const btn = 'w-10 h-10 shrink-0 rounded-full bg-chip border border-line3 text-ink flex items-center justify-center hover:border-lineh disabled:opacity-40';
   return (
-    <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-[70] w-[min(720px,calc(100vw-24px))] p-3 sm:p-4 rounded-2xl bg-s4/95 backdrop-blur border border-line3 shadow-2xl flex flex-col gap-2.5" role="region" aria-label="Ders anlatımı oynatıcısı">
+    <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-70 w-[min(720px,calc(100vw-24px))] p-3 sm:p-4 rounded-2xl bg-s4/95 backdrop-blur border border-line3 shadow-2xl flex flex-col gap-2.5" role="region" aria-label="Ders anlatımı oynatıcısı">
       <div className="flex items-center gap-2 sm:gap-3">
         <button type="button" className={btn} onClick={() => la.play(la.cur! - 1)} disabled={la.cur === 0} aria-label="Önceki bölüm" dangerouslySetInnerHTML={{ __html: I.prev(16) }} />
         <button type="button" className="w-12 h-12 shrink-0 rounded-full bg-acc text-onacc flex items-center justify-center" onClick={la.toggle} aria-label={la.playing ? 'Duraklat' : 'Oynat'} dangerouslySetInnerHTML={{ __html: la.playing ? I.pause(20) : I.playS(20) }} />

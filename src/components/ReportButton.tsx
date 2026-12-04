@@ -62,7 +62,7 @@ function ReportDialog({ topicId, kind, context, onClose }: { topicId: string; ki
   }
 
   return (
-    <div className="fixed inset-0 z-[95] bg-black/60 flex items-end sm:items-center justify-center p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    <div className="fixed inset-0 z-95 bg-black/60 flex items-end sm:items-center justify-center p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
       onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape') onClose(); }}>
       <div ref={box} role="dialog" aria-modal="true" aria-labelledby="rep-h" className="pop w-full max-w-[480px] rounded-3xl bg-s4 border border-line3 shadow-2xl p-6 flex flex-col gap-4">
         <div className="flex items-start justify-between gap-3">
@@ -85,7 +85,7 @@ function ReportDialog({ topicId, kind, context, onClose }: { topicId: string; ki
           <span className="text-sm font-semibold text-soft">Açıklama {reason === 'other' ? '' : <span className="text-faint font-normal">(isteğe bağlı)</span>}</span>
           <textarea value={message} onChange={(e) => setMessage(e.target.value)} maxLength={1000} rows={3}
             placeholder="Örneğin: doğru cevap كَبِيرَةٌ olmalı."
-            className="w-full px-4 py-3 rounded-xl bg-s2 border border-line3 text-ink text-[15px] leading-relaxed outline-none focus:border-acc resize-y" />
+            className="w-full px-4 py-3 rounded-xl bg-s2 border border-line3 text-ink text-[15px] leading-relaxed outline-hidden focus:border-acc resize-y" />
         </label>
         {err && <p className="m-0 text-sm text-bad" role="alert">{err}</p>}
         <div className="flex justify-end gap-3">

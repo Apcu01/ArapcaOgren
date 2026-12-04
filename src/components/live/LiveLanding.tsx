@@ -80,7 +80,7 @@ export default function LiveLanding({ topics, shared, ready }: { topics: LiveTop
           <h2 id="join-h" className="m-0 text-xl font-bold">Yarışmaya katıl</h2>
           <form onSubmit={joinGame} className="flex flex-col gap-3">
             <input value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" autoComplete="off" placeholder="PIN" aria-label="Yarışma PIN'i"
-              className="h-16 px-4 rounded-xl bg-s2 border border-line3 text-ink text-[30px] font-bold tracking-[.3em] text-center outline-none focus:border-acc placeholder:tracking-normal placeholder:text-faint placeholder:text-xl" />
+              className="h-16 px-4 rounded-xl bg-s2 border border-line3 text-ink text-[30px] font-bold tracking-[.3em] text-center outline-hidden focus:border-acc placeholder:tracking-normal placeholder:text-faint placeholder:text-xl" />
             <button type="submit" className="h-14 rounded-xl bg-acc text-onacc text-lg font-bold">Devam</button>
           </form>
           <p className="m-0 text-xs text-faint">PIN, öğretmeninin ekranında yazıyor.</p>
