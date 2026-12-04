@@ -10,8 +10,8 @@ import { BOOK_ID, type BookPage } from './book-shared';
 export const BOOK_COOKIE = 'arb_book';
 const SETTING = 'book_code';
 
-/** Kullanıcının yazdığı kod: boşluk ve tire yok sayılır, büyük küçük harf fark etmez */
-export const normCode = (s: string) => s.toLowerCase().replace(/[\s-]+/g, '');
+/** Kullanıcının yazdığı kod: boşluk ve tire yok sayılır, büyük küçük harf fark etmez; ü gibi harfler klavyeden iki parça gelse de aynı sayılır (NFC) */
+export const normCode = (s: string) => s.normalize('NFC').toLowerCase().replace(/[\s-]+/g, '');
 
 export function hashCode(code: string) {
   const salt = crypto.randomBytes(16).toString('hex');

@@ -1,4 +1,5 @@
 /* Kitap fotoğrafları 2/2: corners.json'daki köşelerle sayfayı düzleştirir, kenarları inceltir, gölgeyi açar, netleştirir.
+   Aynı klasördeki book-fingers.json varsa sayfayı tutan parmakları siler (çokgenler 1800 px genişlikteki çıktının pikselidir).
    node scripts/book-crop.cjs <ızgara klasörü> <corners.json> <çıktı klasörü> [a01,b02]
    Çıktı 1800 px genişlikte webp; ardından sayfa.json yazılıp npx tsx scripts/book.ts upload <çıktı klasörü> ile yüklenir. */
 // Sayfa düzeltme: kaba köşeler -> kenar inceltme -> perspektif düzeltme -> iyileştirme
@@ -80,6 +81,139 @@ async function flatten(buf, W, H) {
   return o;
 }
 
+// Parmak silme: book-fingers.json'daki çokgenler (çıktı pikseli) biraz büyütülür, içi çevredeki sayfadan doldurulur
+// (piramitle kaba doldurma, ardından düzgünleştirme) ve kenarda yumuşak geçişle eski görüntüye karışır
+const GROW = 10, FEATHER = 10;
+function pushPull(C, known, w, h) {
+  const lv = [];
+  let W0 = w, H0 = h, wt = Float32Array.from(known), col = C.map((a) => a.map((v, i) => v * wt[i]));
+  lv.push({ w: W0, h: H0, wt, col });
+  while (W0 > 1 || H0 > 1) {
+    const w2 = Math.ceil(W0 / 2), h2 = Math.ceil(H0 / 2);
+    const wt2 = new Float32Array(w2 * h2), col2 = [0, 1, 2].map(() => new Float32Array(w2 * h2));
+    for (let y = 0; y < h2; y++) for (let x = 0; x < w2; x++) {
+      let sw = 0; const s = [0, 0, 0];
+      for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
+        const xx = 2 * x + dx, yy = 2 * y + dy;
+        if (xx >= W0 || yy >= H0) continue;
+        const j = yy * W0 + xx;
+        sw += wt[j]; for (let c = 0; c < 3; c++) s[c] += col[c][j];
+      }
+      if (sw > 0) { const i = y * w2 + x, k = Math.min(1, sw) / sw; wt2[i] = Math.min(1, sw); for (let c = 0; c < 3; c++) col2[c][i] = s[c] * k; }
+    }
+    W0 = w2; H0 = h2; wt = wt2; col = col2;
+    lv.push({ w: W0, h: H0, wt, col });
+  }
+  let F = lv[lv.length - 1].col.map((a, c) => a.map((v, i) => v / Math.max(1e-6, lv[lv.length - 1].wt[i])));
+  for (let l = lv.length - 2; l >= 0; l--) {
+    const { w: lw, h: lh, wt: lwt, col: lcol } = lv[l], { w: cw, h: ch } = lv[l + 1];
+    const N = [0, 1, 2].map(() => new Float32Array(lw * lh));
+    for (let y = 0; y < lh; y++) for (let x = 0; x < lw; x++) {
+      const i = y * lw + x, a = 1 - lwt[i];
+      if (a <= 0) { for (let c = 0; c < 3; c++) N[c][i] = lcol[c][i]; continue; }
+      const sx = Math.min(cw - 1, Math.max(0, (x + 0.5) / 2 - 0.5)), sy = Math.min(ch - 1, Math.max(0, (y + 0.5) / 2 - 0.5));
+      const x0 = Math.floor(sx), y0 = Math.floor(sy), x1 = Math.min(cw - 1, x0 + 1), y1 = Math.min(ch - 1, y0 + 1), fx = sx - x0, fy = sy - y0;
+      for (let c = 0; c < 3; c++) {
+        const f = F[c];
+        const up = (f[y0 * cw + x0] * (1 - fx) + f[y0 * cw + x1] * fx) * (1 - fy) + (f[y1 * cw + x0] * (1 - fx) + f[y1 * cw + x1] * fx) * fy;
+        N[c][i] = lcol[c][i] + a * up;
+      }
+    }
+    F = N;
+  }
+  return F;
+}
+// Hücre: [x0, y0, x1, y1] dikdörtgeni ya da [[x, y], ...] çokgeni (ör. bir simgenin dış çizgisi)
+function inCell(cell, X, Y) {
+  if (!Array.isArray(cell[0])) return X >= cell[0] && X < cell[2] && Y >= cell[1] && Y < cell[3];
+  let inside = false;
+  for (let i = 0, j = cell.length - 1; i < cell.length; j = i++) {
+    const [xi, yi] = cell[i], [xj, yj] = cell[j];
+    if ((yi > Y) !== (yj > Y) && X < xi + (Y - yi) / (yj - yi) * (xj - xi)) inside = !inside;
+  }
+  return inside;
+}
+// entry: çokgen listesi ya da { polys, cells, grow, feather }. cells: hücre listesi; her biri yalnızca
+// kendi içindeki sayfadan doldurulur (kalan yer ayrıca), böylece parmağın altındaki fotoğraf kenarı bulanıklaşmaz.
+// grow/feather: çokgenin ne kadar büyütüleceği ve geçişin genişliği (parmak bir resme çok yakınsa küçültülür)
+function removeFingers(buf, W, H, entry) {
+  const polys = Array.isArray(entry) ? entry : entry.polys, cells = Array.isArray(entry) ? [] : entry.cells || [];
+  const GR = entry.grow ?? GROW, FE = entry.feather ?? FEATHER;
+  const PAD = GR + FE + 2, M = 60;
+  const xs = polys.flat().map((p) => p[0]), ys = polys.flat().map((p) => p[1]);
+  const rx0 = Math.max(0, Math.floor(Math.min(...xs) - PAD - M)), ry0 = Math.max(0, Math.floor(Math.min(...ys) - PAD - M));
+  const rx1 = Math.min(W, Math.ceil(Math.max(...xs) + PAD + M)), ry1 = Math.min(H, Math.ceil(Math.max(...ys) + PAD + M));
+  const w = rx1 - rx0, h = ry1 - ry0, n = w * h;
+  // Çokgenlerin içi (tarama satırı)
+  const d = new Float32Array(n).fill(1e9);
+  for (const poly of polys) {
+    const P = poly.map(([x, y]) => [x - rx0, y - ry0]);
+    for (let y = 0; y < h; y++) {
+      const yc = y + 0.5, cut = [];
+      for (let i = 0; i < P.length; i++) {
+        const [ax, ay] = P[i], [bx, by] = P[(i + 1) % P.length];
+        if ((ay <= yc) !== (by <= yc)) cut.push(ax + (yc - ay) / (by - ay) * (bx - ax));
+      }
+      cut.sort((a, b) => a - b);
+      for (let k = 0; k + 1 < cut.length; k += 2)
+        for (let x = Math.max(0, Math.ceil(cut[k] - 0.5)); x <= Math.min(w - 1, Math.floor(cut[k + 1] - 0.5)); x++) d[y * w + x] = 0;
+    }
+  }
+  // Çokgene uzaklık (iki geçişli yaklaşık uzaklık dönüşümü)
+  const S2 = Math.SQRT2;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x; let v = d[i];
+    if (x > 0) v = Math.min(v, d[i - 1] + 1);
+    if (y > 0) { v = Math.min(v, d[i - w] + 1); if (x > 0) v = Math.min(v, d[i - w - 1] + S2); if (x < w - 1) v = Math.min(v, d[i - w + 1] + S2); }
+    d[i] = v;
+  }
+  for (let y = h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--) {
+    const i = y * w + x; let v = d[i];
+    if (x < w - 1) v = Math.min(v, d[i + 1] + 1);
+    if (y < h - 1) { v = Math.min(v, d[i + w] + 1); if (x < w - 1) v = Math.min(v, d[i + w + 1] + S2); if (x > 0) v = Math.min(v, d[i + w - 1] + S2); }
+    d[i] = v;
+  }
+  const R = GR + FE;
+  const C = [0, 1, 2].map(() => new Float32Array(n));
+  // Bölge: 0 = kalan yer, k = k. hücre. Fotoğrafın dışında kalan saf beyaz pikseller (255) ne kaynak ne hedeftir.
+  const region = new Uint8Array(n);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x, o = ((y + ry0) * W + x + rx0) * 3;
+    for (let c = 0; c < 3; c++) C[c][i] = buf[o + c];
+    const k = cells.findIndex((cell) => inCell(cell, x + rx0 + 0.5, y + ry0 + 0.5));
+    region[i] = C[0][i] === 255 && C[1][i] === 255 && C[2][i] === 255 ? 255 : k + 1;
+  }
+  for (let r = 0; r <= cells.length; r++) {
+    const known = new Uint8Array(n), hole = [];
+    let anyKnown = false;
+    for (let i = 0; i < n; i++) {
+      if (region[i] !== r) continue;
+      if (d[i] > R) { known[i] = 1; anyKnown = true; } else hole.push(i);
+    }
+    if (!hole.length || !anyKnown) continue;
+    const F = pushPull(C, known, w, h);
+    // Düzgünleştirme: deliğin içi aynı bölgedeki komşularının ortalamasına yaklaşır (SOR)
+    for (let it = 0; it < 300; it++) for (const i of hole) {
+      const x = i % w, y = (i - x) / w;
+      for (let c = 0; c < 3; c++) {
+        const f = F[c]; let s = 0, k = 0;
+        if (x > 0 && region[i - 1] === r) { s += f[i - 1]; k++; }
+        if (x < w - 1 && region[i + 1] === r) { s += f[i + 1]; k++; }
+        if (y > 0 && region[i - w] === r) { s += f[i - w]; k++; }
+        if (y < h - 1 && region[i + w] === r) { s += f[i + w]; k++; }
+        if (k) f[i] += 1.85 * (s / k - f[i]);
+      }
+    }
+    for (const i of hole) {
+      const x = i % w, y = (i - x) / w, t = d[i] <= GR ? 1 : 1 - (d[i] - GR) / FE, a = t * t * (3 - 2 * t);
+      const o = ((y + ry0) * W + x + rx0) * 3;
+      for (let c = 0; c < 3; c++) buf[o + c] = Math.max(0, Math.min(255, Math.round(buf[o + c] * (1 - a) + F[c][i] * a)));
+    }
+  }
+}
+const fingersFile = path.join(path.dirname(cornersFile), 'book-fingers.json');
+const fingers = fs.existsSync(fingersFile) ? JSON.parse(fs.readFileSync(fingersFile, 'utf8')) : {};
+
 (async () => {
   fs.mkdirSync(outDir, { recursive: true });
   const ids = Object.keys(corners).filter((k) => !only || only.split(',').includes(k));
@@ -92,6 +226,8 @@ async function flatten(buf, W, H) {
     const sc = W / m.pw;
     const nr = corners[id][4] === "nr";
     let q = corners[id].slice(0, 4).map(([x, y]) => [x * sc, y * sc]);
+    // Kenarı fotoğrafın kendisi olan sayfalarda köşe fotoğrafın dışına taşmasın (taşan yer beyaz şerit olarak kalıyordu)
+    if (nr) q = q.map(([x, y]) => [Math.min(Math.max(x, 0), W - 1), Math.min(Math.max(y, 0), H - 1)]);
     // İnceltme küçük görüntüde (hız), sonra ölçeklenir
     const small = await sharp(data, { raw: { width: W, height: H, channels: 3 } }).resize(1200).blur(1.2).raw().toBuffer({ resolveWithObject: true });
     const ss = small.info.width / W;
@@ -113,6 +249,7 @@ async function flatten(buf, W, H) {
     }
     const OH = Math.round(OUT_W * oh / ow);
     const base = await sharp(out, { raw: { width: ow, height: oh, channels: 3 } }).resize(OUT_W, OH, { kernel: 'lanczos3' }).raw().toBuffer();
+    if (fingers[id]) removeFingers(base, OUT_W, OH, fingers[id]);
     const flat = await flatten(base, OUT_W, OH);
     await sharp(flat, { raw: { width: OUT_W, height: OH, channels: 3 } })
       .normalise({ lower: 1, upper: 99.5 })
