@@ -278,10 +278,36 @@ export default function Header({ news = 0 }: { news?: number }) {
   );
 }
 
+/** Alt bilgi sütunları: sitenin bütün bölümlerine kısa yol */
+const FOOTER: { title: string; links: [string, string][] }[] = [
+  { title: 'Öğren', links: [['/', 'Dersler'], ['/alfabe', 'Alfabe'], ['/alfabe/klavye', 'Arapça klavye'], ['/okuma', 'Okuma metinleri'], ['/ilerleme', 'İlerlemem']] },
+  { title: 'Kelimeler', links: [['/sozluk', 'Sözlük'], ['/kelime-bul', 'Kelime bul'], ['/kelime', 'Tüm kelimeler'], ['/zit-es-anlamlilar', 'Zıt ve eş anlamlılar'], ['/turkcedeki-arapca', 'Türkçedeki Arapça']] },
+  { title: 'Çalış', links: [['/hazir-listeler', 'Hazır listeler'], ['/listelerim', 'Listelerim'], ['/hatalarim', 'Hatalarım'], ['/canli', 'Canlı yarışma'], ['/lig', 'Haftalık lig']] },
+  { title: 'Site', links: [['/siniflar', 'Sınıflar'], ['/yenilikler', 'Yenilikler'], ['/hesap', 'Hesabım']] }
+];
+
 export function Footer() {
   return (
-    <footer className="border-t border-line px-6 py-7 text-center text-sm text-faint">
-      © {new Date().getFullYear()} {SITE} · <span lang="ar" className="font-ar text-[17px] text-mute">تَعَلَّمِ العَرَبِيَّةَ</span>
+    <footer className="border-t border-line bg-head mt-6">
+      <div className="max-w-[1240px] mx-auto px-4 sm:px-6 pt-10 pb-8 grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
+        <div className="flex flex-col gap-3 col-span-2 lg:col-span-1">
+          <Link href="/" className="self-start flex items-center gap-3 text-ink hover:text-ink">
+            <Logo size={36} className="shrink-0" />
+            <span className="font-bold text-lg tracking-tight">{SITE}</span>
+          </Link>
+          <p className="m-0 text-sm text-mute leading-relaxed max-w-[320px]">Konu anlatımı, alıştırmalar, sözlük ve kelime listeleriyle ücretsiz Arapça öğren.</p>
+          <span lang="ar" className="font-ar text-[20px] text-soft">تَعَلَّمِ العَرَبِيَّةَ</span>
+        </div>
+        {FOOTER.map((c) => (
+          <nav key={c.title} aria-label={c.title} className="flex flex-col gap-2.5">
+            <span className="text-xs font-bold tracking-[.12em] uppercase text-lab">{c.title}</span>
+            {c.links.map(([h, l]) => <Link key={h} href={h} prefetch={false} className="self-start text-sm text-mute hover:text-ink">{l}</Link>)}
+          </nav>
+        ))}
+      </div>
+      <div className="border-t border-line">
+        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 py-5 text-sm text-faint">© {new Date().getFullYear()} {SITE}</div>
+      </div>
     </footer>
   );
 }

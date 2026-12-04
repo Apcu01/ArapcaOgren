@@ -87,7 +87,7 @@ test.describe.serial('yenilikler, Türkçedeki Arapça kelimeler, yarışma tekr
     const card = visitor.locator('article', { has: visitor.getByRole('heading', { name: title }) });
     await expect(card.getByText('Yeni', { exact: true })).toBeVisible();
     await expect(card.locator('.ar')).toBeVisible();
-    await expect(visitor.getByRole('link', { name: 'Yenilikler', exact: true })).toBeVisible();
+    await expect(visitor.getByRole('banner').getByRole('link', { name: 'Yenilikler', exact: true })).toBeVisible();
     // Tanıtım turu Yenilikler sayfasından açılır
     await visitor.getByRole('button', { name: 'Siteyi tanı' }).click();
     await expect(visitor.getByRole('dialog', { name: 'Hoş geldin!' })).toBeVisible();

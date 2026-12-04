@@ -107,7 +107,7 @@ test('klavye öğretici: fiziksel tuşla yazılır, sitenin kısayolları tetikl
 
 test('zıt ve eş anlamlılar: tablolar dinlenebilir, eşleştirme oyunu açılır', async ({ page }) => {
   await page.goto('/sozluk');
-  await page.getByRole('link', { name: /Zıt ve eş anlamlılar/ }).click();
+  await page.getByRole('link', { name: /Zıt ve eş anlamlılar/ }).first().click();
   await expect(page.getByRole('heading', { name: 'Zıt ve eş anlamlılar', level: 1 })).toBeVisible();
   await expect(page.getByRole('heading', { name: /^Zıt anlamlılar/ })).toBeVisible();
   await expect(page.getByRole('heading', { name: /^Eş anlamlılar/ })).toBeVisible();
