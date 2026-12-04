@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { actsOf, audioKey, dayKey, makeText, normAr, normTr, strip, streakOf } from '@/lib/text';
+import { actsOf, audioKey, dayKey, makeText, normAr, normTr, strip, streakOf, vocConflict, vocKey } from '@/lib/text';
 import type { Activity, Word } from '@/lib/types';
 
 describe('Arapça metin yardımcıları', () => {
@@ -94,5 +94,24 @@ describe('streakOf', () => {
     const d = new Date();
     const days = [0, 2, 3].map((i) => dayKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() - i)));
     expect(streakOf(days)).toBe(1);
+  });
+});
+
+describe('harekesi farklı kelimeler', () => {
+  it('farklı kelimeleri ayırır', () => {
+    expect(vocConflict('مِنْ', 'مَنْ')).toBe(true);
+    expect(vocConflict('سَلْ', 'سَلَّ')).toBe(true);
+    expect(vocConflict('أَب', 'آبُ')).toBe(true);
+    expect(vocConflict('إِنْ', 'إِنَّ')).toBe(true);
+  });
+  it('eksik harekeli yazımı aynı kelime sayar', () => {
+    expect(vocConflict('مُشتَري', 'مُشْتَرِي')).toBe(false);
+    expect(vocConflict('كِتَابْ', 'كِتَابُ')).toBe(false);
+    expect(vocConflict('الشّمس', 'الشَّمْسُ')).toBe(false);
+    expect(vocConflict('آب', 'اب')).toBe(false);
+  });
+  it('harekeli anahtar cezmi ve tenvini sadeleştirir', () => {
+    expect(vocKey('مِنْ')).toBe(vocKey('مِن'));
+    expect(vocKey('كِتَابٌ')).toBe(vocKey('كِتَابُ'));
   });
 });

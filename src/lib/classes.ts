@@ -4,7 +4,10 @@ import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import { db, schema } from '@/db';
 import { CLASS_LIMITS, CODE_CHARS, type ClassDetail, type ClassSummary, type ClassTask, type TaskKind, type TaskStatus } from './class-shared';
 import { leagueName } from './league';
-import { setShare } from './lists';
+import { countLists, createList, setShare } from './lists';
+import { readyList } from './ready-lists';
+import { LISTS_MAX } from './study';
+import { readyWords } from './words';
 import { READING_TOPIC } from './readings';
 import { getReading } from './reading-store';
 import { actsOf } from './text';
@@ -185,7 +188,25 @@ export async function removeMember(id: number, userId: number) {
   await db.delete(M).where(and(eq(M.classId, id), eq(M.userId, userId)));
 }
 
+/** Hazır liste ödevi (ref "ready:slug"): öğretmenin aynı adlı listesi varsa o, yoksa hazır listenin kopyası kullanılır */
+async function readyListRef(ownerId: number, slug: string) {
+  const l = readyList(slug);
+  if (!l) return { error: 'Liste bulunamadı.' };
+  const L = schema.wordLists;
+  const [own] = await db.select({ id: L.id }).from(L).where(and(eq(L.userId, ownerId), eq(L.title, l.title))).orderBy(desc(L.id)).limit(1);
+  if (own) return { ref: String(own.id) };
+  if ((await countLists(ownerId)) >= LISTS_MAX) return { error: `Listelerin dolu (en fazla ${LISTS_MAX}). Hazır listeyi ödev vermek için önce bir listeni sil.` };
+  const words = await readyWords(l.words);
+  const listId = await createList(ownerId, l.title, l.description, words.map((w) => ({ ar: w.ar, tl: w.tl, tr: w.tr, note: '' })));
+  return { ref: String(listId) };
+}
+
 export async function addTask(ownerId: number, id: number, kind: TaskKind, ref: string, due: string | null) {
+  if (kind === 'list' && ref.startsWith('ready:')) {
+    const r = await readyListRef(ownerId, ref.slice(6));
+    if ('error' in r) return r;
+    ref = r.ref;
+  }
   const [[cnt], [dup]] = await Promise.all([
     db.select({ n: sql<number>`COUNT(*)` }).from(T).where(eq(T.classId, id)),
     db.select({ id: T.id }).from(T).where(and(eq(T.classId, id), eq(T.kind, kind), eq(T.ref, ref))).limit(1)

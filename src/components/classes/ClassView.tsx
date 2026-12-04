@@ -18,6 +18,7 @@ import type { ListSummary } from '@/lib/study';
 import { wordSlug } from '@/lib/slug';
 
 type Opt = { id: string; name: string };
+type ReadyOpt = Opt & { group: string };
 const fmtDue = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', timeZone: 'UTC' });
 
 function StatusPill({ s }: { s?: TaskStatus }) {
@@ -26,7 +27,7 @@ function StatusPill({ s }: { s?: TaskStatus }) {
   return <span className="px-2.5 py-1 rounded-full text-xs font-bold border bg-progbg text-prog border-progln">%{s.pct}</span>;
 }
 
-export default function ClassView({ id, topics, readings }: { id: number; topics: Opt[]; readings: Opt[] }) {
+export default function ClassView({ id, topics, readings, ready }: { id: number; topics: Opt[]; readings: Opt[]; ready: ReadyOpt[] }) {
   const { user, session, toast } = useApp();
   const router = useRouter();
   const [data, setData] = useState<{ class: ClassDetail; league: LeagueBoard } | null>(null);
@@ -80,7 +81,7 @@ export default function ClassView({ id, topics, readings }: { id: number; topics
             <button type="button" onClick={() => downloadReport(c)} className="h-10 px-4 rounded-xl border border-line3 bg-s2 text-soft text-sm font-semibold inline-flex items-center gap-2 hover:text-ink hover:border-lineh"><Raw html={I.down(15)} /> Ödev raporunu Excel'e indir</button>
           )}
         </div>
-        {c.isOwner && <NewTask topics={topics} readings={readings} onAdd={(body) => act({ action: 'task', ...body }, 'Ödev verildi.')} />}
+        {c.isOwner && <NewTask topics={topics} readings={readings} ready={ready} onAdd={(body) => act({ action: 'task', ...body }, 'Ödev verildi.')} />}
         {!c.isOwner && c.tasks.some((t) => t.due) && <p className="m-0 text-sm text-faint">Son günü yaklaşan ödevler için telefonuna hatırlatma gelsin istersen <Link href="/hesap#bildirimler">bildirimleri aç</Link>.</p>}
         {!c.tasks.length && <p className="m-0 p-6 rounded-2xl bg-s1 border border-line text-center text-mute">{c.isOwner ? 'Henüz ödev vermedin. Yukarıdan bir ders, okuma metni ya da kelime listesi seç.' : 'Öğretmenin henüz ödev vermedi.'}</p>}
         <div className="flex flex-col gap-3">
@@ -202,7 +203,7 @@ function Invite({ code, onRenew, empty }: { code: string; onRenew: () => void; e
 }
 
 /* ---------- Ödev verme ---------- */
-function NewTask({ topics, readings, onAdd }: { topics: Opt[]; readings: Opt[]; onAdd: (b: { kind: TaskKind; ref: string; due: string | null }) => Promise<unknown> }) {
+function NewTask({ topics, readings, ready, onAdd }: { topics: Opt[]; readings: Opt[]; ready: ReadyOpt[]; onAdd: (b: { kind: TaskKind; ref: string; due: string | null }) => Promise<unknown> }) {
   const [kind, setKind] = useState<TaskKind>('topic');
   const [ref, setRef] = useState('');
   const [due, setDue] = useState('');
@@ -214,6 +215,7 @@ function NewTask({ topics, readings, onAdd }: { topics: Opt[]; readings: Opt[]; 
   }, [kind, lists]);
   useEffect(() => setRef(''), [kind]);
   const opts = kind === 'topic' ? topics : kind === 'reading' ? readings : lists || [];
+  const readyGroups = useMemo(() => [...new Set(ready.map((r) => r.group))], [ready]);
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!ref) return;
@@ -236,7 +238,12 @@ function NewTask({ topics, readings, onAdd }: { topics: Opt[]; readings: Opt[]; 
           <span className="text-sm text-mute">{TASK_KIND[kind]}</span>
           <select value={ref} onChange={(e) => setRef(e.target.value)} className="h-11 px-3 rounded-xl bg-s2 border border-line3 text-ink outline-hidden focus:border-acc">
             <option value="" className="bg-s2">{kind === 'list' && !lists ? 'Listeler yükleniyor' : 'Seç'}</option>
-            {opts.map((o) => <option key={o.id} value={o.id} className="bg-s2">{o.name}</option>)}
+            {kind !== 'list' ? opts.map((o) => <option key={o.id} value={o.id} className="bg-s2">{o.name}</option>) : (
+              <>
+                {opts.length > 0 && <optgroup label="Listelerim">{opts.map((o) => <option key={o.id} value={o.id} className="bg-s2">{o.name}</option>)}</optgroup>}
+                {readyGroups.map((g) => <optgroup key={g} label={'Hazır listeler: ' + g}>{ready.filter((r) => r.group === g).map((o) => <option key={o.id} value={o.id} className="bg-s2">{o.name}</option>)}</optgroup>)}
+              </>
+            )}
           </select>
         </label>
         <label className="flex flex-col gap-1.5">
@@ -245,8 +252,7 @@ function NewTask({ topics, readings, onAdd }: { topics: Opt[]; readings: Opt[]; 
         </label>
         <button type="submit" disabled={!ref || busy} className="h-11 px-5 rounded-xl bg-acc text-onacc font-bold disabled:opacity-50">{busy ? 'Veriliyor' : 'Ödev ver'}</button>
       </div>
-      {kind === 'list' && lists && !lists.length && <p className="m-0 text-sm text-faint">Kelimesi olan bir listen yok. <Link href="/listelerim/yeni">Liste oluştur</Link> ya da <Link href="/hazir-listeler">hazır listelerden</Link> birini kopyala.</p>}
-      {kind === 'list' && <p className="m-0 text-xs text-faint">Listenin paylaşım bağlantısı açılır; öğrenciler listeyi kendi hesaplarına kopyalayıp çalışır. Öğrenilen kelime oranı burada görünür.</p>}
+      {kind === 'list' && <p className="m-0 text-xs text-faint">Hazır liste seçersen listelerine bir kopyası eklenir ve ödev o kopyayla verilir. Listenin paylaşım bağlantısı açılır; öğrenciler listeyi kendi hesaplarına kopyalayıp çalışır. Öğrenilen kelime oranı burada görünür.</p>}
     </form>
   );
 }
