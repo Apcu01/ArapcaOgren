@@ -12,6 +12,7 @@
 import { config } from 'dotenv';
 import mysql from 'mysql2/promise';
 import { collectTexts, type AudioText } from './audio-texts';
+import { vocConflict, vocKey } from '../src/lib/text';
 
 config({ path: '.env.local', quiet: true });
 config({ quiet: true });
@@ -24,6 +25,8 @@ const MODEL = opt('model', 'elevenlabs/eleven-v4-turbo');
 const VOICE = opt('voice', 'george');
 const CONCURRENCY = Math.max(1, Math.min(8, Number(opt('concurrency', '4'))));
 const LIMIT = Number(opt('limit', '0'));
+/** --voc-words N: harekesi farklı kayıtlardan yalnızca en fazla N kelimelik olanları üret (0: hepsi) */
+const VOC_WORDS = Number(opt('voc-words', '0'));
 const PRICE_PER_CHAR = MODEL.startsWith('elevenlabs/') ? 40e-6 : Number(opt('price', '0'));
 const KEY = process.env.OPENROUTER_API_KEY;
 
@@ -60,14 +63,29 @@ async function main() {
   if (!KEY) { console.log('.env.local içinde OPENROUTER_API_KEY yok.'); process.exit(1); }
   const conn = await mysql.createConnection(process.env.DATABASE_URL!);
   const all = await collectTexts(conn);
-  const [have] = await conn.query<mysql.RowDataPacket[]>('SELECT text_key FROM audio');
+  const [have] = await conn.query<mysql.RowDataPacket[]>('SELECT text_key, text FROM audio');
   const existing = new Set(have.map((r) => r.text_key as string));
+  const recorded = new Map(have.map((r) => [r.text_key as string, r.text as string]));
   let todo: AudioText[] = flag('force') ? all : all.filter((t) => !existing.has(t.key));
+  // Harekesi farklı kelimeler: harekesiz anahtardaki kayıt başka bir kelimeninse bu yazım için harekeli anahtarla ayrı kayıt
+  const voc = new Map<string, AudioText>();
+  for (const t of all) {
+    const base = recorded.get(t.key) ?? t.text;
+    for (const alt of [t.text, ...t.alts]) {
+      if (!vocConflict(alt, base)) continue;
+      if (VOC_WORDS && alt.trim().split(/\s+/).length > VOC_WORDS) continue;
+      const key = vocKey(alt);
+      if (existing.has(key) || voc.has(key)) continue;
+      voc.set(key, { key, text: alt, group: 'Harekesi farklı', alts: [] });
+      if (flag('list-voc')) console.log(`  ${alt}   (harekesiz kayıt: ${base})`);
+    }
+  }
+  todo = todo.concat([...voc.values()]);
   if (LIMIT > 0) todo = todo.slice(0, LIMIT);
   const chars = todo.reduce((n, t) => n + [...t.text].length, 0);
 
   console.log(`Model: ${MODEL} · ses: ${VOICE}`);
-  console.log(`Toplam ifade: ${all.length} · sesi olan: ${existing.size} · üretilecek: ${todo.length} (${chars} karakter)`);
+  console.log(`Toplam ifade: ${all.length} · sesi olan: ${existing.size} · üretilecek: ${todo.length} (${chars} karakter; harekesi farklı kelimeler için ${voc.size})`);
   if (PRICE_PER_CHAR) console.log(`Tahmini maliyet: ${(chars * PRICE_PER_CHAR).toFixed(3)} $`);
   const before = await balance();
   if (before != null) console.log(`OpenRouter bakiyesi: ${before.toFixed(3)} $`);

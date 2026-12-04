@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useLayoutEffect, use
 import { usePathname } from 'next/navigation';
 import type { ActRec, ProgressState, Question, SessionUser } from '@/lib/types';
 import { mistakeKey, type MistakeItem } from '@/lib/qkey';
-import { audioKey, dayKey, esc, makeText, streakOf, type ActView, type TextFns } from '@/lib/text';
+import { audioKey, vocKey, dayKey, esc, makeText, streakOf, type ActView, type TextFns } from '@/lib/text';
 import { I } from './icons';
 
 import type { Metric } from '@/lib/metrics';
@@ -389,7 +389,7 @@ export function AppProvider({ audioV, children }: {
     });
     return () => { live = false; };
   }, [audioV]);
-  const hasAudio = useCallback((text: string) => !!audios[audioKey(text)], [audios]);
+  const hasAudio = useCallback((text: string) => !!(audios[vocKey(text)] || audios[audioKey(text)]), [audios]);
   /* Seslendirme: biten ya da yerine yenisi başlayan sesin sözü tamamlanır (art arda okuma için) */
   const ended = useRef<(() => void) | null>(null);
   const stopSay = useCallback(() => {
@@ -430,16 +430,16 @@ export function AppProvider({ audioV, children }: {
       }
       return true;
     };
-    // Önce yönetim panelinden yüklenmiş gerçek ses kaydı
-    const k = audioKey(text);
-    const rec = audiosRef.current[k];
+    // Önce yönetim panelinden yüklenmiş gerçek ses kaydı: harfleri aynı başka bir kelimeyle karışmasın diye önce harekeli anahtar
+    const k = audioKey(text), vk = vocKey(text);
+    const rec = audiosRef.current[vk] || audiosRef.current[k];
     if (rec) { play(rec); return { ok: true, done }; }
     // Sayfa açılır açılmaz basıldıysa eşleme henüz gelmemiş olabilir: gelince karar verilir
     const pending = audioLoad.current;
     if (pending && audiosRef.current === NO_AUDIO) {
       pending.then((m) => {
         if (ended.current !== finish) return; // bu arada durduruldu ya da başka ses başladı
-        if (m[k]) play(m[k]); else tts();
+        if (m[vk] || m[k]) play(m[vk] || m[k]); else tts();
       });
       return { ok: true, done };
     }

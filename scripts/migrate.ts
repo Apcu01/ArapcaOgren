@@ -60,6 +60,12 @@ async function main() {
     console.log("+ " + t + "." + c);
   };
   for (const [t, c, def] of COLUMNS) await addColumn(t, c, def);
+  // Ses anahtarı harfi harfine karşılaştırılır: varsayılan düzen harekeleri yok sayar, harekeli "v:" anahtarları (مِنْ / مَنْ) çakışırdı
+  const [[ak]] = await conn.query<mysql.RowDataPacket[]>("SELECT COLLATION_NAME c FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'audio' AND column_name = 'text_key'");
+  if (ak && ak.c !== 'utf8mb4_bin') {
+    await conn.query('ALTER TABLE `audio` MODIFY `text_key` varchar(191) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL');
+    console.log('~ audio.text_key: utf8mb4_bin');
+  }
   for (const [t, ddl] of Object.entries(TABLES)) {
     if (!(await has(t))) { await conn.query(ddl); console.log("+ " + t); continue; }
     // Tablo varsa: tanımdaki sütunlardan eksik olanlar eklenir (dizin ve anahtarlar değil)

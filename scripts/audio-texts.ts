@@ -7,7 +7,8 @@ import { bareWord, sentenceAr, type Sentence } from '../src/lib/readings';
 import { audioKey, isAr } from '../src/lib/text';
 import type { Item, LookupResult, Section, Word } from '../src/lib/types';
 
-export type AudioText = { key: string; text: string; group: string };
+/** alts: aynı harekesiz anahtara düşen öbür yazımlar (harekesi farklı kelimeleri bulmak için) */
+export type AudioText = { key: string; text: string; group: string; alts: string[] };
 
 const pureAr = (s: string) => isAr(s) && !/[A-Za-zÇĞİÖŞÜçğıöşüâîû0-9]/.test(s);
 
@@ -16,8 +17,10 @@ export async function collectTexts(conn: mysql.Connection): Promise<AudioText[]>
   const add = (group: string, s?: string | null) => {
     if (!s || !pureAr(s)) return;
     const key = audioKey(s);
-    if (!key || out.has(key)) return;
-    out.set(key, { key, text: s.trim(), group });
+    if (!key) return;
+    const have = out.get(key);
+    if (have) { const t = s.trim(); if (t !== have.text && !have.alts.includes(t)) have.alts.push(t); return; }
+    out.set(key, { key, text: s.trim(), group, alts: [] });
   };
   const [topics] = await conn.query<mysql.RowDataPacket[]>('SELECT words, lesson FROM topics ORDER BY n');
   const [acts] = await conn.query<mysql.RowDataPacket[]>('SELECT items FROM activities ORDER BY topic_id, position');

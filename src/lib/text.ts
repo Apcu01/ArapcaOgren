@@ -13,6 +13,41 @@ export const strip = (s: unknown) => String(s || '').replace(INVISIBLE_RE, '').r
 export const normAr = (s: unknown) => strip(s).replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
 /** Ses kaydı eşleştirme anahtarı: harekesiz, noktalamasız, tek boşluklu Arapça */
 export const audioKey = (s: unknown) => normAr(s).replace(/[؟،؛.!?,:;"'()]/g, '').replace(/\s+/g, ' ').trim().slice(0, 191);
+
+/* Harekesi farklı, harfleri aynı kelimeler (مِنْ / مَنْ, كَمْ / ـكُمْ) harekesiz anahtarda tek kaydı paylaşır.
+   Bunlara ayrıca "v:" önekli harekeli anahtarla kayıt üretilir; çalarken önce harekeli anahtara, yoksa harekesize bakılır.
+   Harekeli anahtarda tenvin kendi harekesine iner, cezm ve hançer elif atılır (yazımdaki küçük farklar ayrı kayıt istemesin). */
+const TANWIN: Record<string, string> = { 'ً': 'َ', 'ٌ': 'ُ', 'ٍ': 'ِ' };
+const vocBody = (s: unknown) => String(s || '').replace(INVISIBLE_RE, '').normalize('NFC').replace(/ـ/g, '')
+  .replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[ًٌٍ]/g, (m) => TANWIN[m]).replace(/[ْٰ]/g, '')
+  .replace(/[؟،؛.!?,:;"'()]/g, '').replace(/\s+/g, ' ').trim();
+export const vocKey = (s: unknown) => ('v:' + vocBody(s)).slice(0, 191);
+
+/** Her harfin harekesi (a/u/i ya da boş) ve şeddesi; harf dizisi audioKey ile aynı sırada */
+function vowelSlots(s: unknown) {
+  const out: { v: string; sh: boolean }[] = [];
+  for (const ch of vocBody(s)) {
+    if (ch === 'َ') { if (out.length) out[out.length - 1].v = 'a'; }
+    else if (ch === 'ُ') { if (out.length) out[out.length - 1].v = 'u'; }
+    else if (ch === 'ِ') { if (out.length) out[out.length - 1].v = 'i'; }
+    else if (ch === 'ّ') { if (out.length) out[out.length - 1].sh = true; }
+    else if (!/[ً-ٰٟ]/.test(ch)) out.push({ v: '', sh: false });
+  }
+  return out;
+}
+
+/** İki yazım farklı kelime mi: ikisinde de harekesi yazılı bir harfte hareke ya da şedde farklıysa evet.
+   Eksik harekeli yazımlar (مُشتَري / مُشْتَرِي) aynı kelime sayılır. */
+export function vocConflict(a: string, b: string) {
+  if (audioKey(a) !== audioKey(b)) return false;
+  const x = vowelSlots(a), y = vowelSlots(b);
+  if (x.length !== y.length) return false;
+  for (let i = 0; i < x.length; i++) {
+    if (x[i].v && y[i].v && x[i].v !== y[i].v) return true;
+    if (x[i].v && y[i].v && x[i].sh !== y[i].sh) return true;
+  }
+  return false;
+}
 export const normTr = (s: unknown) =>
   String(s || '').toLocaleLowerCase('tr').replace(/[âà]/g, 'a').replace(/[îì]/g, 'i').replace(/[ûù]/g, 'u').replace(/[''ʿʾ-]/g, '');
 /** Arama anahtarı: Türkçe harfler sadeleşir (sıfat = sifat), boşluk ve tireler yok sayılır (harf-i cer = harficer) */
