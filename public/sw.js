@@ -92,8 +92,8 @@ self.addEventListener('fetch', (e) => {
     })());
     return;
   }
-  // Diğer API'ler ve yönetim paneli asla önbelleğe alınmaz
-  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/admin')) return;
+  // Diğer API'ler, yönetim paneli ve kodla açılan kitap sayfası asla önbelleğe alınmaz
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/admin') || url.pathname.startsWith('/kitap')) return;
 
   // Sayfalar: önce ağ, olmazsa önbellek, o da yoksa çevrimdışı sayfası
   if (req.mode === 'navigate') {

@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
-  bigint, boolean, char, customType, datetime, double, index, int, json, mysqlEnum, mysqlTable, primaryKey, text, timestamp, varchar
+  bigint, boolean, char, customType, datetime, double, index, int, json, mysqlEnum, mysqlTable, primaryKey, text, timestamp, uniqueIndex, varchar
 } from 'drizzle-orm/mysql-core';
 import type { Item, LookupResult, Mistake, Question, ReportContext, Section, Word } from '@/lib/types';
 import type { LiveReport } from '@/lib/live-report';
@@ -377,3 +377,23 @@ export const news = mysqlTable('news', {
   published: boolean('published').notNull().default(true),
   createdAt: timestamp('created_at').notNull().defaultNow()
 }, (t) => [index('news_pub_idx').on(t.published, t.createdAt)]);
+
+// Kitap sayfaları: yalnızca giriş koduyla açılan /kitap sayfasında görünür; görüntüler depoya değil veritabanına konur
+export const bookPages = mysqlTable('book_pages', {
+  id: int('id').autoincrement().primaryKey(),
+  book: varchar('book', { length: 40 }).notNull(),
+  unit: int('unit').notNull(),
+  position: int('position').notNull(),
+  mime: varchar('mime', { length: 32 }).notNull(),
+  width: int('width').notNull(),
+  height: int('height').notNull(),
+  data: mediumBlob('data').notNull(),
+  thumb: mediumBlob('thumb').notNull(),
+  createdAt: timestamp('created_at').notNull().defaultNow()
+}, (t) => [uniqueIndex('book_pages_pos_uq').on(t.book, t.position)]);
+
+// Sitenin tek değerlik ayarları (ör. kitap giriş kodunun özeti)
+export const siteSettings = mysqlTable('site_settings', {
+  k: varchar('k', { length: 40 }).primaryKey(),
+  v: varchar('v', { length: 500 }).notNull()
+});
