@@ -1,6 +1,7 @@
 /** Yerleşik sözlükte çift kayıtları ve ders kelimeleriyle çakışanları listeler: npx tsx scripts/lexicon-check.ts */
 import { config } from 'dotenv';
 import mysql from 'mysql2/promise';
+import { dbConfig } from '../src/db/connection';
 import { LEXICON } from './lexicon-data';
 import { parseLexicon } from '../src/lib/lexicon';
 import { normAr, strip } from '../src/lib/text';
@@ -10,7 +11,7 @@ const key = (s: string) => normAr(strip(s)).replace(/^ال/, '').replace(/\s+/g,
 
 async function main() {
   const list = parseLexicon(LEXICON);
-  const c = await mysql.createConnection(process.env.DATABASE_URL!);
+  const c = await mysql.createConnection(dbConfig());
   const [t] = await c.query<mysql.RowDataPacket[]>('SELECT name, words FROM topics');
   const lesson = new Map<string, string>();
   for (const r of t) for (const w of (typeof r.words === 'string' ? JSON.parse(r.words) : r.words)) lesson.set(key(w.ar), r.name + ': ' + w.tr);

@@ -11,6 +11,7 @@
  */
 import { config } from 'dotenv';
 import mysql from 'mysql2/promise';
+import { dbConfig } from '../src/db/connection';
 import { applyNarration, loadNarration, narrationIds } from './narration-files';
 import { NARR_MODEL, NARR_VOICE, narrKey, speakable, synthesize } from '../src/lib/tts';
 
@@ -38,7 +39,7 @@ async function balance() {
 
 async function main() {
   const dry = flag('dry');
-  const conn = await mysql.createConnection(process.env.DATABASE_URL!);
+  const conn = await mysql.createConnection(dbConfig());
   const only = opt('topic');
   const [rows] = await conn.query<mysql.RowDataPacket[]>('SELECT id, lesson, summary_narr FROM topics' + (only ? ' WHERE id = ?' : ''), only ? [only] : []);
   const files = new Set(narrationIds());

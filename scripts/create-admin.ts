@@ -5,6 +5,7 @@
  */
 import { config } from 'dotenv';
 import mysql from 'mysql2/promise';
+import { dbConfig } from '../src/db/connection';
 import bcrypt from 'bcryptjs';
 
 config({ path: '.env.local' });
@@ -13,7 +14,7 @@ config();
 async function main() {
   const [email, password, name] = process.argv.slice(2);
   if (!email) { console.log('Kullanım: npm run admin:create -- e-posta [şifre] [ad]'); process.exit(1); }
-  const conn = await mysql.createConnection(process.env.DATABASE_URL!);
+  const conn = await mysql.createConnection(dbConfig());
   const mail = email.trim().toLowerCase();
   const [rows] = await conn.query<mysql.RowDataPacket[]>('SELECT id FROM users WHERE email = ?', [mail]);
   if (rows.length) {

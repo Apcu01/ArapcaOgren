@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { config } from 'dotenv';
 import mysql from 'mysql2/promise';
+import { dbConfig } from '../../src/db/connection';
 import { expect, test, type Browser } from '@playwright/test';
 import { resetLimits } from './reset-limits';
 
@@ -30,7 +31,7 @@ test.describe.serial('yenilikler, Türkçedeki Arapça kelimeler, yarışma tekr
     await page.getByRole('button', { name: 'Hesabı oluştur' }).click();
     await expect(page.getByRole('button', { name: 'Hesap menüsü' })).toBeVisible();
     await page.context().close();
-    const c = await mysql.createConnection(process.env.DATABASE_URL!);
+    const c = await mysql.createConnection(dbConfig());
     await c.query("UPDATE users SET role = 'admin' WHERE email = ?", [admin.email]);
     await c.end();
     // Rol oturum önbelleğinde: yeni oturumla giriş yap
@@ -46,7 +47,7 @@ test.describe.serial('yenilikler, Türkçedeki Arapça kelimeler, yarışma tekr
   });
 
   test.afterAll(async ({ browser }) => {
-    const c = await mysql.createConnection(process.env.DATABASE_URL!);
+    const c = await mysql.createConnection(dbConfig());
     await c.query('DELETE FROM news WHERE title LIKE ?', ['E2E duyuru %']);
     await c.end();
     if (!fs.existsSync(admin.state)) return;
@@ -77,7 +78,7 @@ test.describe.serial('yenilikler, Türkçedeki Arapça kelimeler, yarışma tekr
     const visitor = await fresh(browser);
     await visitor.goto('/yenilikler');
     await expect(visitor.getByRole('heading', { name: title })).toBeVisible();
-    const c = await mysql.createConnection(process.env.DATABASE_URL!);
+    const c = await mysql.createConnection(dbConfig());
     const [[row]] = await c.query<mysql.RowDataPacket[]>('SELECT id FROM news WHERE title = ?', [title]);
     await c.end();
     await visitor.evaluate((id) => localStorage.setItem('arblearn:news-seen', String(id - 1)), Number(row.id));

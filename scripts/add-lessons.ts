@@ -14,6 +14,7 @@
  */
 import { config } from 'dotenv';
 import mysql from 'mysql2/promise';
+import { dbConfig } from '../src/db/connection';
 import { NEW_LESSONS } from './new-lessons';
 import { NEW_LESSONS_2 } from './new-lessons-2';
 import { TopicInput } from '../src/lib/topic-schema';
@@ -37,7 +38,7 @@ async function main() {
     if (!r.success) throw new Error(`${t.id}: ${JSON.stringify(r.error.issues.slice(0, 3))}`);
     return r.data;
   });
-  const c = await mysql.createConnection(process.env.DATABASE_URL!);
+  const c = await mysql.createConnection(dbConfig());
   try {
     const [have] = await c.query<mysql.RowDataPacket[]>('SELECT id, published FROM topics WHERE id IN (?)', [topics.map((t) => t.id)]);
     const existing = new Map(have.map((r) => [r.id as string, !!r.published]));

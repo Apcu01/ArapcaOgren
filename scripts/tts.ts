@@ -11,6 +11,7 @@
  */
 import { config } from 'dotenv';
 import mysql from 'mysql2/promise';
+import { dbConfig } from '../src/db/connection';
 import { collectTexts, type AudioText } from './audio-texts';
 import { vocConflict, vocKey } from '../src/lib/text';
 
@@ -61,7 +62,7 @@ async function speak(text: string): Promise<Buffer> {
 
 async function main() {
   if (!KEY) { console.log('.env.local içinde OPENROUTER_API_KEY yok.'); process.exit(1); }
-  const conn = await mysql.createConnection(process.env.DATABASE_URL!);
+  const conn = await mysql.createConnection(dbConfig());
   const all = await collectTexts(conn);
   const [have] = await conn.query<mysql.RowDataPacket[]>('SELECT text_key, text FROM audio');
   const existing = new Set(have.map((r) => r.text_key as string));

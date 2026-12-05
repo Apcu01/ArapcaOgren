@@ -1,6 +1,7 @@
 /** Hazır listelerdeki her kelime yerleşik sözlükte ya da derslerde birebir var mı (ve sesi var mı): npx tsx scripts/ready-lists-check.ts */
 import { config } from 'dotenv';
 import mysql from 'mysql2/promise';
+import { dbConfig } from '../src/db/connection';
 import { READY_LISTS } from '../src/lib/ready-lists';
 import { audioKey } from '../src/lib/text';
 
@@ -8,7 +9,7 @@ config({ path: '.env.local', quiet: true });
 config({ quiet: true });
 
 async function main() {
-  const c = await mysql.createConnection(process.env.DATABASE_URL!);
+  const c = await mysql.createConnection(dbConfig());
   const [lex] = await c.query<mysql.RowDataPacket[]>('SELECT ar FROM lexicon');
   const [topics] = await c.query<mysql.RowDataPacket[]>('SELECT words FROM topics');
   const [audio] = await c.query<mysql.RowDataPacket[]>('SELECT text_key FROM audio');

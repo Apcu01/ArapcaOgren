@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { config } from 'dotenv';
 import mysql from 'mysql2/promise';
+import { dbConfig } from '../../src/db/connection';
 import { expect, test, type Browser } from '@playwright/test';
 import { resetLimits } from './reset-limits';
 
@@ -38,7 +39,7 @@ test.describe.serial('yönetim: okuma metinleri, istatistik, sınıf duyurusu', 
     await resetLimits();
     await register(browser, users.admin);
     await register(browser, users.student);
-    const c = await mysql.createConnection(process.env.DATABASE_URL!);
+    const c = await mysql.createConnection(dbConfig());
     await c.query("UPDATE users SET role = 'admin' WHERE email = ?", [users.admin.email]);
     await c.end();
     // Rol oturum önbelleğinde: yeni oturumla giriş yap
@@ -54,7 +55,7 @@ test.describe.serial('yönetim: okuma metinleri, istatistik, sınıf duyurusu', 
   });
 
   test.afterAll(async ({ browser }) => {
-    const c = await mysql.createConnection(process.env.DATABASE_URL!);
+    const c = await mysql.createConnection(dbConfig());
     await c.query('DELETE FROM readings WHERE slug = ?', [slug]);
     await c.end();
     for (const u of Object.values(users)) {

@@ -9,6 +9,7 @@
  */
 import { config } from 'dotenv';
 import mysql from 'mysql2/promise';
+import { dbConfig } from '../src/db/connection';
 import { DEFAULT_READINGS } from '../src/lib/readings';
 import { DEFAULT_NEWS } from '../src/lib/news-shared';
 import { cleanText } from '../src/lib/text';
@@ -48,7 +49,7 @@ const COLUMNS: [table: string, column: string, def: string][] = [
 ];
 
 async function main() {
-  const conn = await mysql.createConnection(process.env.DATABASE_URL!);
+  const conn = await mysql.createConnection(dbConfig());
   const has = async (t: string, c?: string) => {
     const [r] = await conn.query<mysql.RowDataPacket[]>(
       c ? "SELECT 1 FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?"

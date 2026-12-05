@@ -41,7 +41,7 @@ npm install
 
 | Değişken | Açıklama |
 | --- | --- |
-| `DATABASE_URL` | MySQL bağlantısı |
+| `DATABASE_URL` | MySQL bağlantısı. Site, betikler ve testler TLS ile bağlanır (`src/db/connection.ts`); sunucu TLS desteklemeli. |
 | `SITE_URL` | Yayındaki adres (site haritası, paylaşım görselleri, Google girişi) |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | İsteğe bağlı. Boşsa Google düğmesi görünmez. |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | İsteğe bağlı. Bildirimler için; bir kez `npx web-push generate-vapid-keys` ile üretilir. Anahtar değişirse eski abonelikler çalışmaz. |

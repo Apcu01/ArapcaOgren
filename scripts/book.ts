@@ -12,6 +12,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import mysql from 'mysql2/promise';
+import { dbConfig } from '../src/db/connection';
 import sharp from 'sharp';
 
 config({ path: '.env.local', quiet: true });
@@ -23,7 +24,7 @@ const normCode = (s: string) => s.normalize('NFC').toLowerCase().replace(/[\s-]+
 async function main() {
   const [cmd, arg] = process.argv.slice(2);
   if (!cmd || !arg) { console.log('Kullanım: book.ts code <kod> | upload <klasör>'); process.exit(1); }
-  const c = await mysql.createConnection(process.env.DATABASE_URL!);
+  const c = await mysql.createConnection(dbConfig());
   if (cmd === 'code') {
     if ([...normCode(arg)].length < 6) throw new Error('Kod en az 6 karakter olmalı.');
     const salt = crypto.randomBytes(16).toString('hex');

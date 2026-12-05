@@ -1,5 +1,6 @@
 import { config } from 'dotenv';
 import mysql from 'mysql2/promise';
+import { dbConfig } from '../../src/db/connection';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 config({ path: '.env.local', quiet: true });
@@ -37,7 +38,7 @@ let main = '';
 beforeAll(async () => {
   const ping = await fetch(BASE + '/robots.txt').catch(() => null);
   if (!ping || !ping.ok) throw new Error(`Sunucu çalışmıyor: ${BASE}. Önce "npm run dev" ya da "npm start" çalıştır.`);
-  db = await mysql.createConnection({ uri: process.env.DATABASE_URL!, timezone: 'Z' });
+  db = await mysql.createConnection({ ...dbConfig(), timezone: 'Z' });
 });
 
 afterAll(async () => {

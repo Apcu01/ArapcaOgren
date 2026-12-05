@@ -1,5 +1,6 @@
 import { config } from 'dotenv';
 import mysql from 'mysql2/promise';
+import { dbConfig } from '../../src/db/connection';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 // Yeni özelliklerin API testleri: liste klasör ve etiketleri, görünmez karakter temizliği, Hatalarım kural başlığı,
@@ -32,7 +33,7 @@ async function call(path: string, init: { method?: string; body?: unknown; cooki
 beforeAll(async () => {
   const ping = await fetch(BASE + '/robots.txt').catch(() => null);
   if (!ping || !ping.ok) throw new Error(`Sunucu çalışmıyor: ${BASE}. Önce "npm run dev" ya da "npm start" çalıştır.`);
-  db = await mysql.createConnection({ uri: process.env.DATABASE_URL!, timezone: 'Z' });
+  db = await mysql.createConnection({ ...dbConfig(), timezone: 'Z' });
   // Kayıt sınırı (IP başına saatte 5) diğer testlerle birlikte takılmasın
   await db.query("DELETE FROM auth_attempts WHERE ip IN ('127.0.0.1', '::1', '::ffff:127.0.0.1')");
   const r = await call('/api/auth/register', { body: { name: 'API Özellik', email: EMAIL, password: 'test-sifre-123' } });

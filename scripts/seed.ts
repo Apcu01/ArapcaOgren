@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import mysql from 'mysql2/promise';
+import { dbConfig } from '../src/db/connection';
 import { drizzle } from 'drizzle-orm/mysql2';
 import { eq } from 'drizzle-orm';
 import * as schema from '../src/db/schema';
@@ -50,7 +51,7 @@ function withListen(t: OldTopic): OldAct[] {
 
 async function main() {
   const force = process.argv.includes('--force');
-  const pool = mysql.createPool({ uri: process.env.DATABASE_URL!, connectionLimit: 2 });
+  const pool = mysql.createPool({ ...dbConfig(), connectionLimit: 2 });
   const db = drizzle(pool, { schema, mode: 'default' });
   const old = loadOldTopics().map((t) => deepClean(t));
   let added = 0, replaced = 0, skipped = 0;

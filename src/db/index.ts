@@ -1,6 +1,7 @@
 import 'server-only';
 import { drizzle } from 'drizzle-orm/mysql2';
 import mysql from 'mysql2/promise';
+import { dbConfig } from './connection';
 import * as schema from './schema';
 
 // Geliştirmede sıcak yeniden yüklemelerde bağlantı havuzunu tekrar kullan
@@ -13,7 +14,7 @@ function pool() {
     const building = process.env.NEXT_PHASE === 'phase-production-build';
     if (!process.env.DATABASE_URL && !building) throw new Error('DATABASE_URL tanımlı değil (.env.local dosyasına ekleyin).');
     g.__arbPool = mysql.createPool({
-      uri: process.env.DATABASE_URL || 'mysql://build@127.0.0.1:3306/build',
+      ...dbConfig(process.env.DATABASE_URL || 'mysql://build@127.0.0.1:3306/build'),
       connectionLimit: 8,
       timezone: 'Z',
       dateStrings: false,

@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { config } from 'dotenv';
 import mysql from 'mysql2/promise';
+import { dbConfig } from '../../src/db/connection';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { addDays, trDay, weekStart } from '../../src/lib/league';
 
@@ -45,7 +46,7 @@ async function makeUser(n: string, opts: { hidden?: boolean } = {}) {
 beforeAll(async () => {
   const ping = await fetch(BASE + '/robots.txt').catch(() => null);
   if (!ping || !ping.ok) throw new Error(`Sunucu çalışmıyor: ${BASE}. Önce "npm run dev" ya da "npm start" çalıştır.`);
-  db = await mysql.createConnection({ uri: process.env.DATABASE_URL!, timezone: 'Z' });
+  db = await mysql.createConnection({ ...dbConfig(), timezone: 'Z' });
 });
 
 afterAll(async () => {
