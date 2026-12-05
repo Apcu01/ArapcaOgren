@@ -22,13 +22,15 @@ function homography(q) {
   return (u, v) => { const w = g * u + h * v + 1; return [(a * u + b * v + c) / w, (d * u + e * v + f) / w]; };
 }
 
-// Kenar inceltme: kenarın iki ucunu normal yönünde ±R kaydırıp renk geçişinin en güçlü olduğu çizgiyi seç
-function refine(img, W, H, q, R) {
+// Kenar inceltme: kenarın iki ucunu normal yönünde ±R kaydırıp renk geçişinin en güçlü olduğu çizgiyi seç.
+// keep: olduğu gibi bırakılacak kenarlar (t üst, r sağ, b alt, l sol), ör. fotoğrafın dışına taşan kenar
+function refine(img, W, H, q, R, keep = '') {
   const px = (x, y) => { x = Math.round(x); y = Math.round(y); if (x < 1 || y < 1 || x >= W - 1 || y >= H - 1) return null; const i = (y * W + x) * 3; return [img[i], img[i + 1], img[i + 2]]; };
   const out = q.map((p) => p.slice());
   const lines = [];
   for (let s = 0; s < 4; s++) {
     const A = q[s], B = q[(s + 1) % 4];
+    if (keep.includes('trbl'[s])) { lines.push([A, B]); continue; }
     const L = Math.hypot(B[0] - A[0], B[1] - A[1]);
     const nx = -(B[1] - A[1]) / L, ny = (B[0] - A[0]) / L;
     let best = { score: -1, d1: 0, d2: 0 };
@@ -221,17 +223,23 @@ const fingers = fs.existsSync(fingersFile) ? JSON.parse(fs.readFileSync(fingersF
     const m = meta[id];
     // Çalışma görüntüsü: uzun kenar 3600 px
     const WK = 3600 / Math.max(m.W, m.H);
-    const { data, info } = await sharp(m.src).rotate().resize(Math.round(m.W * WK), Math.round(m.H * WK)).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    let img = sharp(m.src).rotate();
+    if (m.rot) img = img.rotate(m.rot); // yan çekilmiş fotoğraf (book-grid.cjs)
+    const { data, info } = await img.resize(Math.round(m.W * WK), Math.round(m.H * WK)).removeAlpha().raw().toBuffer({ resolveWithObject: true });
     const W = info.width, H = info.height;
     const sc = W / m.pw;
-    const nr = corners[id][4] === "nr";
+    // 5. öğe: "nr" hiçbir kenar inceltilmez; "lt" gibi harfler yalnızca o kenarlar olduğu gibi kalır
+    const flags = typeof corners[id][4] === 'string' ? corners[id][4] : '';
+    const nr = flags === 'nr';
     let q = corners[id].slice(0, 4).map(([x, y]) => [x * sc, y * sc]);
     // Kenarı fotoğrafın kendisi olan sayfalarda köşe fotoğrafın dışına taşmasın (taşan yer beyaz şerit olarak kalıyordu)
-    if (nr) q = q.map(([x, y]) => [Math.min(Math.max(x, 0), W - 1), Math.min(Math.max(y, 0), H - 1)]);
+    if (flags) q = q.map(([x, y]) => [Math.min(Math.max(x, 0), W - 1), Math.min(Math.max(y, 0), H - 1)]);
     // İnceltme küçük görüntüde (hız), sonra ölçeklenir
     const small = await sharp(data, { raw: { width: W, height: H, channels: 3 } }).resize(1200).blur(1.2).raw().toBuffer({ resolveWithObject: true });
     const ss = small.info.width / W;
-    if (!nr) q = refine(small.data, small.info.width, small.info.height, q.map(([x, y]) => [x * ss, y * ss]), 24).map(([x, y]) => [x / ss, y / ss]);
+    if (!nr) q = refine(small.data, small.info.width, small.info.height, q.map(([x, y]) => [x * ss, y * ss]), 24, flags).map(([x, y]) => [x / ss, y / ss]);
+    // İnceltilen köşe fotoğrafın dışına çıktıysa çerçeveye çekilir (yoksa kesimin köşesinde beyaz üçgen kalıyordu)
+    q = q.map(([x, y]) => [Math.min(Math.max(x, 0), W - 1), Math.min(Math.max(y, 0), H - 1)]);
     const top = Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]), bot = Math.hypot(q[2][0] - q[3][0], q[2][1] - q[3][1]);
     const lef = Math.hypot(q[3][0] - q[0][0], q[3][1] - q[0][1]), rig = Math.hypot(q[2][0] - q[1][0], q[2][1] - q[1][1]);
     const ow = Math.round(Math.max(top, bot)), oh = Math.round(Math.max(lef, rig));

@@ -2,7 +2,8 @@
  * Kodla açılan kitap sayfası (/kitap) için yardımcı betik.
  *
  *   npx tsx scripts/book.ts code <kod>            Giriş kodunu belirler ya da değiştirir (eski kodla açılmış tarayıcılar kapanır)
- *   npx tsx scripts/book.ts upload <klasör>       Klasördeki sayfa.json'a göre sayfaları yükler (yalnızca değişen sayfalar yenilenir)
+ *   npx tsx scripts/book.ts upload <klasör>       Klasördeki sayfa.json'a göre sayfaları yükler (görseli aynı olan sayfa
+ *                                                 yalnızca yerine taşınır; yeni ya da değişen görseller yüklenir)
  *
  * sayfa.json: [{ "file": "a00.webp", "unit": 1 }, ...] sırası kitaptaki sıradır.
  * Gerekli: .env.local içinde DATABASE_URL
@@ -33,28 +34,40 @@ async function main() {
     console.log('Giriş kodu kaydedildi.');
   } else if (cmd === 'upload') {
     const list = JSON.parse(fs.readFileSync(path.join(arg, 'sayfa.json'), 'utf8')) as { file: string; unit: number }[];
-    const [rows] = await c.query<(mysql.RowDataPacket & { position: number; h: string })[]>('SELECT position, SHA1(data) AS h FROM book_pages WHERE book = ?', [BOOK]);
-    const have = new Map(rows.map((r) => [r.position, r.h]));
-    let changed = 0;
-    for (const [i, p] of list.entries()) {
-      const pos = i + 1;
-      const data = fs.readFileSync(path.join(arg, p.file));
-      if (have.get(pos) === crypto.createHash('sha1').update(data).digest('hex')) {
-        await c.query('UPDATE book_pages SET unit = ? WHERE book = ? AND position = ?', [p.unit, BOOK, pos]);
-        continue;
+    // Görseli aynı olan eski satır (yeri değişmiş olsa da) korunur: kimliği ve adresi aynı kalır, yeniden yüklenmez.
+    // Yeni ya da değişen sayfa yeni kimlikle eklenir: adresi değişir, tarayıcıda saklanan eski görsel gösterilmez.
+    const [rows] = await c.query<(mysql.RowDataPacket & { id: number; h: string })[]>('SELECT id, SHA1(data) AS h FROM book_pages WHERE book = ? ORDER BY position', [BOOK]);
+    const free = new Map<string, number[]>();
+    for (const r of rows) free.set(r.h, [...(free.get(r.h) ?? []), r.id]);
+    const TEMP = 1_000_000;
+    let added = 0;
+    // Tek işlem: site yükleme bitene kadar eski sırayı görür
+    await c.beginTransaction();
+    try {
+      // (book, position) benzersiz olduğu için eski sayfalar önce geçici yerlere alınır
+      await c.query('UPDATE book_pages SET position = position + ? WHERE book = ?', [TEMP, BOOK]);
+      for (const [i, p] of list.entries()) {
+        const pos = i + 1;
+        const data = fs.readFileSync(path.join(arg, p.file));
+        const id = free.get(crypto.createHash('sha1').update(data).digest('hex'))?.shift();
+        if (id) {
+          await c.query('UPDATE book_pages SET position = ?, unit = ? WHERE id = ?', [pos, p.unit, id]);
+          continue;
+        }
+        const m = await sharp(data).metadata();
+        const thumb = await sharp(data).resize(360).webp({ quality: 70 }).toBuffer();
+        await c.query(`INSERT INTO book_pages (book, unit, position, mime, width, height, data, thumb) VALUES (?, ?, ?, 'image/webp', ?, ?, ?, ?)`,
+          [BOOK, p.unit, pos, m.width, m.height, data, thumb]);
+        added++;
       }
-      const m = await sharp(data).metadata();
-      const thumb = await sharp(data).resize(360).webp({ quality: 70 }).toBuffer();
-      // Değişen sayfa yeni kimlikle eklenir: adresi değişir, tarayıcıda saklanan eski görsel gösterilmez
-      await c.beginTransaction();
-      await c.query('DELETE FROM book_pages WHERE book = ? AND position = ?', [BOOK, pos]);
-      await c.query(`INSERT INTO book_pages (book, unit, position, mime, width, height, data, thumb) VALUES (?, ?, ?, 'image/webp', ?, ?, ?, ?)`,
-        [BOOK, p.unit, pos, m.width, m.height, data, thumb]);
+      // Listede artık olmayan eski sayfalar silinir
+      const [del] = await c.query<mysql.ResultSetHeader>('DELETE FROM book_pages WHERE book = ? AND position > ?', [BOOK, TEMP]);
       await c.commit();
-      changed++;
+      console.log(`${added} sayfa yüklendi, ${list.length - added} sayfa aynıydı, ${del.affectedRows} eski sayfa silindi.`);
+    } catch (e) {
+      await c.rollback();
+      throw e;
     }
-    await c.query('DELETE FROM book_pages WHERE book = ? AND position > ?', [BOOK, list.length]);
-    console.log(`${changed} sayfa yüklendi, ${list.length - changed} sayfa aynıydı.`);
   }
   await c.end();
 }

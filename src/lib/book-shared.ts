@@ -13,5 +13,9 @@ export const BOOK_UNITS: Record<number, { ar: string; tr: string }> = {
   6: { ar: 'الِاتِّصَالَاتُ', tr: 'İletişim' },
   7: { ar: 'الْعَائِلَةُ', tr: 'Aile' },
   8: { ar: 'نَشَاطَاتٌ يَوْمِيَّةٌ', tr: 'Günlük etkinlikler' },
-  9: { ar: 'الْمَلَابِسُ', tr: 'Giyim' }
+  9: { ar: 'الْمَلَابِسُ', tr: 'Giyim' },
+  10: { ar: 'الطَّعَامُ وَالْوَجَبَاتُ', tr: 'Yiyecekler ve öğünler' },
+  11: { ar: 'الْوَقْتُ', tr: 'Zaman' },
+  12: { ar: 'صِفَاتٌ', tr: 'Sıfatlar' },
+  13: { ar: 'الْمَنْزِلُ', tr: 'Ev' }
 };
