@@ -110,7 +110,8 @@ function Reader({ pages, at, setAt }: { pages: BookPage[]; at: number; setAt: (n
   return (
     <div role="dialog" aria-modal="true" aria-label="Kitap sayfası" className="fixed inset-0 z-50 bg-black/95 flex flex-col">
       <div className="flex items-center gap-2 px-3 py-2 text-white">
-        <span className="flex-1 min-w-0 truncate text-sm">{p.unit}. ünite: {BOOK_UNITS[p.unit]?.tr} · {inUnit.indexOf(p) + 1} / {inUnit.length}</span>
+        {/* Ünite adı kesilmez: dar ekranda iki satıra iner */}
+        <span className="flex-1 min-w-0 text-sm leading-tight">{p.unit}. ünite: {BOOK_UNITS[p.unit]?.tr} <span className="whitespace-nowrap">· {inUnit.indexOf(p) + 1} / {inUnit.length}</span></span>
         <a href={src(p)} target="_blank" rel="noopener" className={btn}>Tam boyut</a>
         <button type="button" onClick={() => setAt(null)} aria-label="Kapat" className={btn}><Raw html={I.x(16)} /></button>
       </div>
