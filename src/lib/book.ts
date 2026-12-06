@@ -1,9 +1,9 @@
 import 'server-only';
 import crypto from 'node:crypto';
-import { and, asc, eq } from 'drizzle-orm';
+import { and, asc, eq, inArray } from 'drizzle-orm';
 import { cookies } from 'next/headers';
 import { db, schema } from '@/db';
-import { BOOK_ID, type BookPage } from './book-shared';
+import { BOOKS, type BookPage, type ShelfBook } from './book-shared';
 
 /* Kitap sayfaları yalnızca giriş koduyla açılır. Kodun kendisi saklanmaz: site_settings tablosunda scrypt özeti durur.
    Doğru kod girilince tarayıcıya özetten türetilen bir çerez yazılır; kod değişince eski çerezler kendiliğinden geçersizleşir. */
@@ -45,14 +45,30 @@ export async function bookUnlocked() {
   return want.length === got.length && crypto.timingSafeEqual(want, got);
 }
 
-export async function bookPages(): Promise<BookPage[]> {
+const BOOK_IDS = BOOKS.map((b) => b.id);
+
+/** Bir kitabın sayfaları, kitaptaki sırayla (book: veritabanındaki kitap kimliği) */
+export async function bookPages(book: string): Promise<BookPage[]> {
   const P = schema.bookPages;
   return db.select({ id: P.id, unit: P.unit, position: P.position, width: P.width, height: P.height })
-    .from(P).where(eq(P.book, BOOK_ID)).orderBy(asc(P.position));
+    .from(P).where(eq(P.book, book)).orderBy(asc(P.position));
+}
+
+/** Sayfası yüklenmiş kitaplar (kitap seçme ekranı); kapak olarak ilk sayfa */
+export async function bookShelf(): Promise<ShelfBook[]> {
+  const P = schema.bookPages;
+  const rows = await db.select({ book: P.book, id: P.id, unit: P.unit, width: P.width, height: P.height })
+    .from(P).where(inArray(P.book, BOOK_IDS)).orderBy(asc(P.position));
+  return BOOKS.flatMap((b) => {
+    const r = rows.filter((x) => x.book === b.id);
+    if (!r.length) return [];
+    const { id, width, height } = r[0];
+    return [{ no: b.no, title: b.title, pages: r.length, units: new Set(r.map((x) => x.unit)).size, cover: { id, width, height } }];
+  });
 }
 
 export async function bookImage(id: number, thumb: boolean) {
   const P = schema.bookPages;
-  const [r] = await db.select({ mime: P.mime, data: thumb ? P.thumb : P.data }).from(P).where(and(eq(P.id, id), eq(P.book, BOOK_ID))).limit(1);
+  const [r] = await db.select({ mime: P.mime, data: thumb ? P.thumb : P.data }).from(P).where(and(eq(P.id, id), inArray(P.book, BOOK_IDS))).limit(1);
   return r ?? null;
 }

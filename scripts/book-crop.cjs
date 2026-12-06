@@ -1,7 +1,8 @@
 /* Kitap fotoğrafları 2/2: corners.json'daki köşelerle sayfayı düzleştirir, kenarları inceltir, gölgeyi açar, netleştirir.
-   Aynı klasördeki book-fingers.json varsa sayfayı tutan parmakları siler (çokgenler 1800 px genişlikteki çıktının pikselidir).
+   Köşe dosyasının yanındaki parmak dosyası varsa (book-corners.json için book-fingers.json, 2. kitabın book2-corners.json
+   dosyası için book2-fingers.json) sayfayı tutan parmakları siler (çokgenler 1800 px genişlikteki çıktının pikselidir).
    node scripts/book-crop.cjs <ızgara klasörü> <corners.json> <çıktı klasörü> [a01,b02]
-   Çıktı 1800 px genişlikte webp; ardından sayfa.json yazılıp npx tsx scripts/book.ts upload <çıktı klasörü> ile yüklenir. */
+   Çıktı 1800 px genişlikte webp; ardından sayfa.json yazılıp npx tsx scripts/book.ts upload <kitap> <çıktı klasörü> ile yüklenir. */
 // Sayfa düzeltme: kaba köşeler -> kenar inceltme -> perspektif düzeltme -> iyileştirme
 const sharp = require(process.cwd() + '/node_modules/sharp');
 const fs = require('fs'), path = require('path');
@@ -213,7 +214,8 @@ function removeFingers(buf, W, H, entry) {
     }
   }
 }
-const fingersFile = path.join(path.dirname(cornersFile), 'book-fingers.json');
+// Her kitabın kendi parmak dosyası: adı köşe dosyasının adından (corners yerine fingers)
+const fingersFile = path.join(path.dirname(cornersFile), path.basename(cornersFile).replace('corners', 'fingers'));
 const fingers = fs.existsSync(fingersFile) ? JSON.parse(fs.readFileSync(fingersFile, 'utf8')) : {};
 
 (async () => {

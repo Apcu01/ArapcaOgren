@@ -14,6 +14,7 @@ const sets = [
   ['b', 'C:/Users/Administrator/Downloads/photosss', () => 0],
   // Eksik sayfalar ve 9-13. üniteler; c21-c53 yan çekilmiş (sayfanın üstü sağda)
   ['c', 'C:/Users/Administrator/Desktop/arapcakitap/Kitap1/part2/fotolar', (i) => (i >= 21 && i <= 53 ? 270 : 0)]
+  // 2. kitabın fotoğraf klasörleri yeni harflerle (d, e, ...) buraya eklenir; köşeleri scripts/book2-corners.json dosyasına yazılır
 ];
 (async () => {
   const metaFile = path.join(out, 'meta.json');
