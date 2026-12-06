@@ -5,6 +5,8 @@ const svg = (d: string, size = 18, sw = 2) =>
 export const I = {
   flame: (s?: number) => svg('<path d="M12 2c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 2 3 4"/>', s || 16),
   search: (s?: number) => svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', s || 20),
+  zoomIn: (s?: number) => svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/>', s || 20),
+  zoomOut: (s?: number) => svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6"/>', s || 20),
   arrow: (s?: number) => svg('<path d="M5 12h14M13 6l6 6-6 6"/>', s || 18, 2.2),
   back: (s?: number) => svg('<path d="M19 12H5M11 6l-6 6 6 6"/>', s || 16, 2.2),
   clock: (s?: number) => svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', s || 15),

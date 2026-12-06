@@ -5,7 +5,7 @@ import { getList, getShared } from '@/lib/lists';
 import { buildQuestions, createGame } from '@/lib/live';
 import { throttle } from '@/lib/throttle';
 import { getTopics } from '@/lib/topics';
-import { readyList } from '@/lib/ready-lists';
+import { freshTitle, readyList, unitNewWords } from '@/lib/ready-lists';
 import { readyWords } from '@/lib/words';
 
 const Body = z.object({
@@ -13,7 +13,7 @@ const Body = z.object({
     z.object({ type: z.literal('topic'), id: z.string().min(1).max(64) }),
     z.object({ type: z.literal('list'), id: z.number().int().positive() }),
     z.object({ type: z.literal('shared'), token: z.string().min(16).max(32) }),
-    z.object({ type: z.literal('ready'), slug: z.string().min(1).max(64) })
+    z.object({ type: z.literal('ready'), slug: z.string().min(1).max(64), yeni: z.boolean().optional() })
   ]),
   count: z.number().int().min(3).max(40),
   seconds: z.union([z.literal(10), z.literal(20), z.literal(30), z.literal(60)]),
@@ -44,8 +44,10 @@ export async function POST(req: Request) {
   } else if (source.type === 'ready') {
     const l = readyList(source.slug);
     if (!l) return fail('Liste bulunamadı.', 404);
-    title = l.title;
-    words = await readyWords(l.words);
+    // Kitap ünite listesinde istenirse yalnızca bu ünitede ilk kez geçen kelimeler sorulur
+    const fresh = source.yeni ? unitNewWords(l) : null;
+    title = fresh ? freshTitle(l) : l.title;
+    words = await readyWords(fresh ?? l.words);
   } else {
     const l = await getShared(source.token);
     if (!l) return fail('Bu liste artık paylaşılmıyor.', 404);

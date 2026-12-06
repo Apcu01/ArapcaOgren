@@ -1,5 +1,6 @@
 /* Kitap sayfası: sunucu ve tarayıcı ortak bilgileri */
-export type BookPage = { id: number; unit: number; position: number; width: number; height: number };
+/** no: kitapta basılı sayfa numarası (yüklenirken verilmediyse null) */
+export type BookPage = { id: number; unit: number; position: number; no: number | null; width: number; height: number };
 export type BookUnit = { ar: string; tr: string };
 /** no adreste görünür (/kitap/2), id veritabanındaki book sütunudur */
 export type Book = { no: number; id: string; title: string; units: Record<number, BookUnit> };

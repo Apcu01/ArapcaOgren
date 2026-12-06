@@ -1,6 +1,6 @@
 import 'server-only';
 import crypto from 'node:crypto';
-import { and, asc, eq, inArray } from 'drizzle-orm';
+import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import { cookies } from 'next/headers';
 import { db, schema } from '@/db';
 import { BOOKS, type BookPage, type ShelfBook } from './book-shared';
@@ -50,7 +50,7 @@ const BOOK_IDS = BOOKS.map((b) => b.id);
 /** Bir kitabın sayfaları, kitaptaki sırayla (book: veritabanındaki kitap kimliği) */
 export async function bookPages(book: string): Promise<BookPage[]> {
   const P = schema.bookPages;
-  return db.select({ id: P.id, unit: P.unit, position: P.position, width: P.width, height: P.height })
+  return db.select({ id: P.id, unit: P.unit, position: P.position, no: P.pageNo, width: P.width, height: P.height })
     .from(P).where(eq(P.book, book)).orderBy(asc(P.position));
 }
 
@@ -67,8 +67,10 @@ export async function bookShelf(): Promise<ShelfBook[]> {
   });
 }
 
-export async function bookImage(id: number, thumb: boolean) {
+/** Sayfa görseli: küçük önizleme (360 px), telefon boyu (1200 px; yoksa tam boyut) ya da tam boyut */
+export async function bookImage(id: number, size: 'thumb' | 'mid' | 'full') {
   const P = schema.bookPages;
-  const [r] = await db.select({ mime: P.mime, data: thumb ? P.thumb : P.data }).from(P).where(and(eq(P.id, id), inArray(P.book, BOOK_IDS))).limit(1);
+  const data = size === 'thumb' ? P.thumb : size === 'mid' ? sql<Buffer>`COALESCE(${P.mid}, ${P.data})` : P.data;
+  const [r] = await db.select({ mime: P.mime, data }).from(P).where(and(eq(P.id, id), inArray(P.book, BOOK_IDS))).limit(1);
   return r ?? null;
 }

@@ -384,11 +384,15 @@ export const bookPages = mysqlTable('book_pages', {
   book: varchar('book', { length: 40 }).notNull(),
   unit: int('unit').notNull(),
   position: int('position').notNull(),
+  // Kitapta basılı sayfa numarası (yoksa null)
+  pageNo: int('page_no'),
   mime: varchar('mime', { length: 32 }).notNull(),
   width: int('width').notNull(),
   height: int('height').notNull(),
   data: mediumBlob('data').notNull(),
   thumb: mediumBlob('thumb').notNull(),
+  // Telefon boyu (1200 px genişlik); yoksa tam boyut verilir
+  mid: mediumBlob('mid'),
   createdAt: timestamp('created_at').notNull().defaultNow()
 }, (t) => [uniqueIndex('book_pages_pos_uq').on(t.book, t.position)]);
 

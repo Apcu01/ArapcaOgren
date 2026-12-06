@@ -339,3 +339,19 @@ export const READY_LISTS: ReadyList[] = [
 
 export const READY_GROUPS = [...new Set(READY_LISTS.map((l) => l.group))];
 export const readyList = (slug: string) => READY_LISTS.find((l) => l.slug === slug) ?? null;
+
+const UNIT = /^(.+-unite-)(\d+)$/;
+/** Kitap ünite listesinde bu ünitede ilk kez geçen kelimeler: aynı kitabın önceki ünite listelerinde yazımı birebir aynı geçen
+    kelimeler (yönergeler, tekrar eden kelimeler) çıkarılır. Kitap ünite listesi değilse ya da çıkacak kelime yoksa null */
+export function unitNewWords(l: ReadyList): string[] | null {
+  const m = l.slug.match(UNIT);
+  if (!m) return null;
+  const before = new Set(READY_LISTS.flatMap((x) => {
+    const k = x.slug.match(UNIT);
+    return k && k[1] === m[1] && Number(k[2]) < Number(m[2]) ? x.words : [];
+  }));
+  const fresh = l.words.filter((w) => !before.has(w));
+  return fresh.length < l.words.length ? fresh : null;
+}
+/** Yalnızca yeni kelimelerle kopyalanan ya da yarışması açılan listenin adı */
+export const freshTitle = (l: ReadyList) => `${l.title} (yeni kelimeler)`;

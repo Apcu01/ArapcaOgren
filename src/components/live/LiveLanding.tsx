@@ -11,9 +11,12 @@ import { hostKeyOf, post, save } from './shared';
 import { DIR_LABEL, type Dir, type ListSummary } from '@/lib/study';
 
 export type LiveTopic = { id: string; name: string; n: number; words: number };
-type Source = { type: 'topic'; id: string } | { type: 'list'; id: number } | { type: 'shared'; token: string } | { type: 'ready'; slug: string };
+type Source = { type: 'topic'; id: string } | { type: 'list'; id: number } | { type: 'shared'; token: string } | { type: 'ready'; slug: string; yeni?: boolean };
+type Ready = { slug: string; title: string; count: number; fresh?: number };
+/** Seçili mi karşılaştırması: hazır listede "yalnızca yeni kelimeler" seçimi aynı listenin parçası sayılır */
+const sourceKey = (s: Source) => JSON.stringify(s.type === 'ready' ? { type: s.type, slug: s.slug } : s);
 
-export default function LiveLanding({ topics, shared, ready }: { topics: LiveTopic[]; shared: { token: string; title: string; count: number } | null; ready: { slug: string; title: string; count: number }[] }) {
+export default function LiveLanding({ topics, shared, ready }: { topics: LiveTopic[]; shared: { token: string; title: string; count: number } | null; ready: Ready[] }) {
   const router = useRouter();
   const { user, session, toast } = useApp();
   const [pin, setPin] = useState('');
@@ -32,7 +35,7 @@ export default function LiveLanding({ topics, shared, ready }: { topics: LiveTop
     const liste = Number(u.get('liste'));
     const hazir = u.get('hazir');
     if (konu && topics.some((t) => t.id === konu)) setSource({ type: 'topic', id: konu });
-    else if (hazir && ready.some((r) => r.slug === hazir)) setSource({ type: 'ready', slug: hazir });
+    else if (hazir && ready.some((r) => r.slug === hazir)) setSource({ type: 'ready', slug: hazir, ...(u.get('yeni') === '1' && ready.find((r) => r.slug === hazir)?.fresh ? { yeni: true } : {}) });
     else if (liste > 0) setSource({ type: 'list', id: liste });
   }, [topics, ready]);
   useEffect(() => {
@@ -56,7 +59,7 @@ export default function LiveLanding({ topics, shared, ready }: { topics: LiveTop
   }
 
   const pick = (s: Source, label: string, sub: string, key: string) => {
-    const on = !!source && JSON.stringify(source) === JSON.stringify(s);
+    const on = !!source && sourceKey(source) === sourceKey(s);
     return (
       <button key={key} type="button" onClick={() => setSource(s)} aria-pressed={on}
         className={`flex items-center justify-between gap-3 px-4 h-12 rounded-xl border text-left ${on ? 'bg-acc text-onacc border-acc' : 'bg-s2 border-line3 text-soft hover:text-ink hover:border-lineh'}`}>
@@ -65,6 +68,8 @@ export default function LiveLanding({ topics, shared, ready }: { topics: LiveTop
     );
   };
   const listsOk = lists?.filter((l) => l.count >= 4) ?? [];
+  const readyOn = source?.type === 'ready' ? source : null;
+  const readyFresh = readyOn ? ready.find((r) => r.slug === readyOn.slug)?.fresh : undefined;
 
   return (
     <div className="max-w-[1100px] mx-auto px-4 sm:px-6 pt-10 pb-20 flex flex-col gap-8">
@@ -117,6 +122,12 @@ export default function LiveLanding({ topics, shared, ready }: { topics: LiveTop
             <div className="grid gap-2 sm:grid-cols-2 max-h-[260px] overflow-y-auto pr-1">
               {ready.map((r) => pick({ type: 'ready', slug: r.slug }, r.title, `${r.count} kelime`, 'r' + r.slug))}
             </div>
+            {readyOn && !!readyFresh && (
+              <label className="flex items-start gap-2.5 text-sm text-soft cursor-pointer">
+                <input type="checkbox" checked={!!readyOn.yeni} onChange={(e) => setSource({ type: 'ready', slug: readyOn.slug, ...(e.target.checked ? { yeni: true } : {}) })} className="mt-0.5 w-4 h-4 accent-acc" />
+                <span>Yalnızca bu ünitede yeni olan {readyFresh} kelime <span className="text-faint">(önceki ünitelerde geçenler sorulmaz)</span></span>
+              </label>
+            )}
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">

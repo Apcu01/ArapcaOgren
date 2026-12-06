@@ -9,8 +9,11 @@
  *                                                     olmayan sayfalar silinir. Kitabın sayfalarının dörtte birinden çoğu
  *                                                     silinecekse hiçbir şey yapmadan durur (yanlış kitap numarası ya da klasör);
  *                                                     bilerek yapılıyorsa sona --sil-onay eklenir.
+ *                                                     Her sayfanın telefon boyu (1200 px) kopyası da yazılır; eski yüklemede
+ *                                                     eksik kalan kopyalar aynı sayfalar için tamamlanır.
  *
- * sayfa.json: [{ "file": "a00.webp", "unit": 1 }, ...] sırası kitaptaki sıradır.
+ * sayfa.json: [{ "file": "a00.webp", "unit": 1, "page": 26 }, ...] sırası kitaptaki sıradır; page kitapta basılı sayfa
+ * numarasıdır (sitede önizlemenin üstünde görünür, "Sayfaya git" onunla çalışır; yazılmazsa boş kalır).
  * Gerekli: .env.local içinde DATABASE_URL
  */
 import { config } from 'dotenv';
@@ -28,6 +31,12 @@ config({ quiet: true });
 const normCode = (s: string) => s.normalize('NFC').toLowerCase().replace(/[\s-]+/g, '');
 const sha1 = (b: Buffer) => crypto.createHash('sha1').update(b).digest('hex');
 const USAGE = 'Kullanım: book.ts code <kod> | upload <kitap> <klasör> [--sil-onay]';
+const MID_W = 1200;
+
+/** Telefon boyu kopya: sayfa bundan genişse 1200 px, değilse yok (site tam boyutu verir) */
+async function midImage(data: Buffer, width: number) {
+  return width > MID_W ? sharp(data).resize(MID_W).webp({ quality: 78 }).toBuffer() : null;
+}
 
 async function code(c: mysql.Connection, arg: string) {
   if ([...normCode(arg)].length < 6) throw new Error('Kod en az 6 karakter olmalı.');
@@ -40,22 +49,28 @@ async function code(c: mysql.Connection, arg: string) {
 async function upload(c: mysql.Connection, no: string, dir: string, force: boolean) {
   const book = bookByNo(no);
   if (!book) throw new Error(`Kitap numarası bilinmiyor: ${no}. ${USAGE}`);
-  const list = JSON.parse(fs.readFileSync(path.join(dir, 'sayfa.json'), 'utf8')) as { file: string; unit: number }[];
+  const list = JSON.parse(fs.readFileSync(path.join(dir, 'sayfa.json'), 'utf8')) as { file: string; unit: number; page?: number }[];
+  const seen = new Set<number>();
   for (const p of list) {
     if (!Number.isInteger(p.unit) || p.unit < 1) throw new Error(`sayfa.json: ${p.file} için ünite numarası geçersiz.`);
+    if (p.page !== undefined && (!Number.isInteger(p.page) || p.page < 1)) throw new Error(`sayfa.json: ${p.file} için sayfa numarası geçersiz.`);
+    if (p.page !== undefined && seen.has(p.page)) throw new Error(`sayfa.json: ${p.page}. sayfa iki kez yazılmış.`);
+    if (p.page !== undefined) seen.add(p.page);
     if (!fs.existsSync(path.join(dir, p.file))) throw new Error(`sayfa.json: ${p.file} klasörde yok.`);
   }
   // Görseli aynı olan eski satır (yeri değişmiş olsa da) korunur: kimliği ve adresi aynı kalır, yeniden yüklenmez.
   // Yeni ya da değişen sayfa yeni kimlikle eklenir: adresi değişir, tarayıcıda saklanan eski görsel gösterilmez.
-  const [rows] = await c.query<(mysql.RowDataPacket & { id: number; h: string })[]>('SELECT id, SHA1(data) AS h FROM book_pages WHERE book = ? ORDER BY position', [book.id]);
+  const [rows] = await c.query<(mysql.RowDataPacket & { id: number; h: string; noMid: number; width: number })[]>(
+    'SELECT id, SHA1(data) AS h, mid IS NULL AS noMid, width FROM book_pages WHERE book = ? ORDER BY position', [book.id]);
   const free = new Map<string, number[]>();
   for (const r of rows) free.set(r.h, [...(free.get(r.h) ?? []), r.id]);
+  const byId = new Map(rows.map((r) => [r.id, r]));
   const reuse = list.map((p) => free.get(sha1(fs.readFileSync(path.join(dir, p.file))))?.shift() ?? null);
   const removed = rows.length - reuse.filter((id) => id !== null).length;
   if (rows.length && removed > rows.length / 4 && !force)
     throw new Error(`${book.title} kitabının ${rows.length} sayfasından ${removed} tanesi silinecek ya da yenisiyle değişecekti; hiçbir şey değişmedi. Kitap numarası ve klasör doğruysa sona --sil-onay ekle.`);
   const TEMP = 1_000_000;
-  let added = 0;
+  let added = 0, mids = 0;
   // Tek işlem: site yükleme bitene kadar eski sırayı görür
   await c.beginTransaction();
   try {
@@ -65,20 +80,25 @@ async function upload(c: mysql.Connection, no: string, dir: string, force: boole
       const pos = i + 1;
       const id = reuse[i];
       if (id) {
-        await c.query('UPDATE book_pages SET position = ?, unit = ? WHERE id = ?', [pos, p.unit, id]);
+        await c.query('UPDATE book_pages SET position = ?, unit = ?, page_no = ? WHERE id = ?', [pos, p.unit, p.page ?? null, id]);
+        // Telefon boyu kopyası olmayan eski satır: görsel aynı olduğu için yerel dosyadan üretilir
+        const r = byId.get(id)!;
+        const mid = r.noMid ? await midImage(fs.readFileSync(path.join(dir, p.file)), r.width) : null;
+        if (mid) { await c.query('UPDATE book_pages SET mid = ? WHERE id = ?', [mid, id]); mids++; }
         continue;
       }
       const data = fs.readFileSync(path.join(dir, p.file));
       const m = await sharp(data).metadata();
       const thumb = await sharp(data).resize(360).webp({ quality: 70 }).toBuffer();
-      await c.query(`INSERT INTO book_pages (book, unit, position, mime, width, height, data, thumb) VALUES (?, ?, ?, 'image/webp', ?, ?, ?, ?)`,
-        [book.id, p.unit, pos, m.width, m.height, data, thumb]);
+      const mid = await midImage(data, m.width);
+      await c.query(`INSERT INTO book_pages (book, unit, position, page_no, mime, width, height, data, thumb, mid) VALUES (?, ?, ?, ?, 'image/webp', ?, ?, ?, ?, ?)`,
+        [book.id, p.unit, pos, p.page ?? null, m.width, m.height, data, thumb, mid]);
       added++;
     }
     // Listede artık olmayan eski sayfalar silinir
     const [del] = await c.query<mysql.ResultSetHeader>('DELETE FROM book_pages WHERE book = ? AND position > ?', [book.id, TEMP]);
     await c.commit();
-    console.log(`${book.title}: ${added} sayfa yüklendi, ${list.length - added} sayfa aynıydı, ${del.affectedRows} eski sayfa silindi.`);
+    console.log(`${book.title}: ${added} sayfa yüklendi, ${list.length - added} sayfa aynıydı, ${del.affectedRows} eski sayfa silindi` + (mids ? `, ${mids} sayfanın telefon boyu kopyası eklendi.` : '.'));
   } catch (e) {
     await c.rollback();
     throw e;

@@ -1,6 +1,8 @@
 /* Kitap fotoğrafları 2/2: corners.json'daki köşelerle sayfayı düzleştirir, kenarları inceltir, gölgeyi açar, netleştirir.
    Köşe dosyasının yanındaki parmak dosyası varsa (book-corners.json için book-fingers.json, 2. kitabın book2-corners.json
    dosyası için book2-fingers.json) sayfayı tutan parmakları siler (çokgenler 1800 px genişlikteki çıktının pikselidir).
+   Gölge dosyası da varsa (book-shadows.json, book2-shadows.json: ["b04", ...]) oradaki sayfalarda telefonun ya da elin büyük
+   gölgesi temizlenir; koyu fotoğraf ve resim soldurabileceği için yalnızca büyük gölgeli sayfalar yazılır, diğerleri yumuşak yöntemle açılır.
    node scripts/book-crop.cjs <ızgara klasörü> <corners.json> <çıktı klasörü> [a01,b02]
    Çıktı 1800 px genişlikte webp; ardından sayfa.json yazılıp npx tsx scripts/book.ts upload <kitap> <çıktı klasörü> ile yüklenir. */
 // Sayfa düzeltme: kaba köşeler -> kenar inceltme -> perspektif düzeltme -> iyileştirme
@@ -65,7 +67,9 @@ function refine(img, W, H, q, R, keep = '') {
 }
 
 // Aydınlatma dengeleme: küçük görüntüde parlaklığın yerel en yüksek değeri (sayfa zemini) bulunur,
-// yumuşatılır ve her piksel zemini beyaza yaklaştıracak kadar açılır (en fazla 1.9 kat)
+// yumuşatılır ve her piksel zemini beyaza yaklaştıracak kadar açılır (en fazla 2.4 kat).
+// sharp tek kanallı görüntüyü büyütünce üç kanal verir: extractChannel(0) olmadan kazanç haritası satır satır kayıyordu
+// (eski sayfalardaki yatay çizgiler ve kalan gölge bundandı)
 async function flatten(buf, W, H) {
   const SW = 240, SH = Math.round(H * SW / W);
   const { data: sm } = await sharp(buf, { raw: { width: W, height: H, channels: 3 } }).resize(SW, SH).raw().toBuffer({ resolveWithObject: true });
@@ -75,11 +79,126 @@ async function flatten(buf, W, H) {
   const maxf = (src, horiz) => { const o = new Float32Array(SW * SH); for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) { let m = 0; for (let k = -K; k <= K; k++) { const xx = horiz ? x + k : x, yy = horiz ? y : y + k; if (xx < 0 || yy < 0 || xx >= SW || yy >= SH) continue; const v = src[yy * SW + xx]; if (v > m) m = v; } o[y * SW + x] = m; } return o; };
   L = maxf(maxf(L, true), false);
   const bgSmall = Buffer.from(Array.from(L, (v) => Math.max(1, Math.min(255, Math.round(v)))));
-  const bg = await sharp(bgSmall, { raw: { width: SW, height: SH, channels: 1 } }).blur(9).resize(W, H, { kernel: 'cubic' }).raw().toBuffer();
+  const bg = await sharp(bgSmall, { raw: { width: SW, height: SH, channels: 1 } }).blur(9).resize(W, H, { kernel: 'cubic' }).extractChannel(0).raw().toBuffer();
   const o = Buffer.alloc(W * H * 3);
   for (let i = 0; i < W * H; i++) {
     const g = Math.min(2.4, Math.max(1, 240 / bg[i]));
     for (let c = 0; c < 3; c++) o[i * 3 + c] = Math.min(255, Math.round(buf[i * 3 + c] * g));
+  }
+  return o;
+}
+
+// Gölge temizleme (book-shadows.json'daki sayfalar; flatten yerine): telefonun ya da elin keskin kenarlı büyük gölgesi
+// flatten'ın geniş penceresiyle gitmiyordu. Aydınlatma yalnızca kâğıt olduğu belli yerlerden ölçülür (renksiz, yazı değil,
+// düz, sayfanın büyük zemininin parçası); yazının, fotoğrafların ve renkli kutuların üstü çevredeki kâğıttan doldurulur
+// (push-pull). Sayfa bu aydınlatmaya göre beyaza çekilir; açma siyah noktaya göre yapılır, gölgedeki yazı soluk griye dönmez.
+async function deshadow(buf, W, H) {
+  const SW = 600, SH = Math.round(H * SW / W), n = SW * SH;
+  const { data: sm } = await sharp(buf, { raw: { width: W, height: H, channels: 3 } }).resize(SW, SH).blur(0.8).raw().toBuffer({ resolveWithObject: true });
+  // Kâğıt rengi: renk farkı az (gölgede kâğıt biraz kızarır ya da maviler, bu yüzden sınır parlaklığa göre esner).
+  // Renkli: fotoğraf, ten, renkli kutu; çevresinde (±20 px, çıktıda ±60 px) renkli çok olan açık yer de kâğıt sayılmaz.
+  const L = new Float32Array(n), paperish = new Uint8Array(n), colored = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    const r = sm[i * 3], g = sm[i * 3 + 1], b = sm[i * 3 + 2], mx = Math.max(r, g, b), ch = mx - Math.min(r, g, b);
+    L[i] = mx;
+    paperish[i] = ch < 10 + 0.06 * mx && (ch < 0.21 * mx || ch < 13) ? 1 : 0;
+    colored[i] = !paperish[i] && mx > 60 && ch > 18 ? 1 : 0;
+  }
+  const R = 20, I = new Uint32Array((SW + 1) * (SH + 1));
+  for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++)
+    I[(y + 1) * (SW + 1) + x + 1] = colored[y * SW + x] + I[y * (SW + 1) + x + 1] + I[(y + 1) * (SW + 1) + x] - I[y * (SW + 1) + x];
+  const busy = (x, y) => {
+    const x0 = Math.max(0, x - R), y0 = Math.max(0, y - R), x1 = Math.min(SW, x + R + 1), y1 = Math.min(SH, y + R + 1);
+    const s = I[y1 * (SW + 1) + x1] - I[y0 * (SW + 1) + x1] - I[y1 * (SW + 1) + x0] + I[y0 * (SW + 1) + x0];
+    return s > 0.08 * (x1 - x0) * (y1 - y0);
+  };
+  // Kapama (önce en büyük, sonra en küçük, ±4 px burada, çıktıda ±12 px): yazı kalkar, gölgenin kenarı yerinde kalır
+  const K = 4;
+  const filt = (src, horiz, big, r = K) => {
+    const o = new Float32Array(n);
+    for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) {
+      let m = big ? 0 : 255;
+      for (let k = -r; k <= r; k++) {
+        const xx = horiz ? x + k : x, yy = horiz ? y : y + k;
+        if (xx < 0 || yy < 0 || xx >= SW || yy >= SH) continue;
+        const v = src[yy * SW + xx]; if (big ? v > m : v < m) m = v;
+      }
+      o[y * SW + x] = m;
+    }
+    return o;
+  };
+  const D = filt(filt(filt(filt(L, true, true), false, true), true, false), false, false);
+  const flat = new Uint8Array(n);
+  for (let y = 1; y < SH - 1; y++) for (let x = 1; x < SW - 1; x++) {
+    const i = y * SW + x;
+    flat[i] = L[i] >= 0.86 * D[i] && Math.abs(D[i + 1] - D[i - 1]) + Math.abs(D[i + SW] - D[i - SW]) < 30 && D[i] > 30 ? 1 : 0;
+  }
+  const known = new Uint8Array(n);
+  for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) { const i = y * SW + x; known[i] = paperish[i] && flat[i] && !busy(x, y) ? 1 : 0; }
+  // Kâğıt, gölgede bile sayfanın açık kâğıdının üçte birinden koyu olmaz: daha koyu renksiz düz yer (siyah ceket, karanlık
+  // fotoğraf) kâğıt sayılırsa orası gölge diye griye açılıyordu. Ölçü, kâğıt sayılan yerlerin en açık onda birinin sınırı.
+  {
+    const frac = 0.33;
+    const h = new Uint32Array(256); let c = 0;
+    for (let i = 0; i < n; i++) if (known[i]) { h[Math.min(255, Math.round(D[i]))]++; c++; }
+    let acc = 0, lvl = 255;
+    for (let v = 255; v >= 0; v--) { acc += h[v]; if (acc >= c * 0.1) { lvl = v; break; } }
+    for (let i = 0; i < n; i++) if (known[i] && D[i] < frac * lvl) known[i] = 0;
+  }
+  // 4 komşulu bağlantılı parçalar (mask: 1 olan pikseller), parça kimliği ve boyları
+  const stack = new Int32Array(n);
+  const parts = (mask) => {
+    const id = new Int32Array(n).fill(-1), sizes = [];
+    for (let s0 = 0; s0 < n; s0++) {
+      if (!mask[s0] || id[s0] >= 0) continue;
+      const k = sizes.length; let top = 0, size = 0;
+      stack[top++] = s0; id[s0] = k;
+      while (top) {
+        const i = stack[--top], x = i % SW; size++;
+        for (const j of [x > 0 ? i - 1 : -1, x < SW - 1 ? i + 1 : -1, i - SW, i + SW])
+          if (j >= 0 && j < n && mask[j] && id[j] < 0) { id[j] = k; stack[top++] = j; }
+      }
+      sizes.push(size);
+    }
+    return { id, sizes };
+  };
+  // Kâğıt sayfanın büyük, bağlantılı zeminidir: fotoğrafın içinde kalan açık renkli adacıklar (gömlek, duvar) atılır
+  {
+    const { id, sizes } = parts(known);
+    const minSize = Math.min(Math.max(0, ...sizes), n * 0.015);
+    for (let i = 0; i < n; i++) if (known[i] && sizes[id[i]] < minSize) known[i] = 0;
+  }
+  let cnt = 0;
+  for (let i = 0; i < n; i++) cnt += known[i];
+  // Kâğıt bulunamayan sayfa (tamamı fotoğraf ya da renkli) eski yöntemle açılır
+  if (cnt < n * 0.05) return flatten(buf, W, H);
+  const P = Float32Array.from(D, (v, i) => (known[i] ? v : 0));
+  const [F] = pushPull([P, P, P], known, SW, SH);
+  // Basılı hiçbir şey kâğıttan parlak olamaz: fotoğrafın parlak yeri (yüz, beyaz gömlek) orada ışığın en az o kadar
+  // olduğunu gösterir. Büyük boşluklarda (fotoğraf, resim) aydınlatma bu yerel üst sınırın altına inmez; yoksa gölgeli
+  // kâğıttan tahmin edilen ışık, gölgede olmayan yüzü bembeyaz yapıyordu. Yazının küçük boşluklarına dokunulmaz.
+  {
+    const { id, sizes } = parts(Uint8Array.from(known, (v) => 1 - v));
+    // Üst sınır: kapamanın ±8 px (çıktıda ±24 px) en büyüğü, yumuşatılmış; yüzün yanındaki saç da aynı ışıkta sayılır
+    const env = await sharp(Buffer.from(Array.from(filt(filt(D, true, true, 8), false, true, 8), (v) => Math.min(255, Math.round(v)))), { raw: { width: SW, height: SH, channels: 1 } })
+      .blur(3).extractChannel(0).raw().toBuffer();
+    for (let i = 0; i < n; i++) if (!known[i] && sizes[id[i]] >= 300 && F[i] < 0.97 * env[i]) F[i] = 0.97 * env[i];
+  }
+  // Siyah nokta: sayfanın en koyu yazısı (binde 5)
+  const hist = new Uint32Array(256);
+  for (let i = 0; i < n; i++) hist[Math.round(L[i])]++;
+  let B = 0;
+  for (let acc = 0; B < 255 && (acc += hist[B]) < n * 0.005; B++);
+  B = Math.min(40, Math.max(8, B));
+  if (process.env.DESHADOW_LOG) console.log('  kâğıt', (cnt / n * 100).toFixed(0) + '%', 'siyah', B);
+  const T = 242, CAP = 4.5;
+  const gs = Buffer.alloc(n);
+  for (let i = 0; i < n; i++) gs[i] = Math.round(Math.min(CAP, Math.max(1, (T - B) / Math.max(F[i] - B, 1))) * 50);
+  const G = await sharp(gs, { raw: { width: SW, height: SH, channels: 1 } }).blur(1.5).resize(W, H, { kernel: 'cubic' }).extractChannel(0).raw().toBuffer();
+  const o = Buffer.alloc(W * H * 3);
+  for (let i = 0; i < W * H; i++) {
+    const g = G[i] / 50; // kazanç 50 ile çarpılıp tek baytta taşınır (en çok 5.1)
+    for (let c = 0; c < 3; c++) o[i * 3 + c] = Math.max(0, Math.min(255, Math.round(B + (buf[i * 3 + c] - B) * g)));
   }
   return o;
 }
@@ -217,6 +336,9 @@ function removeFingers(buf, W, H, entry) {
 // Her kitabın kendi parmak dosyası: adı köşe dosyasının adından (corners yerine fingers)
 const fingersFile = path.join(path.dirname(cornersFile), path.basename(cornersFile).replace('corners', 'fingers'));
 const fingers = fs.existsSync(fingersFile) ? JSON.parse(fs.readFileSync(fingersFile, 'utf8')) : {};
+// Gölgesi temizlenecek sayfalar: köşe dosyasının yanındaki shadows dosyası (book-shadows.json), ["b04", "c12", ...]
+const shadowsFile = path.join(path.dirname(cornersFile), path.basename(cornersFile).replace('corners', 'shadows'));
+const shadows = fs.existsSync(shadowsFile) ? JSON.parse(fs.readFileSync(shadowsFile, 'utf8')) : [];
 
 (async () => {
   fs.mkdirSync(outDir, { recursive: true });
@@ -260,7 +382,7 @@ const fingers = fs.existsSync(fingersFile) ? JSON.parse(fs.readFileSync(fingersF
     const OH = Math.round(OUT_W * oh / ow);
     const base = await sharp(out, { raw: { width: ow, height: oh, channels: 3 } }).resize(OUT_W, OH, { kernel: 'lanczos3' }).raw().toBuffer();
     if (fingers[id]) removeFingers(base, OUT_W, OH, fingers[id]);
-    const flat = await flatten(base, OUT_W, OH);
+    const flat = shadows.includes(id) ? await deshadow(base, OUT_W, OH) : await flatten(base, OUT_W, OH);
     await sharp(flat, { raw: { width: OUT_W, height: OH, channels: 3 } })
       .normalise({ lower: 1, upper: 99.5 })
       .modulate({ saturation: 1.08 })
