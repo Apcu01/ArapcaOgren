@@ -27,8 +27,26 @@ export const BOOKS: Book[] = [
       13: { ar: 'الْمَنْزِلُ', tr: 'Ev' }
     }
   },
-  // Ünite adları sayfalar yüklenirken başlık sayfalarından yazılır; yazılmamış ünite yalnızca numarasıyla görünür
-  { no: 2, id: 'silsiletul-lisan-2', title: "Silsiletü'l-Lisan Arapçaya Giriş 2", units: {} }
+  {
+    no: 2, id: 'silsiletul-lisan-2', title: "Silsiletü'l-Lisan Arapçaya Giriş 2",
+    units: {
+      1: { ar: 'التَّسَوُّقُ', tr: 'Alışveriş' },
+      2: { ar: 'الْمُسْتَقْبَلُ', tr: 'Gelecek' },
+      3: { ar: 'أَقْسَامُ السَّنَةِ', tr: 'Yılın bölümleri' },
+      4: { ar: 'الْوَزْنُ وَالطُّولُ', tr: 'Kilo ve boy' },
+      5: { ar: 'الرِّيفُ وَالْمَدِينَةُ', tr: 'Köy ve şehir' },
+      6: { ar: 'الْمَشَاعِرُ', tr: 'Duygular' },
+      7: { ar: 'الْحَوَاسُّ', tr: 'Duyular' },
+      8: { ar: 'جِسْمُ الْإِنْسَانِ', tr: 'İnsan vücudu' },
+      9: { ar: 'أَحْوَالُ الْجَوِّ', tr: 'Hava durumu' },
+      10: { ar: 'الْحَيَوَانَاتُ', tr: 'Hayvanlar' },
+      11: { ar: 'الْفُنْدُقُ', tr: 'Otel' },
+      12: { ar: 'جَوْلَةٌ سِيَاحِيَّةٌ', tr: 'Turistik gezi' },
+      13: { ar: 'الْمُنَاسَبَاتُ', tr: 'Özel günler' },
+      14: { ar: 'الصِّحَّةُ', tr: 'Sağlık' },
+      15: { ar: 'الْمُوَافَقَةُ وَالْمُخَالَفَةُ', tr: 'Katılma ve karşı çıkma' }
+    }
+  }
 ];
 
 export const bookByNo = (no: number | string) => BOOKS.find((b) => String(b.no) === String(no));

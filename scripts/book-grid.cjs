@@ -8,13 +8,15 @@
 const sharp = require(process.cwd() + '/node_modules/sharp');
 const fs = require('fs'), path = require('path');
 const [out, only] = process.argv.slice(2);
-// [harf, klasör, sıra numarasına göre ek döndürme açısı]
+// [harf, klasör, ek döndürme açısı (sıra numarası, fotoğrafın eni ve boyu ile)]
 const sets = [
   ['a', 'C:/Users/Administrator/Desktop/arapcakitap/Kitap1', () => 0],
   ['b', 'C:/Users/Administrator/Downloads/photosss', () => 0],
   // Eksik sayfalar ve 9-13. üniteler; c21-c53 yan çekilmiş (sayfanın üstü sağda)
-  ['c', 'C:/Users/Administrator/Desktop/arapcakitap/Kitap1/part2/fotolar', (i) => (i >= 21 && i <= 53 ? 270 : 0)]
-  // 2. kitabın fotoğraf klasörleri yeni harflerle (d, e, ...) buraya eklenir; köşeleri scripts/book2-corners.json dosyasına yazılır
+  ['c', 'C:/Users/Administrator/Desktop/arapcakitap/Kitap1/part2/fotolar', (i) => (i >= 21 && i <= 53 ? 270 : 0)],
+  // 2. kitap (köşeleri scripts/book2-corners.json); yan çekilenlerde (d67, d68, d73-d158) sayfanın üstü sağda.
+  // Yeni fotoğraf klasörleri yeni harflerle (e, f, ...) eklenir
+  ['d', 'C:/Users/Administrator/Desktop/arapcakitap/Kitap2', (i, w, h) => (w > h ? 270 : 0)]
 ];
 (async () => {
   const metaFile = path.join(out, 'meta.json');
@@ -24,12 +26,12 @@ const sets = [
     const files = fs.readdirSync(dir).filter(f => f.endsWith('.jpg')).sort();
     for (let i = 0; i < files.length; i++) {
       const src = path.join(dir, files[i]);
-      const rot = rotOf(i);
-      let img = sharp(src).rotate();
-      if (rot) img = img.rotate(rot);
-      const buf = await img.resize(1000, 1000, { fit: 'inside' }).toBuffer({ resolveWithObject: true });
       const m = await sharp(src).metadata();
       let W = m.orientation >= 5 ? m.height : m.width, H = m.orientation >= 5 ? m.width : m.height;
+      const rot = rotOf(i, W, H);
+      let img = sharp(src).rotate();
+      if (rot) img = sharp(await img.toBuffer()).rotate(rot);
+      const buf = await img.resize(1000, 1000, { fit: 'inside' }).toBuffer({ resolveWithObject: true });
       if (rot % 180) [W, H] = [H, W];
       const { width: w, height: h } = buf.info;
       let svg = `<svg width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg">`;
