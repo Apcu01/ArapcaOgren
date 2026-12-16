@@ -84,7 +84,7 @@ export default function Header({ news = 0 }: { news?: number }) {
       <div ref={wrap} className="max-w-[1240px] mx-auto px-4 sm:px-6 py-[18px] flex gap-4 items-center justify-between">
         <Link href="/" className="flex items-center gap-3 text-ink hover:text-ink">
           <Logo size={44} className="shrink-0" />
-          <span className="font-bold text-lg tracking-tight">{SITE}</span>
+          <span className="font-bold text-lg tracking-tight max-[379px]:sr-only">{SITE}</span>
         </Link>
         <nav className="hidden lg:flex items-center gap-1 text-[15px] font-semibold" aria-label="Ana menü">
           {NAV_GROUPS.map((g) => (

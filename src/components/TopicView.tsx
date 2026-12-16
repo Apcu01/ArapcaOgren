@@ -109,9 +109,9 @@ export default function TopicView({ topic: t, prev, next, narr }: { topic: Topic
 
       <div className="flex flex-wrap gap-7 items-start">
         <section className="flex-[999_1_600px] min-w-0 flex flex-col gap-6">
-          <div role="tablist" aria-label="Bölüm" className="flex gap-1 p-1 rounded-2xl bg-s1 border border-line self-start">
-            <button type="button" role="tab" aria-selected={tab === 'lesson'} onClick={() => changeTab('lesson')} className={`h-11 px-5 rounded-xl font-bold text-[15px] inline-flex items-center gap-2 ${tab === 'lesson' ? 'bg-chip text-ink border border-line3' : 'text-mute hover:text-ink border border-transparent'}`}><Raw html={I.book(17)} /> Konu anlatımı</button>
-            <button type="button" role="tab" aria-selected={tab === 'acts'} onClick={() => changeTab('acts')} className={`h-11 px-5 rounded-xl font-bold text-[15px] inline-flex items-center gap-2 ${tab === 'acts' ? 'bg-chip text-ink border border-line3' : 'text-mute hover:text-ink border border-transparent'}`}>Etkinlikler <span className="text-xs px-2 py-0.5 rounded-full bg-s5 border border-line2 text-soft">{list.length}</span></button>
+          <div role="tablist" aria-label="Bölüm" className="grid grid-cols-2 sm:flex gap-1 p-1 rounded-2xl bg-s1 border border-line sm:self-start">
+            <button type="button" role="tab" aria-selected={tab === 'lesson'} onClick={() => changeTab('lesson')} className={`h-11 px-2 sm:px-5 rounded-xl font-bold text-[14px] sm:text-[15px] whitespace-nowrap inline-flex items-center justify-center gap-1.5 sm:gap-2 ${tab === 'lesson' ? 'bg-chip text-ink border border-line3' : 'text-mute hover:text-ink border border-transparent'}`}><Raw html={I.book(17)} /> Konu anlatımı</button>
+            <button type="button" role="tab" aria-selected={tab === 'acts'} onClick={() => changeTab('acts')} className={`h-11 px-2 sm:px-5 rounded-xl font-bold text-[14px] sm:text-[15px] whitespace-nowrap inline-flex items-center justify-center gap-1.5 sm:gap-2 ${tab === 'acts' ? 'bg-chip text-ink border border-line3' : 'text-mute hover:text-ink border border-transparent'}`}>Etkinlikler <span className="text-xs px-2 py-0.5 rounded-full bg-s5 border border-line2 text-soft">{list.length}</span></button>
           </div>
           <div id="pane">
             {tab === 'lesson'
@@ -209,7 +209,7 @@ function Lesson({ t, tx, lessonRead, onDone, la }: { t: Topic; tx: TextFns; less
             {s.p && s.p.length > 0 && <div className="prose-l">{s.p.map((p, j) => <p key={j} dangerouslySetInnerHTML={{ __html: rich(p) }} />)}</div>}
             {s.table && table(s.table)}
             {s.p2 && s.p2.length > 0 && <div className="prose-l">{s.p2.map((p, j) => <p key={j} dangerouslySetInnerHTML={{ __html: rich(p) }} />)}</div>}
-            {s.ex && s.ex.length > 0 && <div className="grid gap-3 md:grid-cols-2">{s.ex.map(example)}</div>}
+            {s.ex && s.ex.length > 0 && <div className="grid gap-3 grid-cols-1 md:grid-cols-2">{s.ex.map(example)}</div>}
             {s.cmp && (s.cmp.tr || s.cmp.en) && compare(s.cmp)}
             {(s.tips || []).map(tip)}
             <div className="flex justify-end"><ReportButton topicId={t.id} kind="section" label="Bu bölümde hata mı var?" context={{ label: (i + 1) + '. ' + s.h, section: s.h }} /></div>
@@ -272,7 +272,7 @@ function Activities({ t, list, kind, setKind, nextId, onOpen, extras }: {
           {kinds.map((k) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className={`h-11 px-4 rounded-full font-semibold text-sm border ${kind === k ? 'bg-acc text-onacc border-acc' : 'bg-s2 text-soft border-line2 hover:border-lineh'}`}>{k}</button>)}
         </div>
       </div>
-      <div className="grid gap-4 grid-cols-[repeat(auto-fill,minmax(260px,1fr))]">
+      <div className="grid gap-4 grid-cols-[repeat(auto-fill,minmax(min(260px,100%),1fr))]">
         {shown.map((a) => {
           const [bl, bc] = badge(a);
           const cur = nextId === a.id;

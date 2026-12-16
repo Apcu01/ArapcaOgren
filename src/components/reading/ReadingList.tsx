@@ -10,7 +10,7 @@ export type ReadingCard = { slug: string; title: string; ar: string; level: stri
 export default function ReadingList({ cards }: { cards: ReadingCard[] }) {
   const { actState, tx } = useApp();
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
       {cards.map((c) => {
         const st = actState(READING_TOPIC, c.slug);
         return (

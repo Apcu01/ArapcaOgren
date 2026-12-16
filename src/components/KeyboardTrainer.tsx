@@ -107,7 +107,7 @@ export default function KeyboardTrainer() {
         <p className="m-0 text-mute text-lg leading-relaxed">Standart Arapça (101) klavye düzeninde harflerin yerini adım adım çalış. Bilgisayarına Arapça klavye eklemesen de çalışır: tuşlara Türkçe klavyendeki yerlerinden basarsın. Telefonda tuşlara dokunarak çalışabilirsin.</p>
       </div>
 
-      <section className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(220px,1fr))]" aria-label="Alıştırmalar">
+      <section className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(min(220px,100%),1fr))]" aria-label="Alıştırmalar">
         {KB_MODES.map((m) => {
           const b = best[m.id];
           return (

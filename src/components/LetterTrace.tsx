@@ -194,7 +194,7 @@ export default function LetterTrace() {
         <span className="text-sm text-faint">{doneCount} / {LETTERS.length} harf çizildi</span>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_auto]">
+      <div className="grid gap-6 grid-cols-1 lg:grid-cols-[1fr_auto]">
         <div className="flex flex-col gap-4 min-w-0 order-2 lg:order-1">
           <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Harf seç" dir="rtl">
             {LETTERS.map((l, i) => {
@@ -229,7 +229,7 @@ export default function LetterTrace() {
         </div>
 
         <div className="flex flex-col items-center gap-3 order-1 lg:order-2">
-          <div className="relative rounded-3xl bg-s4 border border-line3 overflow-hidden touch-none select-none" style={{ width: 'min(320px, calc(100vw - 32px))', aspectRatio: '1' }}>
+          <div className="relative rounded-3xl bg-s4 border border-line3 overflow-hidden touch-none select-none" style={{ width: '100%', maxWidth: 320, aspectRatio: '1' }}>
             <canvas ref={bg} className="absolute inset-0 w-full h-full" aria-hidden="true" />
             <canvas ref={pad} className="absolute inset-0 w-full h-full cursor-crosshair touch-none" aria-label={`${L[1]} harfini çizme alanı`}
               onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={up} />

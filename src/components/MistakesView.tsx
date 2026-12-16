@@ -101,7 +101,7 @@ export default function MistakesView({ topics }: { topics: { id: string; name: s
             <h2 className="m-0 text-xl font-bold"><Raw html={tx.text(view === 'rule' ? gid : nameOf(gid))} /> <span className="text-sm font-semibold text-faint">· {list.length} hata</span></h2>
             <button type="button" onClick={() => practice(list)} className="h-10 px-4 rounded-xl border border-line3 bg-s2 text-soft text-sm font-semibold hover:border-lineh hover:text-ink">{view === 'rule' ? 'Bu konunun hatalarını çalış' : 'Bu dersin hatalarını çalış'}</button>
           </div>
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className="grid gap-3 grid-cols-1 md:grid-cols-2">
             {list.map((m) => (
               <div key={m.mkey} className="p-5 rounded-2xl bg-s3 border border-line2 flex flex-col gap-2">
                 <div className="flex items-start justify-between gap-3">

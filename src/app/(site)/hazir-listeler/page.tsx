@@ -18,7 +18,7 @@ export default function ReadyListsPage() {
       {READY_GROUPS.map((g) => (
         <section key={g} className="flex flex-col gap-3" aria-labelledby={`g-${g}`}>
           <h2 id={`g-${g}`} className="m-0 text-[22px] font-bold">{g}</h2>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
             {READY_LISTS.filter((l) => l.group === g).map((l) => (
               <Link key={l.slug} href={`/hazir-listeler/${l.slug}`} className="cat flex flex-col gap-1.5 p-5 rounded-2xl bg-s4 border border-line3 text-ink hover:text-ink">
                 <span className="text-[17px] font-bold">{l.title}</span>

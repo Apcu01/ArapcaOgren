@@ -204,7 +204,7 @@ function Host({ code, hostKey }: { code: string; hostKey: string }) {
           {q.side === 'ar' && <button type="button" onClick={() => speak(q.say)} aria-label="Sesli dinle" className="w-12 h-12 rounded-full bg-chip border border-line3 text-acct flex items-center justify-center hover:text-ink"><Raw html={I.speaker(20)} /></button>}
         </span>
       </section>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 grid-cols-1 sm:grid-cols-2">
         {q.options.map((o, i) => {
           const right = reveal && q.correct === i;
           return (

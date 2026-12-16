@@ -146,7 +146,7 @@ function Editor({ list, topics }: { list?: WordList; topics: TopicWords[] }) {
           <input value={desc} onChange={(e) => { dirty.current = true; setDesc(e.target.value); }} maxLength={300} placeholder="Kısa bir not"
             className="h-12 px-4 rounded-xl bg-s2 border border-line3 text-ink text-[16px] outline-hidden focus:border-acc" />
         </label>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 grid-cols-1 sm:grid-cols-2">
           <label className="flex flex-col gap-1.5">
             <span className="text-sm font-semibold text-soft">Klasör <span className="font-normal text-faint">(isteğe bağlı)</span></span>
             <input value={folder} onChange={(e) => { dirty.current = true; setFolder(e.target.value); }} maxLength={40} list="list-folders" placeholder="Örneğin: 1. dönem"
@@ -304,7 +304,7 @@ function TopicPanel({ topics, onAdd }: { topics: TopicWords[]; onAdd: (items: Om
   return (
     <div className="pop flex flex-col gap-3 p-5 rounded-2xl bg-s4 border border-line3">
       <p className="m-0 text-sm text-mute">Bir dersin bütün kelimelerini listene ekle:</p>
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className="grid gap-2 grid-cols-1 sm:grid-cols-2">
         {topics.filter((t) => t.words.length).map((t) => (
           <button key={t.id} type="button" onClick={() => onAdd(t.words.map((w) => ({ ...w, note: '' })))}
             className="flex items-center justify-between gap-3 px-4 h-12 rounded-xl bg-s2 border border-line3 text-left text-soft hover:text-ink hover:border-lineh">

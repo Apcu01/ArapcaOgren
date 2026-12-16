@@ -71,7 +71,7 @@ export default function LoanwordsView() {
         </p>
       </div>
 
-      <section className="grid gap-3 sm:grid-cols-2" aria-label="Alıştırmalar">
+      <section className="grid gap-3 grid-cols-1 sm:grid-cols-2" aria-label="Alıştırmalar">
         {(Object.keys(ACTS) as Kind[]).map((k) => {
           const st = actState(TOPIC.id, k);
           return (
@@ -110,7 +110,7 @@ export default function LoanwordsView() {
               <h2 id={'grup-' + gr.id} className="m-0 text-2xl font-bold">{gr.title} <span className="text-sm font-semibold text-faint">· {list.length} kelime</span></h2>
               <span className="text-sm text-mute2">{gr.sub}</span>
             </div>
-            <div className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(250px,1fr))]">{list.map(card)}</div>
+            <div className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(min(250px,100%),1fr))]">{list.map(card)}</div>
           </section>
         );
       })}

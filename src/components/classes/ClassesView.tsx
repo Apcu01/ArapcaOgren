@@ -82,7 +82,7 @@ export default function ClassesView() {
         <p className="m-0 text-mute max-w-[680px] leading-relaxed">Öğretmenin verdiği kodla sınıfa katıl ya da kendi sınıfını açıp öğrencilerine ders, okuma metni ve kelime listesi ödevi ver. Ödevlerin durumu ve sınıfın haftalık ligi sınıf sayfasında.</p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 grid-cols-1 md:grid-cols-2">
         <form onSubmit={join} className="flex flex-col gap-3 p-5 rounded-2xl bg-s3 border border-line">
           <h2 className="m-0 text-lg font-bold">Sınıfa katıl</h2>
           <label className="flex flex-col gap-1.5">
@@ -108,11 +108,11 @@ export default function ClassesView() {
         <>
           {joined.length > 0 && (
             <section className="flex flex-col gap-3"><h2 className="m-0 text-[22px] font-bold">Katıldığım sınıflar</h2>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{joined.map((c) => <Card key={c.id} c={c} />)}</div></section>
+              <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">{joined.map((c) => <Card key={c.id} c={c} />)}</div></section>
           )}
           {owned.length > 0 && (
             <section className="flex flex-col gap-3"><h2 className="m-0 text-[22px] font-bold">Açtığım sınıflar</h2>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{owned.map((c) => <Card key={c.id} c={c} />)}</div></section>
+              <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">{owned.map((c) => <Card key={c.id} c={c} />)}</div></section>
           )}
           {!list.length && <p className="m-0 p-6 rounded-2xl bg-s1 border border-line text-center text-mute">Henüz bir sınıfın yok. Kodla katılabilir ya da yeni sınıf açabilirsin.</p>}
         </>

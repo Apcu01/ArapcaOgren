@@ -56,13 +56,13 @@ export default function DictionaryView({ topics, slugs = {} }: { topics: Pick<To
         </div>
       </div>
       <div className="flex flex-wrap gap-3">
-        <label className="flex-[1_1_320px] flex items-center gap-3 px-[18px] h-[54px] rounded-[14px] bg-s2 border border-line2 text-faint focus-within:border-lineh">
+        <label className="flex-[1_1_280px] min-w-0 flex items-center gap-3 px-[18px] h-[54px] rounded-[14px] bg-s2 border border-line2 text-faint focus-within:border-lineh">
           <Raw html={I.search()} /><span className="sr-only">Kelime ara</span>
           <input value={q} onChange={(e) => setQ(e.target.value)} type="search" autoComplete="off" placeholder="Ara: kitap, book, كتاب" className="flex-1 min-w-0 bg-transparent border-0 outline-hidden text-ink font-medium text-base placeholder:text-faint" />
         </label>
-        <label className="flex-[0_1_260px] flex items-center gap-2 px-4 h-[54px] rounded-[14px] bg-s2 border border-line2 text-mute">
+        <label className="flex-[1_1_220px] min-w-0 sm:flex-[0_1_260px] flex items-center gap-2 px-4 h-[54px] rounded-[14px] bg-s2 border border-line2 text-mute">
           <span className="sr-only">Derse göre filtrele</span>
-          <select value={konu} onChange={(e) => setKonu(e.target.value)} className="flex-1 bg-transparent border-0 outline-hidden text-ink font-semibold text-[15px]">
+          <select value={konu} onChange={(e) => setKonu(e.target.value)} className="flex-1 min-w-0 w-full bg-transparent border-0 outline-hidden text-ink font-semibold text-[15px] truncate">
             <option value="" className="bg-s2">Tüm dersler</option>
             {topics.map((t) => <option key={t.id} value={t.id} className="bg-s2">{t.n}. {t.name}</option>)}
           </select>
@@ -81,7 +81,7 @@ export default function DictionaryView({ topics, slugs = {} }: { topics: Pick<To
               <button type="button" data-say={w.ar} aria-label="Dinle" className="w-9 h-9 shrink-0 inline-flex items-center justify-center rounded-full bg-chip border border-line3 text-acct hover:text-ink" dangerouslySetInnerHTML={{ __html: I.speaker(16) }} />
               <Raw html={tx.ar(w.ar, 'text-[26px] text-ink')} />
             </div>
-            <div className="flex flex-col min-w-0 flex-1">
+            <div className="flex flex-col min-w-0 flex-[1_1_150px] wrap-break-word">
               {slugs[w.ar] ? <Link href={`/kelime/${slugs[w.ar]}`} prefetch={false} className="text-[16px] font-semibold text-ink hover:text-acct">{w.tr}</Link> : <span className="text-[16px] font-semibold text-ink">{w.tr}</span>}
               <span className="text-sm text-faint"><span className="tl">{w.tl || ''}</span>{w.en && <span className="en">{w.tl ? ' · ' : ''}EN: {w.en}</span>}</span>
             </div>

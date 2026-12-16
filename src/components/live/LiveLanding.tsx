@@ -62,8 +62,8 @@ export default function LiveLanding({ topics, shared, ready }: { topics: LiveTop
     const on = !!source && sourceKey(source) === sourceKey(s);
     return (
       <button key={key} type="button" onClick={() => setSource(s)} aria-pressed={on}
-        className={`flex items-center justify-between gap-3 px-4 h-12 rounded-xl border text-left ${on ? 'bg-acc text-onacc border-acc' : 'bg-s2 border-line3 text-soft hover:text-ink hover:border-lineh'}`}>
-        <span className="font-semibold truncate">{label}</span><span className={`text-xs shrink-0 ${on ? 'text-onacc/80' : 'text-faint'}`}>{sub}</span>
+        className={`min-w-0 flex items-center justify-between gap-3 px-4 h-12 rounded-xl border text-left ${on ? 'bg-acc text-onacc border-acc' : 'bg-s2 border-line3 text-soft hover:text-ink hover:border-lineh'}`}>
+        <span className="font-semibold truncate min-w-0">{label}</span><span className={`text-xs shrink-0 ${on ? 'text-onacc/80' : 'text-faint'}`}>{sub}</span>
       </button>
     );
   };
@@ -80,7 +80,7 @@ export default function LiveLanding({ topics, shared, ready }: { topics: LiveTop
         <p className="m-0 text-sm text-faint">Öğrencilerine ödev verip kimin bitirdiğini takip etmek istersen <Link href="/siniflar">sınıf aç</Link>.</p>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] items-start">
+      <div className="grid gap-6 grid-cols-1 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] items-start">
         <section aria-labelledby="join-h" className="flex flex-col gap-4 p-6 rounded-[22px] bg-s4 border border-line3">
           <h2 id="join-h" className="m-0 text-xl font-bold">Yarışmaya katıl</h2>
           <form onSubmit={joinGame} className="flex flex-col gap-3">
@@ -108,18 +108,18 @@ export default function LiveLanding({ topics, shared, ready }: { topics: LiveTop
               <span className="text-xs font-bold tracking-[.1em] uppercase text-lab">Listelerim</span>
               {lists === null ? <span className="text-sm text-mute">Yükleniyor</span>
                 : !listsOk.length ? <span className="text-sm text-mute">En az 4 kelimelik listen yok.</span>
-                : <div className="grid gap-2 sm:grid-cols-2">{listsOk.map((l) => pick({ type: 'list', id: l.id }, l.title, `${l.count} kelime`, 'l' + l.id))}</div>}
+                : <div className="grid gap-2 grid-cols-1 sm:grid-cols-2">{listsOk.map((l) => pick({ type: 'list', id: l.id }, l.title, `${l.count} kelime`, 'l' + l.id))}</div>}
             </div>
           )}
           <div className="flex flex-col gap-2">
             <span className="text-xs font-bold tracking-[.1em] uppercase text-lab">Dersler</span>
-            <div className="grid gap-2 sm:grid-cols-2 max-h-[340px] overflow-y-auto pr-1">
+            <div className="grid gap-2 grid-cols-1 sm:grid-cols-2 max-h-[340px] overflow-y-auto pr-1">
               {topics.filter((t) => t.words >= 4).map((t) => pick({ type: 'topic', id: t.id }, `${t.n}. ${t.name}`, `${t.words} kelime`, 't' + t.id))}
             </div>
           </div>
           <div className="flex flex-col gap-2">
             <span className="text-xs font-bold tracking-[.1em] uppercase text-lab">Hazır listeler</span>
-            <div className="grid gap-2 sm:grid-cols-2 max-h-[260px] overflow-y-auto pr-1">
+            <div className="grid gap-2 grid-cols-1 sm:grid-cols-2 max-h-[260px] overflow-y-auto pr-1">
               {ready.map((r) => pick({ type: 'ready', slug: r.slug }, r.title, `${r.count} kelime`, 'r' + r.slug))}
             </div>
             {readyOn && !!readyFresh && (
@@ -130,7 +130,7 @@ export default function LiveLanding({ topics, shared, ready }: { topics: LiveTop
             )}
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 grid-cols-1 sm:grid-cols-3">
             <label className="flex flex-col gap-1.5">
               <span className="text-sm font-semibold text-soft">Soru sayısı</span>
               <select value={count} onChange={(e) => setCount(Number(e.target.value))} className="h-11 px-3 rounded-xl bg-s2 border border-line3 text-ink">

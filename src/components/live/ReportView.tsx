@@ -70,7 +70,7 @@ export default function ReportView({ report: r }: { report: LiveReport }) {
                     <span className="text-faint">ort. {sec(q.avgMs)}</span>
                   </span>
                 </div>
-                <div className="grid gap-1.5 sm:grid-cols-2">
+                <div className="grid gap-1.5 grid-cols-1 sm:grid-cols-2">
                   {q.options.map((o, j) => (
                     <div key={j} className={`flex items-center gap-2 text-sm px-2.5 py-1.5 rounded-lg ${j === q.correct ? 'bg-okbg' : 'bg-s2'}`}>
                       <span className="w-3 h-3 rounded-sm shrink-0" style={{ background: OPTS[j].bg }} />

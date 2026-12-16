@@ -108,7 +108,7 @@ export default function ListsView() {
               <span className="text-acct"><Raw html={I.list(18)} /></span>{name || 'Klasörsüz'} <span className="text-sm font-semibold text-faint">· {items.length} liste</span>
             </h2>
           )}
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3 grid-cols-1 sm:grid-cols-2">
             {items.map((l) => <ListCard key={l.id} l={l} onTag={setTag} />)}
           </div>
         </section>

@@ -90,7 +90,7 @@ export function McQuestion({ q, onAnswer, onNext, autoNext = true }: { q: McQ; o
         <span className="text-sm font-semibold text-lab">{q.dir === 'ar' ? 'Arapça' : 'Türkçe'} · {promptLabel(q.dir)}</span>
         <div className={q.dir === 'ar' ? 'text-center py-2' : 'py-2'}><Face item={q.item} side={q.dir} say={q.dir === 'ar'} /></div>
       </div>
-      <div className="grid gap-2.5 sm:grid-cols-2">
+      <div className="grid gap-2.5 grid-cols-1 sm:grid-cols-2">
         {q.options.map((o, i) => {
           const cls = !done ? '' : o.id === q.item.id ? 'is-right' : o.id === pick ? 'is-wrong' : 'is-gone';
           return (

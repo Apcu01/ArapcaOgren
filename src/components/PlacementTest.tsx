@@ -134,7 +134,7 @@ export default function PlacementTest() {
       <div className="p-6 rounded-[20px] bg-s3 border border-line flex flex-col gap-4">
         <p className="m-0 text-lg font-semibold">{q.q}</p>
         {q.ar && <p lang="ar" dir="rtl" className="m-0 font-ar text-[30px] leading-relaxed text-accs">{q.ar}</p>}
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid gap-2 grid-cols-1 sm:grid-cols-2">
           {opts[i].map((o) => {
             const ar = /[؀-ۿ]/.test(o);
             return (

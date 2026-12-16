@@ -29,12 +29,12 @@ export default async function WordIndexPage() {
       {letters.map((l) => (
         <section key={l} id={`harf-${l}`} className="scroll-mt-6 flex flex-col gap-3">
           <h2 className="m-0 text-2xl font-bold text-acct">{l}</h2>
-          <ul className="m-0 p-0 list-none grid gap-x-6 gap-y-1 grid-cols-[repeat(auto-fill,minmax(250px,1fr))]">
+          <ul className="m-0 p-0 list-none grid gap-x-6 gap-y-1 grid-cols-[repeat(auto-fill,minmax(min(250px,100%),1fr))]">
             {groups.get(l)!.map((w) => (
               <li key={w.slug}>
                 <Link href={`/kelime/${w.slug}`} prefetch={false} className="flex items-baseline justify-between gap-3 py-1.5 border-b border-line4 text-ink hover:text-acct">
-                  <span className="truncate"><b className="font-semibold">{w.tl}</b> <span className="text-mute2 text-sm">{w.tr.split(',')[0]}</span></span>
-                  <span className="font-ar text-[18px] shrink-0" lang="ar" dir="rtl">{w.ar}</span>
+                  <span className="flex-1 truncate min-w-0"><b className="font-semibold">{w.tl}</b> <span className="text-mute2 text-sm">{w.tr.split(',')[0]}</span></span>
+                  <span className="font-ar text-[18px] min-w-0 max-w-[55%] truncate" lang="ar" dir="rtl">{w.ar}</span>
                 </Link>
               </li>
             ))}

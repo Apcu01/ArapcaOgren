@@ -161,7 +161,7 @@ function QView({ q, a, set, done, oks }: { q: Q; a: Ans | undefined; set: (v: An
     return (
       <div className="flex flex-col gap-4">
         <div className={q.dir === 'ar' ? 'text-center' : ''}><Face item={q.item} side={q.dir} /></div>
-        <div className="grid gap-2.5 sm:grid-cols-2">
+        <div className="grid gap-2.5 grid-cols-1 sm:grid-cols-2">
           {q.options.map((o) => {
             const cls = !done ? (a === o.id ? 'is-sel' : '') : o.id === q.item.id ? 'is-right' : a === o.id ? 'is-wrong' : 'is-gone';
             return (

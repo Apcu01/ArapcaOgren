@@ -191,7 +191,7 @@ export default function HomeView({ topics }: { topics: TopicSummary[] }) {
           <div className="p-10 rounded-2xl border border-dashed border-line3 text-center text-mute">&quot;{q}&quot; için ders bulunamadı. Başka bir kelime dene.</div>
         )}
         {searching || level ? (
-          <div className="grid gap-[18px] grid-cols-[repeat(auto-fill,minmax(270px,1fr))]">{list.map(card)}</div>
+          <div className="grid gap-[18px] grid-cols-[repeat(auto-fill,minmax(min(270px,100%),1fr))]">{list.map(card)}</div>
         ) : groups.map(({ l, ts }) => (
           <div key={l} style={lv(l)} className="flex flex-col gap-3">
             <h3 className="m-0 flex items-baseline gap-2.5 text-lg font-bold">
@@ -199,7 +199,7 @@ export default function HomeView({ topics }: { topics: TopicSummary[] }) {
               {l}
               <span className="text-sm font-normal text-mute2">{ts.length} ders</span>
             </h3>
-            <div className="grid gap-[18px] grid-cols-[repeat(auto-fill,minmax(270px,1fr))]">{ts.map(card)}</div>
+            <div className="grid gap-[18px] grid-cols-[repeat(auto-fill,minmax(min(270px,100%),1fr))]">{ts.map(card)}</div>
           </div>
         ))}
       </section>
