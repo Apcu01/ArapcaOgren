@@ -50,10 +50,11 @@ export default function PrivacyPage() {
       <Sec title="Yardımcı hizmetler ve yurt dışı">
         <p>Sitenin çalışması için bazı hizmetlerden yararlanılır. Bunların bir kısmının sunucuları yurt dışındadır:</p>
         <ul>
+          <li><b>Cloudflare:</b> siteye gelen bütün istekler hız ve güvenlik için Cloudflare ağı üzerinden geçer; bu sırada IP adresin ve tarayıcı bilgin işlenir. İletişim adresine yazdığın e-postalar da Cloudflare üzerinden iletilir.</li>
           <li><b>Google:</b> yalnızca Google ile girişi seçersen kimliğini doğrulamak için.</li>
           <li><b>Yapay zekâ hizmeti (OpenRouter):</b> kelime bul aramalarında yazdığın kelime, anlamını bulmak için gönderilir. Adın, e-posta adresin ya da hesap bilgin gönderilmez.</li>
           <li><b>Tarayıcı bildirim hizmetleri:</b> bildirimleri açarsan tarayıcının üreticisinin (Google, Mozilla, Apple vb.) bildirim sunucusu üzerinden.</li>
-          <li><b>Ziyaretçi istatistikleri:</b> kaç kişinin hangi sayfaları açtığını saymak için çerez kullanmayan, kişiyi tanımayan bir sayaç kullanılır.</li>
+          <li><b>Ziyaretçi istatistikleri:</b> kaç kişinin hangi sayfaları açtığını saymak için çerez kullanmayan, kişiyi tanımayan sayaçlar (kendi sayacımız ve Cloudflare Web Analytics) kullanılır.</li>
         </ul>
         <p>Bu aktarımlar, hizmetin sunulması için zorunlu olan en az veriyle sınırlıdır.</p>
       </Sec>

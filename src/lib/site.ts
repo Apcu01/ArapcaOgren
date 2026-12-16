@@ -4,7 +4,7 @@ export const SITE_DESC = 'Arapçayı Türkçe anlatımla ücretsiz öğren: alfa
 /** Gizlilik ve kullanım koşulları sayfalarındaki iletişim adresi (KVKK başvuruları buraya yapılır) */
 export const CONTACT_EMAIL = 'iletisim@arapcaogren.com';
 /** Gizlilik ve kullanım koşulları metinlerinin son güncellenme tarihi */
-export const LEGAL_UPDATED = '16 Aralık 2026';
+export const LEGAL_UPDATED = '17 Aralık 2026';
 
 /** Sitenin yayındaki kök adresi (SITE_URL), yoksa yerel adres */
 export const siteOrigin = () => (process.env.SITE_URL || 'http://localhost:3000').replace(/\/+$/, '');
