@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
-import { googleEnabled, OAUTH_COOKIE, pkce, redirectUri, safeNext } from '@/lib/google';
+import { googleEnabled, OAUTH_COOKIE, pkce, redirectUri, safeNext, siteUrl } from '@/lib/google';
 
 // Google giriş sayfasına yönlendir
 export async function GET(req: Request) {
   const url = new URL(req.url);
-  if (!googleEnabled()) return NextResponse.redirect(new URL('/giris?hata=google-kapali', url));
+  if (!googleEnabled()) return NextResponse.redirect(new URL('/giris?hata=google-kapali', siteUrl(req)));
   const { verifier, challenge, state } = pkce();
   const next = safeNext(url.searchParams.get('next'));
   const auth = new URL('https://accounts.google.com/o/oauth2/v2/auth');

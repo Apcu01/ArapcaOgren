@@ -2,7 +2,7 @@ export const SITE_NAME = 'ArapcaOgren';
 export const SITE_DESC = 'Arapçayı Türkçe anlatımla ücretsiz öğren: alfabeden metin okumaya dört seviyede sesli dersler, alıştırmalar, seviye testi ve Arapça-Türkçe sözlük.';
 
 /** Gizlilik ve kullanım koşulları sayfalarındaki iletişim adresi (KVKK başvuruları buraya yapılır) */
-export const CONTACT_EMAIL = 'efekatman0@gmail.com';
+export const CONTACT_EMAIL = 'iletisim@arapcaogren.com';
 /** Gizlilik ve kullanım koşulları metinlerinin son güncellenme tarihi */
 export const LEGAL_UPDATED = '16 Aralık 2026';
 

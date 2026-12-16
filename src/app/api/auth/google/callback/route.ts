@@ -3,12 +3,12 @@ import { NextResponse } from 'next/server';
 import { eq } from 'drizzle-orm';
 import { db, schema } from '@/db';
 import { newSessionToken, SESSION_COOKIE, sessionCookieOptions } from '@/lib/auth';
-import { exchangeCode, googleEnabled, OAUTH_COOKIE, safeNext, type GoogleProfile } from '@/lib/google';
+import { exchangeCode, googleEnabled, OAUTH_COOKIE, safeNext, siteUrl, type GoogleProfile } from '@/lib/google';
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const fail = (code: string) => {
-    const r = NextResponse.redirect(new URL(`/giris?hata=${code}`, url));
+    const r = NextResponse.redirect(new URL(`/giris?hata=${code}`, siteUrl(req)));
     r.cookies.delete({ name: OAUTH_COOKIE, path: '/api/auth/google' });
     return r;
   };
@@ -43,7 +43,7 @@ export async function GET(req: Request) {
   const { token, expiresAt } = await newSessionToken(u.id);
 
   // Misafir ilerlemesini aktarmak için istemci tarafındaki ara sayfaya git
-  const res = NextResponse.redirect(new URL(`/giris/tamam?next=${encodeURIComponent(safeNext(saved.next))}`, url));
+  const res = NextResponse.redirect(new URL(`/giris/tamam?next=${encodeURIComponent(safeNext(saved.next))}`, siteUrl(req)));
   res.cookies.set(SESSION_COOKIE, token, sessionCookieOptions(expiresAt));
   res.cookies.delete({ name: OAUTH_COOKIE, path: '/api/auth/google' });
   return res;
