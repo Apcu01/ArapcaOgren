@@ -128,6 +128,11 @@ export default function AuthForm({ mode, google = false, error }: { mode: 'login
         <button type="submit" disabled={busy} className="h-[50px] rounded-xl bg-acc text-onacc font-bold text-[15px] inline-flex items-center justify-center gap-2 disabled:opacity-60">
           {busy ? 'Lütfen bekle' : isReg ? 'Hesabı oluştur' : 'Giriş yap'} {!busy && <Raw html={I.arrow()} />}
         </button>
+        {isReg && (
+          <p className="m-0 text-[13px] text-mute2 text-center leading-snug">
+            Hesap açarak <Link href="/kullanim-kosullari" target="_blank">kullanım koşullarını</Link> kabul etmiş olursun. Verilerinin nasıl işlendiği <Link href="/gizlilik" target="_blank">gizlilik ve aydınlatma metninde</Link>.
+          </p>
+        )}
         <p className="m-0 text-sm text-mute text-center">
           {isReg ? <>Zaten hesabın var mı? <Link href={'/giris' + qs}>Giriş yap</Link></> : <>Hesabın yok mu? <Link href={'/kayit' + qs}>Hesap aç</Link></>}
         </p>

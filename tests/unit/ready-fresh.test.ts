@@ -6,7 +6,7 @@ const units = READY_LISTS.filter((l) => /-unite-\d+$/.test(l.slug));
 describe('Kitap ünite listelerinde yalnızca yeni kelimeler', () => {
   it('ünite listesi olmayan listede ve ilk ünitede seçenek yok', () => {
     expect(unitNewWords(READY_LISTS.find((l) => !/-unite-\d+$/.test(l.slug))!)).toBeNull();
-    expect(unitNewWords(readyList('silsiletul-lisan-1-unite-1')!)).toBeNull();
+    expect(unitNewWords(readyList('seviye-1-unite-1')!)).toBeNull();
   });
 
   it('önceki ünitelerde geçen kelime çıkar, sıra korunur, en az 4 kelime kalır', () => {

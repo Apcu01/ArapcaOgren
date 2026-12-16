@@ -12,10 +12,10 @@ export const OPEN_TOUR = 'arb:tour';
 const KEY = 'arblearn:tour';
 
 const STEPS: { icon: keyof typeof I; title: string; text: string }[] = [
-  { icon: 'book', title: 'Hoş geldin!', text: 'Burada Arapçayı Türkçe anlatımla adım adım öğrenirsin. Her derste kısa bir konu anlatımı, sesli öğretmen anlatımı ve sesli örnekler var. Kategoriler sayfasından ilk dersini seç.' },
+  { icon: 'book', title: 'Hoş geldin!', text: 'Burada Arapçayı Türkçe anlatımla adım adım öğrenirsin. Her derste kısa bir konu anlatımı, sesli öğretmen anlatımı ve sesli örnekler var. Nereden başlayacağını bilmiyorsan Seviye testini çöz; harfleri bilmiyorsan Alfabe ile başla.' },
   { icon: 'rocket', title: 'Etkinlikler ve sınırsız pratik', text: "Kartlar, eşleştirme ve boşluk doldurmayla pekiştir. Sınırsız pratikte sorular bitmez. Yanlış yaptığın sorular Hatalarım'da toplanır; doğru cevaplayınca listeden düşer." },
   { icon: 'search', title: 'Kelime bul ve Sözlük', text: "Bilmediğin bir Arapça kelimeyi Kelime bul'a yaz: anlamını, kökünü ve örnek cümlesini gör. Sözlükte derslerdeki bütün kelimeler sesli. Türkçedeki Arapça kelimeler sayfasında bildiğin kelimelerin aslını bulursun." },
-  { icon: 'list', title: 'Listelerin ve yarışmalar', text: 'Kendi kelime listeni oluşturup kartlar ve testlerle çalışabilir, sınıfınla canlı yarışma açabilirsin. İlerlemen bu tarayıcıda saklanır; hesap açarsan her cihazda seninle olur.' }
+  { icon: 'list', title: 'Menüde dört bölüm', text: 'Dersler: konular, seviye testi, alfabe ve okuma metinleri. Kelimeler: sözlük ve kelime arama. Çalış: listeler, hatalar, yarışma ve lig. İlerlemem: bitirdiklerin. İlerlemen bu tarayıcıda saklanır; hesap açarsan her cihazda seninle olur.' }
 ];
 
 export default function Tour() {

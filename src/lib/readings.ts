@@ -4,6 +4,8 @@
    Cümlenin Arapçası kelimelerin boşlukla birleşimidir, yani kelime ile cümle hiçbir zaman kaymaz.
    Okuma ilerlemesi derslerdeki etkinlikler gibi saklanır: konu READING_TOPIC, etkinlik anahtarı hikâyenin slug'ı. */
 
+import { LEVELS } from './levels';
+
 export type Token = [ar: string, tr: string];
 export type Sentence = { w: Token[]; tr: string };
 export type ReadingQ = { q: string; options: string[]; a: string };
@@ -23,7 +25,7 @@ export type Reading = {
 };
 
 export const READING_TOPIC = 'okuma';
-export const READING_LEVELS = ['Başlangıç', 'Orta', 'İleri'] as const;
+export const READING_LEVELS = LEVELS;
 
 const s = (tr: string, ...w: Token[]): Sentence => ({ w, tr });
 
@@ -146,7 +148,7 @@ export const DEFAULT_READINGS: Reading[] = [
     ]
   },
   {
-    slug: 'benim-gunum', title: 'Benim günüm', ar: 'يَوْمِي', level: 'Orta', topic: 'saatler',
+    slug: 'benim-gunum', title: 'Benim günüm', ar: 'يَوْمِي', level: 'Temel', topic: 'saatler',
     desc: 'Sabah uyanmaktan gece uyumaya kadar saatlerle bir gün.',
     sentences: [
       s('Sabah saat altıda uyanırım.', ['أَسْتَيْقِظُ', 'uyanırım'], ['فِي', '-de'], ['السَّاعَةِ', 'saat'], ['السَّادِسَةِ', 'altı'], ['صَبَاحًا.', 'sabah']),
@@ -164,7 +166,7 @@ export const DEFAULT_READINGS: Reading[] = [
     ]
   },
   {
-    slug: 'yaz-tatili', title: 'Yaz tatili', ar: 'الْعُطْلَةُ الصَّيْفِيَّةُ', level: 'Orta', topic: 'renkler',
+    slug: 'yaz-tatili', title: 'Yaz tatili', ar: 'الْعُطْلَةُ الصَّيْفِيَّةُ', level: 'Temel', topic: 'renkler',
     desc: 'Deniz, kum, mavi gökyüzü ve kırmızı şemsiye: renklerle bir tatil.',
     sentences: [
       s('Yazın denize gideriz.', ['فِي', '-de'], ['الصَّيْفِ', 'yaz'], ['نُسَافِرُ', 'yolculuk ederiz'], ['إِلَى', '-e'], ['الْبَحْرِ.', 'deniz']),

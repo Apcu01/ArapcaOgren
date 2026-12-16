@@ -9,7 +9,9 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: '/index.html', destination: '/', permanent: true },
-      { source: '/:page(konu|sozluk|ilerleme|alfabe).html', destination: '/:page', permanent: true }
+      { source: '/:page(konu|sozluk|ilerleme|alfabe).html', destination: '/:page', permanent: true },
+      // Ünite listelerinin eski adresleri (kitap adı adreslerden çıkarıldı)
+      { source: '/hazir-listeler/silsiletul-lisan-:b(1|2)-unite-:u(\\d+)', destination: '/hazir-listeler/seviye-:b-unite-:u', permanent: true }
     ];
   }
 };

@@ -12,7 +12,7 @@ export const SPEAK = { type: 'speak' as const, title: 'Telaffuz alıştırması'
 export const NEW_LESSONS: T[] = [
   /* ---------------------------------------------------------------- 14. Evim */
   {
-    id: 'evim', n: 14, level: 'Başlangıç', glyph: 'ب', ar: 'بَيْتِي', name: 'Evim ve Odalar',
+    id: 'evim', n: 11, level: 'Başlangıç', glyph: 'ب', ar: 'بَيْتِي', name: 'Evim ve Odalar',
     desc: 'Ev ve odaların adları, eşyalar ve "var / yok" demek: {{فِي الْبَيْتِ ...}}.',
     long: 'Evdeki odalar ve eşyalar; Arapçada "var" kelimesi olmadan "evde bir mutfak var" demek, "yok" demek için {{لَيْسَ}} ve "Evinde kaç oda var?" sorusu.',
     tags: 'ev oda mutfak banyo salon yatak masa sandalye pencere kapı dolap var yok bayt beyt ghurfa gurfe matbakh matbah laysa leyse',
@@ -170,7 +170,7 @@ export const NEW_LESSONS: T[] = [
 
   /* ---------------------------------------------------------------- 15. Okulda */
   {
-    id: 'okulda', n: 15, level: 'Başlangıç', glyph: 'د', ar: 'فِي الْمَدْرَسَةِ', name: 'Okulda ve Sınıfta',
+    id: 'okulda', n: 12, level: 'Başlangıç', glyph: 'د', ar: 'فِي الْمَدْرَسَةِ', name: 'Okulda ve Sınıfta',
     desc: 'Sınıf eşyaları, okul kelimeleri ve emir kipi: {{اُكْتُبْ}} "yaz", {{لَا تَكْتُبْ}} "yazma".',
     long: 'Sınıftaki eşyalar ve okul hayatı; öğretmenin derste kullandığı emirler; emir kipinin nasıl yapıldığı, kıza ve gruba söylenen emir ve olumsuz emir.',
     tags: 'okul sınıf öğretmen öğrenci kitap defter kalem tahta silgi ödev emir yaz oku dinle otur kalk uktub iqra isma la taktub madrasa medrese',
@@ -335,7 +335,7 @@ export const NEW_LESSONS: T[] = [
 
   /* ---------------------------------------------------------------- 16. Yemek ve Alışveriş */
   {
-    id: 'yemek', n: 16, level: 'Başlangıç', glyph: 'ط', ar: 'الطَّعَامُ وَالتَّسَوُّقُ', name: 'Yemek ve Alışveriş',
+    id: 'yemek', n: 13, level: 'Başlangıç', glyph: 'ط', ar: 'الطَّعَامُ وَالتَّسَوُّقُ', name: 'Yemek ve Alışveriş',
     desc: 'Yiyecek ve içecekler, {{أُرِيدُ}} "istiyorum", {{أُحِبُّ}} "seviyorum" ve fiyat sormak: {{بِكَمْ؟}}',
     long: 'Temel yiyecek ve içecekler; istek ve beğeni bildirmek; lokantada sipariş vermek ve çarşıda fiyat sormak.',
     tags: 'yemek içecek su ekmek çay kahve et tavuk balık meyve süt istiyorum seviyorum kaça fiyat pahalı ucuz urid uhibb bikam taam lokanta çarşı',
@@ -495,7 +495,7 @@ export const NEW_LESSONS: T[] = [
 
   /* ---------------------------------------------------------------- 17. Şehirde */
   {
-    id: 'sehirde', n: 17, level: 'Başlangıç', glyph: 'م', ar: 'فِي الْمَدِينَةِ', name: 'Şehirde ve Yol Tarifi',
+    id: 'sehirde', n: 14, level: 'Başlangıç', glyph: 'م', ar: 'فِي الْمَدِينَةِ', name: 'Şehirde ve Yol Tarifi',
     desc: 'Şehirdeki yerler, {{أَيْنَ ...؟}} "... nerede?", sağ, sol ve yol tarif etmek.',
     long: 'Şehirdeki yerlerin adları; bir yerin nerede olduğunu sormak ve söylemek; sağa, sola, düz git diye yol tarif etmek; ulaşım araçları.',
     tags: 'şehir yer nerede sağ sol düz yol tarif cami okul hastane eczane banka otel otobüs taksi araba ayna eyne yamin yasar madina medine',

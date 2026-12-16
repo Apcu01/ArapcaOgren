@@ -7,7 +7,7 @@ const ENDLESS = { type: 'endless' as const, title: 'Sınırsız kelime pratiği'
 export const NEW_LESSONS_2: LessonDraft[] = [
   /* ---------------------------------------------------------------- 18. Vücut ve Sağlık */
   {
-    id: 'vucut', n: 18, level: 'Başlangıç', glyph: 'ج', ar: 'الْجِسْمُ وَالصِّحَّةُ', name: 'Vücut ve Sağlık',
+    id: 'vucut', n: 15, level: 'Başlangıç', glyph: 'ج', ar: 'الْجِسْمُ وَالصِّحَّةُ', name: 'Vücut ve Sağlık',
     desc: 'Vücudun bölümleri, çift organlar ve doktorda konuşmak: {{رَأْسِي يُؤْلِمُنِي}} "Başım ağrıyor."',
     long: 'Baş, yüz ve vücudun bölümleri; göz, kulak, el ve ayak gibi çift organların dişil oluşu ve ikil hâli; bir yerinin ağrıdığını söylemek, doktorla konuşmak ve "geçmiş olsun" demek.',
     tags: 'vücut beden baş yüz göz kulak burun ağız saç diş el ayak bacak karın sırt kalp sağlık hasta doktor ağrı ateş öksürük nezle ilaç eczane hastane geçmiş olsun ras ayn yad ricl marid tabib dawa suda',
@@ -203,7 +203,7 @@ export const NEW_LESSONS_2: LessonDraft[] = [
 
   /* ---------------------------------------------------------------- 19. Kıyafetler ve Giyinmek */
   {
-    id: 'giyim', n: 19, level: 'Başlangıç', glyph: 'ث', ar: 'الْمَلَابِسُ', name: 'Kıyafetler ve Giyinmek',
+    id: 'giyim', n: 16, level: 'Başlangıç', glyph: 'ث', ar: 'الْمَلَابِسُ', name: 'Kıyafetler ve Giyinmek',
     desc: 'Kıyafet adları, "giymek" fiili ve renklerle kıyafet anlatmak: {{أَلْبَسُ قَمِيصًا أَبْيَضَ}} "Beyaz bir gömlek giyiyorum."',
     long: 'Kıyafet adları; {{لَبِسَ}} "giydi" fiilinin şimdiki zaman çekimi; kıyafeti renk ve sıfatla anlatırken cinsiyet uyumu; insan olmayan çoğulların dişil tekil sıfat alması ve mağazada beden sormak.',
     tags: 'kıyafet giysi elbise gömlek pantolon etek ceket mont palto ayakkabı çorap şapka giymek çıkarmak renk beden mağaza dar bol libas malabis qamis bantalun fustan hidha labisa yalbasu maqas',
@@ -392,7 +392,7 @@ export const NEW_LESSONS_2: LessonDraft[] = [
 
   /* ---------------------------------------------------------------- 20. Hava Durumu ve Mevsimler */
   {
-    id: 'hava', n: 20, level: 'Başlangıç', glyph: 'ش', ar: 'الطَّقْسُ وَالْفُصُولُ', name: 'Hava Durumu ve Mevsimler',
+    id: 'hava', n: 17, level: 'Başlangıç', glyph: 'ش', ar: 'الطَّقْسُ وَالْفُصُولُ', name: 'Hava Durumu ve Mevsimler',
     desc: 'Mevsimler, "Hava nasıl?", güneş, yağmur ve kar: {{الْجَوُّ بَارِدٌ الْيَوْمَ}} "Bugün hava soğuk."',
     long: 'Dört mevsim; "Hava nasıl?" diye sormak ve cevap vermek; güneş, yağmur, kar ve rüzgâr; dişil {{شَمْسٌ}}; sıcaklık derecesi, "çok" demek ve yarının havası için gelecek zaman.',
     tags: 'hava durumu mevsim ilkbahar yaz sonbahar kış güneş yağmur kar rüzgâr bulut sıcak soğuk ılık derece şemsiye taqs jaww shams matar thalj rih sayf shita rabi kharif',
@@ -579,7 +579,7 @@ export const NEW_LESSONS_2: LessonDraft[] = [
 
   /* ---------------------------------------------------------------- 21. Meslekler ve İş */
   {
-    id: 'meslekler', n: 21, level: 'Başlangıç', glyph: 'ه', ar: 'الْمِهَنُ', name: 'Meslekler ve İş',
+    id: 'meslekler', n: 18, level: 'Başlangıç', glyph: 'ه', ar: 'الْمِهَنُ', name: 'Meslekler ve İş',
     desc: 'Meslek adları, usta kalıbı {{فَعَّال}} ve "Ne iş yapıyorsun?": {{مَا عَمَلُكَ؟}}',
     long: 'Meslek adları ve kadınlar için {{ة}} eki; {{خَبَّاز}}, {{نَجَّار}} gibi usta kalıbı; mesleğini ve iş yerini sormak, anlatmak; kim ne yapar ve "büyüyünce ne olmak istiyorsun?"',
     tags: 'meslek iş çalışmak doktor öğretmen mühendis hemşire polis avukat şoför pilot aşçı fırıncı marangoz terzi berber çiftçi memur ofis fabrika şirket amal mihna muhandis tabib saiq khabbaz najjar',

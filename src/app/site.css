@@ -168,6 +168,14 @@ body.no-tl .tl { display: none !important; }
 body.no-en .en { display: none !important; }
 
 /* Kartlar */
+/* Seviye renkleri (A1, A2, B1, B2): ders kartları ve seviye yolu. Kullanım: style={{ '--lv': 'var(--c-l2)' }} ve .lv-* sınıfları */
+:root { --c-l1: 152 190 120; --c-l2: 110 186 178; --c-l3: 224 172 96; --c-l4: 216 142 156; }
+:root[data-theme="light"] { --c-l1: 66 116 38; --c-l2: 22 108 102; --c-l3: 146 92 8; --c-l4: 158 58 80; }
+@media (prefers-color-scheme: light) { :root[data-theme="system"] { --c-l1: 66 116 38; --c-l2: 22 108 102; --c-l3: 146 92 8; --c-l4: 158 58 80; } }
+.lv-text { color: rgb(var(--lv)); }
+.lv-chip { color: rgb(var(--lv)); background: rgb(var(--lv) / .12); border-color: rgb(var(--lv) / .38); }
+.lv-bar { background: rgb(var(--lv)); }
+.lv-edge { box-shadow: inset 0 3px 0 rgb(var(--lv) / .85); }
 .cat, .act-card { transition: background .15s, border-color .15s, transform .15s; }
 .cat:hover { border-color: rgb(var(--c-lineh)) !important; background: rgb(var(--c-s5)) !important; }
 .act-card:hover { border-color: rgb(var(--c-lineh)) !important; }

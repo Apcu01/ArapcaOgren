@@ -57,7 +57,7 @@ function jsonLd(t: Topic) {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Kategoriler', item: `${base}/` },
+        { '@type': 'ListItem', position: 1, name: 'Dersler', item: `${base}/` },
         { '@type': 'ListItem', position: 2, name: t.name, item: `${base}/konu/${t.id}` }
       ]
     }
@@ -69,7 +69,7 @@ function TopicNotFound() {
     <div className="max-w-[720px] mx-auto px-6 py-24 text-center flex flex-col gap-4 items-center">
       <h1 className="m-0 text-3xl font-bold">Konu bulunamadı</h1>
       <p className="m-0 text-mute">Aradığın konu mevcut değil ya da adresi değişmiş olabilir.</p>
-      <Link href="/" className="inline-flex items-center gap-2 px-5 h-[46px] rounded-xl bg-acc text-onacc font-bold hover:text-onacc">Kategorilere dön <Raw html={I.arrow()} /></Link>
+      <Link href="/" className="inline-flex items-center gap-2 px-5 h-[46px] rounded-xl bg-acc text-onacc font-bold hover:text-onacc">Derslere dön <Raw html={I.arrow()} /></Link>
     </div>
   );
 }

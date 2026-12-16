@@ -76,7 +76,7 @@ export default function TopicView({ topic: t, prev, next, narr }: { topic: Topic
   return (
     <div className={`max-w-[1240px] mx-auto px-4 sm:px-6 pt-8 ${la.cur != null ? 'pb-44' : 'pb-20'} flex flex-col gap-8`}>
       <nav aria-label="Sayfa yolu" className="flex items-center gap-2.5 text-sm text-faint">
-        <Link href="/" className="inline-flex items-center gap-1.5 text-mute hover:text-ink"><Raw html={I.back()} /> Kategoriler</Link>
+        <Link href="/" className="inline-flex items-center gap-1.5 text-mute hover:text-ink"><Raw html={I.back()} /> Dersler</Link>
         <span aria-hidden="true">/</span><span className="text-ink">{t.name}</span>
       </nav>
 

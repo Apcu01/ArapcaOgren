@@ -24,11 +24,11 @@
     "db:migrate": "tsx scripts/migrate.ts"
   },
   "dependencies": {
-    "@fontsource/manrope": "^5.3.1",
+    "@fontsource/manrope": "^5.3.2",
     "bcryptjs": "^3.0.3",
     "drizzle-orm": "^0.45.4",
-    "mysql2": "^3.26.1",
-    "next": "^16.5.0",
+    "mysql2": "^3.27.0",
+    "next": "^16.5.2",
     "qrcode-generator": "2.0.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -37,22 +37,22 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
-    "@types/node": "^26.6.11",
-    "@types/react": "^19.3.3",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/web-push": "^3.6.4",
     "@vitejs/plugin-react": "^6.3.1",
     "dotenv": "^18.0.10",
     "drizzle-kit": "^0.31.11",
     "jsdom": "^29.1.1",
-    "postcss": "^8.5.34",
+    "postcss": "^8.5.35",
     "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
-    "tsx": "^4.23.15",
+    "tsx": "^4.23.16",
     "typescript": "^7.0.2",
     "vitest": "^4.1.12"
   }

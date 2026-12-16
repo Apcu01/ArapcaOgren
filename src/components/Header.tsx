@@ -12,6 +12,7 @@ import { clearPageCache } from './ServiceWorker';
 import { OPEN_OFFLINE } from './Offline';
 import { InstallButton } from './InstallApp';
 import { NEWS_SEEN_EVENT, NEWS_SEEN_KEY } from '@/lib/news-shared';
+import { NAV_GROUPS, NAV_PROGRESS, NAV_SITE, activeGroup, activeHref, type NavGroup } from '@/lib/nav';
 
 export const SITE = 'ArapcaOgren';
 
@@ -42,38 +43,15 @@ function useNewsDot(latest: number) {
   return seen === -1 ? loaded && !fresh : latest > seen;
 }
 
-const NAV: [string, string, string][] = [
-  ['/', 'Kategoriler', 'home'],
-  ['/ilerleme', 'İlerlemem', 'progress'],
-  ['/sozluk', 'Sözlük', 'dict'],
-  ['/kelime-bul', 'Kelime bul', 'find'],
-  ['/okuma', 'Okuma', 'read'],
-  ['/listelerim', 'Listelerim', 'lists'],
-  ['/canli', 'Yarışma', 'live'],
-  ['/alfabe', 'Alfabe', 'abc'],
-  ['/hatalarim', 'Hatalarım', 'mistakes']
-];
-
-function activeKey(path: string) {
-  if (path.startsWith('/ilerleme')) return 'progress';
-  if (path.startsWith('/sozluk') || path.startsWith('/zit-es-anlamlilar') || path.startsWith('/turkcedeki-arapca')) return 'dict';
-  if (path.startsWith('/kelime-bul')) return 'find';
-  if (path.startsWith('/okuma')) return 'read';
-  if (path.startsWith('/listelerim')) return 'lists';
-  if (path.startsWith('/canli')) return 'live';
-  if (path.startsWith('/alfabe')) return 'abc';
-  if (path.startsWith('/hatalarim')) return 'mistakes';
-  if (path === '/' || path.startsWith('/konu')) return 'home';
-  return '';
-}
 
 export default function Header({ news = 0 }: { news?: number }) {
   const { streak, settings, setSetting, user, mistakes, refreshSession, session, hint } = useApp();
   const path = usePathname() || '/';
   const router = useRouter();
-  const active = activeKey(path);
+  const active = activeHref(path);
+  const group = activeGroup(path);
   const newsDot = useNewsDot(news) && !path.startsWith('/yenilikler');
-  const [open, setOpen] = useState<'settings' | 'account' | 'menu' | null>(null);
+  const [open, setOpen] = useState<'settings' | 'account' | 'menu' | NavGroup['id'] | null>(null);
   const wrap = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -103,20 +81,42 @@ export default function Header({ news = 0 }: { news?: number }) {
 
   return (
     <header className="border-b border-line bg-head">
-      <div className="max-w-[1240px] mx-auto px-4 sm:px-6 py-[18px] flex flex-wrap gap-4 items-center justify-between">
+      <div ref={wrap} className="max-w-[1240px] mx-auto px-4 sm:px-6 py-[18px] flex gap-4 items-center justify-between">
         <Link href="/" className="flex items-center gap-3 text-ink hover:text-ink">
           <Logo size={44} className="shrink-0" />
           <span className="font-bold text-lg tracking-tight">{SITE}</span>
         </Link>
-        <nav className="nav hidden xl:flex flex-wrap gap-x-4 xl:gap-x-5 gap-y-2 text-[15px] font-medium" aria-label="Ana menü">
-          {NAV.map(([h, l, k]) => (
-            <Link key={k} href={h} className={`${k === active ? 'is-active' : ''} inline-flex items-center gap-1.5`} aria-current={k === active ? 'page' : undefined}>
-              {l}
-              {k === 'mistakes' && mistakes.length > 0 && <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-badbg border border-badln text-bad text-[11px] font-bold inline-flex items-center justify-center" aria-label={`${mistakes.length} hata`}>{mistakes.length > 99 ? '99+' : mistakes.length}</span>}
-            </Link>
+        <nav className="hidden lg:flex items-center gap-1 text-[15px] font-semibold" aria-label="Ana menü">
+          {NAV_GROUPS.map((g) => (
+            <div key={g.id} className="relative"
+              onPointerEnter={(e) => { if (e.pointerType === 'mouse') setOpen(g.id); }}
+              onPointerLeave={(e) => { if (e.pointerType === 'mouse') setOpen((o) => (o === g.id ? null : o)); }}>
+              <button type="button" aria-expanded={open === g.id} aria-controls={'menu-' + g.id}
+                onClick={() => setOpen(open === g.id ? null : g.id)}
+                className={`h-11 px-3.5 rounded-full inline-flex items-center gap-1.5 ${group === g.id || open === g.id ? 'bg-chip text-ink' : 'text-soft hover:text-ink'}`}>
+                {g.title}
+                {g.id === 'study' && mistakes.length > 0 && <span className="w-2 h-2 rounded-full bg-bad" aria-label={`${mistakes.length} hata`} />}
+                <Raw html={I.down(15)} />
+              </button>
+              {open === g.id && (
+                <div id={'menu-' + g.id} className="absolute left-0 top-full z-50 pt-2">
+                  <div className="w-[340px] p-2 rounded-2xl bg-s4 border border-line3 shadow-2xl flex flex-col">
+                    {g.links.map((l) => (
+                      <Link key={l.href} href={l.href} aria-current={l.href === active ? 'page' : undefined} onClick={() => setOpen(null)}
+                        className={`flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl ${l.href === active ? 'bg-s5' : 'hover:bg-s5'}`}>
+                        <span className="flex flex-col min-w-0"><span className="text-[15px] font-semibold text-ink">{l.label}</span><span className="text-[13px] font-normal text-faint">{l.desc}</span></span>
+                        {l.key === 'mistakes' && mistakes.length > 0 && <MistakeCount n={mistakes.length} />}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
           ))}
+          <Link href={NAV_PROGRESS.href} aria-current={active === NAV_PROGRESS.href ? 'page' : undefined}
+            className={`h-11 px-3.5 rounded-full inline-flex items-center ${group === 'progress' ? 'bg-chip text-ink' : 'text-soft hover:text-ink'}`}>{NAV_PROGRESS.label}</Link>
         </nav>
-        <div className="flex items-center gap-2 sm:gap-3 relative" ref={wrap}>
+        <div className="flex items-center gap-2 sm:gap-3 relative">
           <div className="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-full bg-pill border border-track text-sm text-acct font-semibold" title="Art arda çalıştığın gün sayısı">
             <Raw html={I.flame()} /> {streak}<span className="hidden 2xl:inline"> gün</span>
           </div>
@@ -157,27 +157,36 @@ export default function Header({ news = 0 }: { news?: number }) {
             aria-expanded={open === 'menu'}
             aria-controls="mobil-menu"
             onClick={() => setOpen(open === 'menu' ? null : 'menu')}
-            className="xl:hidden relative w-11 h-11 rounded-full bg-chip border border-line3 text-ink flex items-center justify-center hover:border-lineh"
+            className="lg:hidden relative w-11 h-11 rounded-full bg-chip border border-line3 text-ink flex items-center justify-center hover:border-lineh"
           >
             <Raw html={open === 'menu' ? I.x(18) : I.menu(20)} />
             {open !== 'menu' && (mistakes.length > 0 || newsDot) && <span className={`absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-head ${mistakes.length > 0 ? 'bg-bad' : 'bg-acc sm:hidden'}`} aria-hidden="true" />}
           </button>
 
           {open === 'menu' && (
-            <div id="mobil-menu" className="xl:hidden absolute right-0 top-14 z-50 w-[calc(100vw-32px)] max-w-[360px] p-2 rounded-2xl bg-s4 border border-line3 shadow-2xl">
+            <div id="mobil-menu" className="lg:hidden absolute right-0 top-14 z-50 w-[calc(100vw-32px)] max-w-[380px] max-h-[calc(100dvh-96px)] overflow-y-auto p-2 rounded-2xl bg-s4 border border-line3 shadow-2xl">
               <nav aria-label="Ana menü" className="flex flex-col">
-                {NAV.map(([h, l, k]) => (
-                  <Link key={k} href={h} aria-current={k === active ? 'page' : undefined}
-                    className={`flex items-center justify-between gap-3 px-4 h-12 rounded-xl text-[16px] font-semibold ${k === active ? 'bg-s5 text-ink' : 'text-soft hover:text-ink hover:bg-s5'}`}>
-                    {l}
-                    {k === 'mistakes' && mistakes.length > 0 && <span className="min-w-[22px] h-[22px] px-1.5 rounded-full bg-badbg border border-badln text-bad text-[11px] font-bold inline-flex items-center justify-center">{mistakes.length > 99 ? '99+' : mistakes.length}</span>}
-                  </Link>
+                <Link href={NAV_PROGRESS.href} aria-current={active === NAV_PROGRESS.href ? 'page' : undefined}
+                  className={`flex items-center gap-2.5 px-3 h-11 rounded-xl text-[15px] font-semibold ${active === NAV_PROGRESS.href ? 'bg-s5 text-ink' : 'text-soft hover:text-ink hover:bg-s5'}`}>
+                  <Raw html={I.check(16)} /> {NAV_PROGRESS.label}
+                </Link>
+                {NAV_GROUPS.map((g) => (
+                  <div key={g.id} className="mt-1 pt-2 border-t border-line">
+                    <span className="block px-3 pb-1 text-xs font-bold tracking-[.12em] uppercase text-lab">{g.title}</span>
+                    <div className="grid grid-cols-2 gap-0.5">
+                      {g.links.map((l) => (
+                        <Link key={l.href} href={l.href} aria-current={l.href === active ? 'page' : undefined} onClick={() => setOpen(null)}
+                          className={`flex items-center justify-between gap-2 px-3 min-h-10 py-1.5 rounded-xl text-[15px] font-semibold leading-tight ${l.href === active ? 'bg-s5 text-ink' : 'text-soft hover:text-ink hover:bg-s5'}`}>
+                          {l.label}
+                          {l.key === 'mistakes' && mistakes.length > 0 && <MistakeCount n={mistakes.length} />}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
                 ))}
               </nav>
-              <div className="mt-1 pt-1 border-t border-line grid grid-cols-2 gap-1">
-                <Link href="/siniflar" className="flex items-center gap-2 px-4 h-11 rounded-xl text-[15px] font-semibold text-soft hover:text-ink hover:bg-s5"><Raw html={I.users(16)} /> Sınıflar</Link>
-                <Link href="/lig" className="flex items-center gap-2 px-4 h-11 rounded-xl text-[15px] font-semibold text-soft hover:text-ink hover:bg-s5"><Raw html={I.trophy(16)} /> Haftalık lig</Link>
-                <Link href="/yenilikler" className="col-span-2 flex items-center gap-2 px-4 h-11 rounded-xl text-[15px] font-semibold text-soft hover:text-ink hover:bg-s5">
+              <div className="mt-1 pt-1 border-t border-line">
+                <Link href="/yenilikler" className="flex items-center gap-2 px-3 h-11 rounded-xl text-[15px] font-semibold text-soft hover:text-ink hover:bg-s5">
                   <Raw html={I.sparkle(16)} /> Yenilikler
                   {newsDot && <span className="ml-auto px-2 h-[22px] rounded-full bg-chip border border-chipln text-acct text-[11px] font-bold inline-flex items-center">Yeni</span>}
                 </Link>
@@ -279,12 +288,14 @@ export default function Header({ news = 0 }: { news?: number }) {
 }
 
 /** Alt bilgi sütunları: sitenin bütün bölümlerine kısa yol */
-const FOOTER: { title: string; links: [string, string][] }[] = [
-  { title: 'Öğren', links: [['/', 'Dersler'], ['/alfabe', 'Alfabe'], ['/alfabe/klavye', 'Arapça klavye'], ['/okuma', 'Okuma metinleri'], ['/ilerleme', 'İlerlemem']] },
-  { title: 'Kelimeler', links: [['/sozluk', 'Sözlük'], ['/kelime-bul', 'Kelime bul'], ['/kelime', 'Tüm kelimeler'], ['/zit-es-anlamlilar', 'Zıt ve eş anlamlılar'], ['/turkcedeki-arapca', 'Türkçedeki Arapça']] },
-  { title: 'Çalış', links: [['/hazir-listeler', 'Hazır listeler'], ['/listelerim', 'Listelerim'], ['/hatalarim', 'Hatalarım'], ['/canli', 'Canlı yarışma'], ['/lig', 'Haftalık lig']] },
-  { title: 'Site', links: [['/siniflar', 'Sınıflar'], ['/yenilikler', 'Yenilikler'], ['/hesap', 'Hesabım']] }
+const FOOTER = [
+  ...NAV_GROUPS.map((g) => ({ title: g.title, links: g.links })),
+  { title: 'Site', links: NAV_SITE }
 ];
+
+function MistakeCount({ n }: { n: number }) {
+  return <span className="min-w-[22px] h-[22px] px-1.5 rounded-full bg-badbg border border-badln text-bad text-[11px] font-bold inline-flex items-center justify-center" aria-label={`${n} hata`}>{n > 99 ? '99+' : n}</span>;
+}
 
 export function Footer() {
   return (
@@ -301,12 +312,16 @@ export function Footer() {
         {FOOTER.map((c) => (
           <nav key={c.title} aria-label={c.title} className="flex flex-col gap-2.5">
             <span className="text-xs font-bold tracking-[.12em] uppercase text-lab">{c.title}</span>
-            {c.links.map(([h, l]) => <Link key={h} href={h} prefetch={false} className="self-start text-sm text-mute hover:text-ink">{l}</Link>)}
+            {c.links.map((l) => <Link key={l.href} href={l.href} prefetch={false} className="self-start text-sm text-mute hover:text-ink">{l.label}</Link>)}
           </nav>
         ))}
       </div>
       <div className="border-t border-line">
-        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 py-5 text-sm text-faint">© {new Date().getFullYear()} {SITE}</div>
+        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 py-5 text-sm text-faint flex flex-wrap items-center gap-x-5 gap-y-2">
+          <span>© {new Date().getFullYear()} {SITE}</span>
+          <Link href="/gizlilik" prefetch={false} className="text-faint hover:text-ink">Gizlilik</Link>
+          <Link href="/kullanim-kosullari" prefetch={false} className="text-faint hover:text-ink">Kullanım koşulları</Link>
+        </div>
       </div>
     </footer>
   );

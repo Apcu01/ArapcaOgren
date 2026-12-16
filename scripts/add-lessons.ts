@@ -1,5 +1,5 @@
 /**
- * Yeni dersleri (scripts/new-lessons.ts ve new-lessons-2.ts) veritabanına yazar.
+ * Yeni dersleri (scripts/new-lessons.ts ve new-lessons-2..5.ts) veritabanına yazar.
  *
  *   npx tsx scripts/add-lessons.ts --dry             Doğrular ve ne yapılacağını gösterir, yazmaz
  *   npx tsx scripts/add-lessons.ts                   Veritabanında olmayan dersleri ekler (var olanlara dokunmaz)
@@ -17,6 +17,9 @@ import mysql from 'mysql2/promise';
 import { dbConfig } from '../src/db/connection';
 import { NEW_LESSONS } from './new-lessons';
 import { NEW_LESSONS_2 } from './new-lessons-2';
+import { NEW_LESSONS_3 } from './new-lessons-3';
+import { NEW_LESSONS_4 } from './new-lessons-4';
+import { NEW_LESSONS_5 } from './new-lessons-5';
 import { TopicInput } from '../src/lib/topic-schema';
 
 config({ path: '.env.local', quiet: true });
@@ -30,7 +33,7 @@ const only = args.filter((a) => !a.startsWith('--'));
 
 async function main() {
   if (draft && publish) throw new Error('--draft ile --publish birlikte verilemez.');
-  const all = [...NEW_LESSONS, ...NEW_LESSONS_2];
+  const all = [...NEW_LESSONS, ...NEW_LESSONS_2, ...NEW_LESSONS_3, ...NEW_LESSONS_4, ...NEW_LESSONS_5];
   const unknown = only.filter((id) => !all.some((t) => t.id === id));
   if (unknown.length) throw new Error(`Bilinmeyen ders: ${unknown.join(', ')}`);
   const topics = all.filter((t) => !only.length || only.includes(t.id)).map((t) => {

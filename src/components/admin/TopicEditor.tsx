@@ -10,6 +10,7 @@ import { I, Raw } from '../icons';
 import Player from '../Player';
 import AudioControl, { type AudioMap } from './AudioControl';
 import { questionKey } from '@/lib/qkey';
+import { LEVELS } from '@/lib/levels';
 
 type QStats = Record<string, Record<string, { attempts: number; correct: number }>>;
 // Düzenleyicinin her yerinden erişilen ses eşlemesi ve soru istatistikleri
@@ -77,7 +78,7 @@ const move = <T,>(arr: T[], i: number, d: -1 | 1) => {
 const paras = (s: string) => s.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
 const lines = (s: string) => s.split('\n').map((x) => x.trim()).filter(Boolean);
 const cells = (s: string) => s.split('|').map((x) => x.trim());
-const LEVELS = ['Başlangıç', 'Orta', 'İleri'];
+
 const Q_TYPES: [QType, string][] = [['mc', 'Çoktan seçmeli'], ['fill', 'Boşluk doldurma'], ['tf', 'Doğru / Yanlış'], ['order', 'Cümle kurma']];
 
 const inCls = 'w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-s2 border border-line2 text-ink text-[15px] outline-hidden focus:border-lineh placeholder:text-faint';

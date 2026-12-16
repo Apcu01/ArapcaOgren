@@ -5,12 +5,12 @@
 export type ReadyList = { slug: string; title: string; description: string; group: string; words: string[] };
 
 export const READY_LISTS: ReadyList[] = [
-  // Kitap ünite kelimeleri (sayfanın en üstünde): Silsiletü'l-Lisan Arapçaya Giriş 1. Her listede o ünitede geçen bütün kelimeler var,
+  // Ünite kelimeleri (sayfanın en üstünde; sınıfın ders kitabının ünite sırasıyla, kitap adı anılmadan). Her listede o ünitede geçen bütün kelimeler var,
   // önceki ünitelerde geçenler de: önce dersin kelimeleri ve kalıpları, sonra metinlerdeki ve alıştırmalardaki kelimeler (geçiş sırasıyla),
   // sonra yönergelerdeki kelimeler, en sonda yönerge cümleleri. Kişi adları ve ses alıştırmalarındaki heceler alınmadı.
   {
-    slug: 'silsiletul-lisan-1-unite-1', group: 'Kitap ünite kelimeleri', title: "Silsiletü'l-Lisan 1, 1. ünite: Tanışma",
-    description: "Silsiletü'l-Lisan Arapçaya Giriş 1, 1. ünitede geçen bütün kelimeler: selamlaşma ve tanışma kalıpları, zamirler, meslekler ve alıştırma yönergeleri.",
+    slug: 'seviye-1-unite-1', group: 'Ünite kelimeleri', title: "Seviye 1, 1. ünite: Tanışma",
+    description: "Seviye 1, 1. ünitenin bütün kelimeleri: selamlaşma ve tanışma kalıpları, zamirler, meslekler ve alıştırma yönergeleri.",
     words: [
       'مَرْحَبًا', 'أَهْلًا', 'اسْم', 'شُكْرًا', 'عَفْوًا', 'طَالِب', 'صَدِيق', 'رَجُل', 'اِمْرَأَة', 'مُعَلِّم',
       'كَيْفَ حَالُكَ', 'بِخَيْرٍ وَالْحَمْدُ لِلّٰهِ', 'صَبَاحُ الْخَيْرِ', 'صَبَاحُ النُّورِ', 'إِلَى اللِّقَاءِ', 'مَعَ السَّلَامَةِ', 'سَعِيدٌ بِلِقَائِكَ', 'وَأَنَا أَيْضًا', 'تَشَرَّفْنَا', 'السَّلَامُ عَلَيْكُمْ', 'وَعَلَيْكُمُ السَّلَامُ', 'أَهْلًا وَسَهْلًا',
@@ -25,8 +25,8 @@ export const READY_LISTS: ReadyList[] = [
     ]
   },
   {
-    slug: 'silsiletul-lisan-1-unite-2', group: 'Kitap ünite kelimeleri', title: "Silsiletü'l-Lisan 1, 2. ünite: Ülkeler ve diller",
-    description: "Silsiletü'l-Lisan Arapçaya Giriş 1, 2. ünitede geçen bütün kelimeler: ülkeler, diller ve milliyetler, tanışma soruları ve alıştırma yönergeleri.",
+    slug: 'seviye-1-unite-2', group: 'Ünite kelimeleri', title: "Seviye 1, 2. ünite: Ülkeler ve diller",
+    description: "Seviye 1, 2. ünitenin bütün kelimeleri: ülkeler, diller ve milliyetler, tanışma soruları ve alıştırma yönergeleri.",
     words: [
       'مَعْهَد', 'أَتَكَلَّمُ', 'لُغَة', 'قَلِيل', 'فَقَط', 'بَلَد', 'جِنْسِيَّة', 'مَدِينَة', 'قَدِيم', 'جَدِيد', 'صَفّ', 'جَمِيل', 'أَدْرُسُ', 'كَبِير', 'عَاصِمَة',
       'مِنْ أَيْنَ أَنْتَ', 'مَا لُغَتُكَ', 'مَا جِنْسِيَّتُكَ', 'كَمْ لُغَةً تَتَكَلَّمُ', 'أَيُّ لُغَةٍ تَتَكَلَّمُ', 'هَلْ تَتَكَلَّمُ لُغَةً أُخْرَى',
@@ -41,8 +41,8 @@ export const READY_LISTS: ReadyList[] = [
     ]
   },
   {
-    slug: 'silsiletul-lisan-1-unite-3', group: 'Kitap ünite kelimeleri', title: "Silsiletü'l-Lisan 1, 3. ünite: Yolculuk",
-    description: "Silsiletü'l-Lisan Arapçaya Giriş 1, 3. ünitede geçen bütün kelimeler: havalimanı, istasyon ve yolculuk kelimeleri, rica ve teşekkür kalıpları.",
+    slug: 'seviye-1-unite-3', group: 'Ünite kelimeleri', title: "Seviye 1, 3. ünite: Yolculuk",
+    description: "Seviye 1, 3. ünitenin bütün kelimeleri: havalimanı, istasyon ve yolculuk kelimeleri, rica ve teşekkür kalıpları.",
     words: [
       'تَذْكِرَة', 'طَائِرَة', 'رِحْلَة', 'مُسَاعَدَة', 'مَطَار', 'سَافَرْتُ', 'سَيَّارَة', 'مُرِيح', 'وَاسِع', 'مُزْدَحِم', 'قِطَار', 'سِفَارَة', 'سَفِينَة', 'مُتْعَب', 'زُرْتُ', 'دَائِمًا',
       'جَوَاز سَفَر', 'مِنْ فَضْلِكَ', 'لَوْ سَمَحْتَ', 'بِكُلِّ سُرُور', 'شُكْرًا عَلَى', 'إِنْ شَاءَ اللّٰهُ', 'مَحَطَّة الْقِطَار',
@@ -55,8 +55,8 @@ export const READY_LISTS: ReadyList[] = [
     ]
   },
   {
-    slug: 'silsiletul-lisan-1-unite-4', group: 'Kitap ünite kelimeleri', title: "Silsiletü'l-Lisan 1, 4. ünite: Ulaşım ve yönler",
-    description: "Silsiletü'l-Lisan Arapçaya Giriş 1, 4. ünitede geçen bütün kelimeler: ulaşım araçları, yönler, yer bildiren kelimeler ve Arap ülkeleri.",
+    slug: 'seviye-1-unite-4', group: 'Ünite kelimeleri', title: "Seviye 1, 4. ünite: Ulaşım ve yönler",
+    description: "Seviye 1, 4. ünitenin bütün kelimeleri: ulaşım araçları, yönler, yer bildiren kelimeler ve Arap ülkeleri.",
     words: [
       'أَرْكَبُ', 'دَرَّاجَة', 'حَافِلَة', 'مُوَاصَلَات', 'شَمَال', 'جَنُوب', 'شَرْق', 'غَرْب', 'أَمَامَ', 'خَلْفَ', 'فَوْقَ', 'تَحْتَ', 'دَاخِلَ', 'خَارِجَ', 'يَمِين', 'يَسَار', 'مُقَابِل', 'بِجَانِبِ', 'شَارِع', 'زَاوِيَة', 'أَحْيَانًا',
       'وَسَطُ الْمَدِينَةِ', 'بِالضَّبْطِ', 'سَيَّارَة أُجْرَة', 'قَرِيبٌ مِنْ',
@@ -72,8 +72,8 @@ export const READY_LISTS: ReadyList[] = [
     ]
   },
   {
-    slug: 'silsiletul-lisan-1-unite-5', group: 'Kitap ünite kelimeleri', title: "Silsiletü'l-Lisan 1, 5. ünite: İş",
-    description: "Silsiletü'l-Lisan Arapçaya Giriş 1, 5. ünitede geçen bütün kelimeler: meslekler, soru edatları, iş ve aile sohbetleri.",
+    slug: 'seviye-1-unite-5', group: 'Ünite kelimeleri', title: "Seviye 1, 5. ünite: İş",
+    description: "Seviye 1, 5. ünitenin bütün kelimeleri: meslekler, soru edatları, iş ve aile sohbetleri.",
     words: [
       'أَعْمَلُ', 'عُمَّال', 'بَنَّاء', 'حَدَّاد', 'نَجَّار', 'كَهْرَبَائِيّ', 'سَبَّاك', 'مُهَنْدِس', 'مُحَاسِب', 'مُوَظَّف', 'طَبِيب', 'مُمَرِّضَة', 'فَلَّاح', 'خَيَّاطَة', 'بَائِع', 'مُدِيرَة', 'مُتَقَاعِد', 'شُرْطِيّ', 'مُدَرِّس', 'طَبَّاخَة', 'خَادِم', 'مَكْتَب', 'مَاهِر', 'مَشْغُول', 'سُوق',
       'بِجِدٍّ', 'رَبَّة بَيْت', 'مَاذَا عَنْكَ', 'مُبَرْمِج حَاسُوب',
@@ -88,8 +88,8 @@ export const READY_LISTS: ReadyList[] = [
     ]
   },
   {
-    slug: 'silsiletul-lisan-1-unite-6', group: 'Kitap ünite kelimeleri', title: "Silsiletü'l-Lisan 1, 6. ünite: İletişim",
-    description: "Silsiletü'l-Lisan Arapçaya Giriş 1, 6. ünitede geçen bütün kelimeler: telefon, bilgisayar, internet ve alışveriş konuşmaları.",
+    slug: 'seviye-1-unite-6', group: 'Ünite kelimeleri', title: "Seviye 1, 6. ünite: İletişim",
+    description: "Seviye 1, 6. ünitenin bütün kelimeleri: telefon, bilgisayar, internet ve alışveriş konuşmaları.",
     words: [
       'هَاتِف', 'رَقْم', 'أَتَّصِلُ', 'أَسْتَخْدِمُ', 'جِهَاز', 'حَاسُوب', 'شَاشَة', 'ذَاكِرَة', 'شَاحِن', 'سَرِيع', 'بَطِيء', 'سَمَّاعَة', 'تُرْسِلُ', 'عَبْرَ', 'تِلْفَاز', 'رِسَالَة', 'صَحِيفَة', 'يَرِنُّ', 'أَتَحَدَّثُ', 'شَبَكَة', 'مَجَلَّة',
       'بِالتَّأْكِيدِ', 'حَاسُوب مَحْمُول', 'حَاسُوب لَوْحِيّ', 'بَرِيد إِلِكْتُرُونِيّ', 'سَاعَة ذَكِيَّة',
@@ -101,8 +101,8 @@ export const READY_LISTS: ReadyList[] = [
     ]
   },
   {
-    slug: 'silsiletul-lisan-1-unite-7', group: 'Kitap ünite kelimeleri', title: "Silsiletü'l-Lisan 1, 7. ünite: Aile",
-    description: "Silsiletü'l-Lisan Arapçaya Giriş 1, 7. ünitede geçen bütün kelimeler: aile ve akrabalar, tatil ve günlük işler.",
+    slug: 'seviye-1-unite-7', group: 'Ünite kelimeleri', title: "Seviye 1, 7. ünite: Aile",
+    description: "Seviye 1, 7. ünitenin bütün kelimeleri: aile ve akrabalar, tatil ve günlük işler.",
     words: [
       'عُطْلَة', 'أَب', 'أُمّ', 'وَالِد', 'وَالِدَة', 'جَدّ', 'جَدَّة', 'أَخ', 'إِخْوَة', 'أُخْت', 'أَخَوَات', 'عَمّ', 'عَمَّة', 'خَال', 'خَالَة', 'اِبْن', 'اِبْنَة', 'زَوْج', 'زَوْجَة', 'أَوْلَاد', 'قَابَلْتُ', 'زُرْتُ', 'أَمْضَيْتُ',
       'اِبْنُ أَخِي', 'اِبْنُ عَمِّي',
@@ -114,8 +114,8 @@ export const READY_LISTS: ReadyList[] = [
     ]
   },
   {
-    slug: 'silsiletul-lisan-1-unite-8', group: 'Kitap ünite kelimeleri', title: "Silsiletü'l-Lisan 1, 8. ünite: Günlük etkinlikler",
-    description: "Silsiletü'l-Lisan Arapçaya Giriş 1, 8. ünitede geçen bütün kelimeler: günlük işler, saatler, hafta sonu ve boş zaman.",
+    slug: 'seviye-1-unite-8', group: 'Ünite kelimeleri', title: "Seviye 1, 8. ünite: Günlük etkinlikler",
+    description: "Seviye 1, 8. ünitenin bütün kelimeleri: günlük işler, saatler, hafta sonu ve boş zaman.",
     words: [
       'أَسْتَيْقِظُ', 'أَشْرَبُ', 'أَخْرُجُ', 'أُمَارِسُ', 'رِيَاضَة', 'جَرْي', 'أَذْهَبُ', 'أَعُودُ', 'أَسْتَحِمُّ', 'أَتَنَاوَلُ', 'أَنَامُ', 'أُشَاهِدُ', 'نُزْهَة', 'نَزُورُ', 'أَمْشِي', 'أُسْرَة', 'أَقَارِب', 'نَلْعَبُ', 'أَبْدَأُ', 'أُفَكِّرُ', 'يَسْبَحُ', 'بَحْر',
       'قَبْلَ الظُّهْرِ', 'بَعْدَ الظُّهْرِ', 'كُلَّ يَوْمٍ', 'عَادَةً', 'عُطْلَةُ نِهَايَةِ الْأُسْبُوعِ', 'تَقْرِيبًا', 'الْأَلْعَابُ الْإِلِكْتُرُونِيَّةُ', 'حَدِيقَةُ الْحَيَوَانِ',
@@ -129,8 +129,8 @@ export const READY_LISTS: ReadyList[] = [
     ]
   },
   {
-    slug: 'silsiletul-lisan-1-unite-9', group: 'Kitap ünite kelimeleri', title: "Silsiletü'l-Lisan 1, 9. ünite: Giyim",
-    description: "Silsiletü'l-Lisan Arapçaya Giriş 1, 9. ünitede geçen bütün kelimeler: giysiler, renkler, beden ve mağaza konuşmaları.",
+    slug: 'seviye-1-unite-9', group: 'Ünite kelimeleri', title: "Seviye 1, 9. ünite: Giyim",
+    description: "Seviye 1, 9. ünitenin bütün kelimeleri: giysiler, renkler, beden ve mağaza konuşmaları.",
     words: [
       'قَمِيص', 'بِنْطَال', 'حِذَاء', 'جَوْرَب', 'نَظَّارَة', 'بَدْلَة', 'ثَوْب', 'تَنُّورَة', 'حِجَاب', 'عَبَاءَة', 'مَقَاس', 'مُنَاسِب', 'أُفَضِّلُ', 'جَرِّبْ', 'مُرِيح', 'ضَيِّق', 'أَنِيق', 'قُمَاش', 'تَنْزِيلَات', 'لَوْن', 'أَلْوَان', 'أَصْفَر', 'أَحْمَر', 'أَزْرَق', 'أَخْضَر', 'أَسْوَد', 'أَبْيَض', 'بُنِّيّ', 'دَاكِن', 'خَفِيف', 'يَلْبَسُ',
       'مَسَاءُ الْخَيْرِ', 'كَيْفَ أُسَاعِدُكَ', 'مَا رَأْيُكَ', 'كَمِ الثَّمَنُ', 'لَا بَأْسَ', 'أَلْبِسَة دَاخِلِيَّة',
@@ -143,8 +143,8 @@ export const READY_LISTS: ReadyList[] = [
     ]
   },
   {
-    slug: 'silsiletul-lisan-1-unite-10', group: 'Kitap ünite kelimeleri', title: "Silsiletü'l-Lisan 1, 10. ünite: Yiyecekler ve öğünler",
-    description: "Silsiletü'l-Lisan Arapçaya Giriş 1, 10. ünitede geçen bütün kelimeler: yemekler ve öğünler, lokanta konuşması ve bitişik zamirler.",
+    slug: 'seviye-1-unite-10', group: 'Ünite kelimeleri', title: "Seviye 1, 10. ünite: Yiyecekler ve öğünler",
+    description: "Seviye 1, 10. ünitenin bütün kelimeleri: yemekler ve öğünler, lokanta konuşması ve bitişik zamirler.",
     words: [
       'وَجْبَة', 'مَطْعَم', 'خُضْرَة', 'لَحْم', 'مَسْلُوق', 'مَشْوِيّ', 'مَقْلِيّ', 'مُقَبِّلَات', 'شَرَاب', 'سَلَطَة', 'بَطَاطَة', 'حَسَاء', 'مِلْعَقَة', 'صَحْن', 'طَبْخ', 'تَحْضِير', 'فُطُور', 'غَدَاء', 'عَشَاء', 'أَكْل', 'عَصِير', 'شَطِيرَة', 'لَذِيذ', 'فَوَاكِه', 'طَازَج', 'لَبَن', 'مُفِيد',
       'قَائِمَةُ الْوَجَبَاتِ', 'وَجْبَة نَبَاتِيَّة', 'الْوَجَبَاتُ السَّرِيعَةُ', 'الْأَطْعِمَةُ الْخَفِيفَةُ',
@@ -157,8 +157,8 @@ export const READY_LISTS: ReadyList[] = [
     ]
   },
   {
-    slug: 'silsiletul-lisan-1-unite-11', group: 'Kitap ünite kelimeleri', title: "Silsiletü'l-Lisan 1, 11. ünite: Zaman",
-    description: "Silsiletü'l-Lisan Arapçaya Giriş 1, 11. ünitede geçen bütün kelimeler: saati sorma ve söyleme, randevular ve zaman kelimeleri.",
+    slug: 'seviye-1-unite-11', group: 'Ünite kelimeleri', title: "Seviye 1, 11. ünite: Zaman",
+    description: "Seviye 1, 11. ünitenin bütün kelimeleri: saati sorma ve söyleme, randevular ve zaman kelimeleri.",
     words: [
       'مَوْعِد', 'سَاعَة', 'نِصْف', 'رُبْع', 'ثُلُث', 'بَقِيَ', 'نَسِيتُ', 'رِحْلَة', 'دَقِيقَة', 'تَأَخَّرْتَ', 'أَنْتَظِرُ', 'مَشْغُولَة', 'يَبْدَأُ', 'يَنْتَهِي', 'بَعْدَ', 'قَبْلَ', 'اِجْتِمَاع', 'أَقْضِي', 'أَمْسِ', 'غَدًا', 'الْيَوْمَ',
       'كَمِ السَّاعَةُ',
@@ -173,8 +173,8 @@ export const READY_LISTS: ReadyList[] = [
     ]
   },
   {
-    slug: 'silsiletul-lisan-1-unite-12', group: 'Kitap ünite kelimeleri', title: "Silsiletü'l-Lisan 1, 12. ünite: Sıfatlar",
-    description: "Silsiletü'l-Lisan Arapçaya Giriş 1, 12. ünitede geçen bütün kelimeler: insanları ve eşyaları anlatan sıfatlar, renkler, şekiller ve karşılaştırma (ism-i tafdil).",
+    slug: 'seviye-1-unite-12', group: 'Ünite kelimeleri', title: "Seviye 1, 12. ünite: Sıfatlar",
+    description: "Seviye 1, 12. ünitenin bütün kelimeleri: insanları ve eşyaları anlatan sıfatlar, renkler, şekiller ve karşılaştırma (ism-i tafdil).",
     words: [
       'طَوِيل', 'قَصِير', 'مَظْهَر', 'أَهْتَمُّ', 'أَعْتَنِي', 'شَعْر', 'لِحْيَة', 'شَارِب', 'أَنِيق', 'جَادّ', 'أَشْقَر', 'أَسْمَر', 'بَشَرَة', 'بَدِين', 'نَحِيف', 'مُرِيح', 'مَرِح', 'هَادِئ', 'ثَقِيل', 'قَوِيّ', 'ضَعِيف', 'كَرِيم', 'سَعِيد', 'سَرِيع', 'نَشِيط',
       'الْمَلَابِسُ الرَّسْمِيَّةُ', 'الْمَلَابِسُ الرِّيَاضِيَّةُ',
@@ -191,8 +191,8 @@ export const READY_LISTS: ReadyList[] = [
     ]
   },
   {
-    slug: 'silsiletul-lisan-1-unite-13', group: 'Kitap ünite kelimeleri', title: "Silsiletü'l-Lisan 1, 13. ünite: Ev",
-    description: "Silsiletü'l-Lisan Arapçaya Giriş 1, 13. ünitede geçen bütün kelimeler: ev ve odalar, mobilya ve ev eşyaları, ev kiralama konuşması.",
+    slug: 'seviye-1-unite-13', group: 'Ünite kelimeleri', title: "Seviye 1, 13. ünite: Ev",
+    description: "Seviye 1, 13. ünitenin bütün kelimeleri: ev ve odalar, mobilya ve ev eşyaları, ev kiralama konuşması.",
     words: [
       'أُرَتِّبُ', 'خِزَانَة', 'وَضَعْتُ', 'دُرْج', 'سَرِير', 'مِرْآة', 'ثَلَّاجَة', 'سِتَارَة', 'فُرْن', 'كَأْس', 'مِغْسَلَة', 'إِبْرِيق', 'كَنَبَة', 'مُكَيِّف', 'سَجَّادَة', 'مِدْفَأَة', 'مِرْوَحَة', 'حَاسُوب', 'مَكْتَبَة', 'غَسَّالَة', 'حَوْض', 'أَسْتَأْجِرُ', 'حَمَّام', 'مَطْبَخ', 'شُقَّة', 'شُرْفَة', 'نَافِذَة', 'حَدِيقَة', 'طَابَق',
       'خِزَانَة الْمَلَابِسِ', 'خِزَانَة الصُّحُونِ', 'غُرْفَة الْجُلُوسِ', 'غُرْفَة النَّوْمِ', 'غُرْفَة الضُّيُوفِ', 'غُرْفَة الطَّعَامِ',
@@ -205,10 +205,10 @@ export const READY_LISTS: ReadyList[] = [
       'اُنْظُرْ إِلَى الصُّورَةِ وَأَجِبْ', 'اِسْتَمِعْ وَاقْرَأْ', 'أَعِدِ الْحِوَارَ مَعَ زَمِيلِكَ', 'اُكْتُبْ رَقْمَ الْكَلِمَةِ الْمُنَاسِبَةِ', 'صِفْ غُرْفَةً فِي بَيْتِكَ', 'أَجِبْ عَنِ الْأَسْئِلَةِ الْآتِيَةِ', 'صِفِ الْبَيْتَ الَّذِي تَتَمَنَّى أَنْ تَسْكُنَ فِيهِ فِي سِتِّ جُمَلٍ', 'ضَعْ خَطًّا تَحْتَ الْكَلِمَةِ الَّتِي تَسْمَعُهَا', 'اُكْتُبْ مَا تَسْمَعُ', 'اِسْتَمِعْ وَرَدِّدْ', 'اُكْتُبْ ثَلَاثَ كَلِمَاتٍ فِيهَا سِينٌ', 'اُكْتُبْ ثَلَاثَ كَلِمَاتٍ فِيهَا صَادٌ', 'اِسْتَمِعْ إِلَى الْجُمَلِ الْآتِيَةِ ثُمَّ اكْتُبْ رَقْمَ الْجُمْلَةِ دَاخِلَ الصُّورَةِ الْمُنَاسِبَةِ', 'اِسْتَمِعْ إِلَى الْجُمَلِ مَرَّةً أُخْرَى ثُمَّ اكْتُبْهَا تَحْتَ الصُّورَةِ الْمُنَاسِبَةِ'
     ]
   },
-  // Silsiletü'l-Lisan Arapçaya Giriş 2: aynı düzen. 5. ünitede kitabın 58. sayfası yok (fotoğrafı gelmedi), o sayfadaki kelimeler eksik.
+  // Seviye 2 (ikinci kitap): aynı düzen. 5. ünitede kitabın 58. sayfası yok (fotoğrafı gelmedi), o sayfadaki kelimeler eksik.
   {
-    slug: 'silsiletul-lisan-2-unite-1', group: 'Kitap ünite kelimeleri', title: "Silsiletü'l-Lisan 2, 1. ünite: Alışveriş",
-    description: "Silsiletü'l-Lisan Arapçaya Giriş 2, 1. ünitede geçen bütün kelimeler: alışveriş, fiyatlar ve indirim, mağaza bölümleri, işaret isimleri.",
+    slug: 'seviye-2-unite-1', group: 'Ünite kelimeleri', title: "Seviye 2, 1. ünite: Alışveriş",
+    description: "Seviye 2, 1. ünitenin bütün kelimeleri: alışveriş, fiyatlar ve indirim, mağaza bölümleri, işaret isimleri.",
     words: [
       'مُشْتَرٍ', 'بَائِع', 'قِصَص', 'تُفَضِّلُ', 'رَفّ', 'سِعْر', 'أَسْعَار', 'حَسْم', 'رَخِيص', 'غَالٍ', 'أَتَسَوَّقُ', 'أَشْتَرِي', 'أَظُنُّ', 'مُمْتِع', 'أَحْتَاجُ', 'أُرِيدُ', 'مَال', 'كِيلُو', 'كِيلُوَات', 'إِلِكْتُرُونِيَّات',
       'عَادَةً', 'السُّوق الْمَرْكَزِيّ',
@@ -222,8 +222,8 @@ export const READY_LISTS: ReadyList[] = [
     ]
   },
   {
-    slug: 'silsiletul-lisan-2-unite-2', group: 'Kitap ünite kelimeleri', title: "Silsiletü'l-Lisan 2, 2. ünite: Gelecek",
-    description: "Silsiletü'l-Lisan Arapçaya Giriş 2, 2. ünitede geçen bütün kelimeler: gelecek planları, hayaller ve hedefler, gelecek zaman.",
+    slug: 'seviye-2-unite-2', group: 'Ünite kelimeleri', title: "Seviye 2, 2. ünite: Gelecek",
+    description: "Seviye 2, 2. ünitenin bütün kelimeleri: gelecek planları, hayaller ve hedefler, gelecek zaman.",
     words: [
       'يُصْبِحُ', 'يَتَحَدَّثُ', 'أَحْلُمُ', 'يَكُونُ', 'أُخَطِّطُ', 'أُتَابِعُ', 'نَجَاح', 'طُمُوحَات', 'فَعَلَ', 'أَحْلَام', 'يُفَكِّرُ', 'تَخَرُّج', 'خُطَّة', 'أَتَمَنَّى', 'جَامِعَة', 'تُحَضِّرُ',
       'يَحْصُلُ عَلَى', 'الدِّرَاسَات الْعُلْيَا',
@@ -238,8 +238,8 @@ export const READY_LISTS: ReadyList[] = [
     ]
   },
   {
-    slug: 'silsiletul-lisan-2-unite-3', group: 'Kitap ünite kelimeleri', title: "Silsiletü'l-Lisan 2, 3. ünite: Yılın bölümleri",
-    description: "Silsiletü'l-Lisan Arapçaya Giriş 2, 3. ünitede geçen bütün kelimeler: mevsimler, aylar ve günler, yaş ve doğum tarihi.",
+    slug: 'seviye-2-unite-3', group: 'Ünite kelimeleri', title: "Seviye 2, 3. ünite: Yılın bölümleri",
+    description: "Seviye 2, 3. ünitenin bütün kelimeleri: mevsimler, aylar ve günler, yaş ve doğum tarihi.",
     words: [
       'فَصْل', 'صَيْف', 'خَرِيف', 'شِتَاء', 'رَبِيع', 'يُمْضِي', 'حَرّ', 'تَسْقُطُ', 'بَارِد', 'أَزْهَار', 'مَطَر', 'ثَلْج', 'عُمْر', 'يَوْم', 'أَيَّام', 'شَهْر', 'شُهُور', 'سَنَة', 'سَنَوَات', 'إِجَازَة', 'مُنْعِش', 'جَوّ', 'أُسَجِّلُ',
       'كَمْ عُمْرُكَ', 'تَارِيخُ الْمِيلَادِ',
@@ -252,8 +252,8 @@ export const READY_LISTS: ReadyList[] = [
     ]
   },
   {
-    slug: 'silsiletul-lisan-2-unite-4', group: 'Kitap ünite kelimeleri', title: "Silsiletü'l-Lisan 2, 4. ünite: Kilo ve boy",
-    description: "Silsiletü'l-Lisan Arapçaya Giriş 2, 4. ünitede geçen bütün kelimeler: kilo ve boy, spor ve sağlıklı beslenme, vücut özellikleri.",
+    slug: 'seviye-2-unite-4', group: 'Ünite kelimeleri', title: "Seviye 2, 4. ünite: Kilo ve boy",
+    description: "Seviye 2, 4. ünitenin bütün kelimeleri: kilo ve boy, spor ve sağlıklı beslenme, vücut özellikleri.",
     words: [
       'سَمِين', 'نَحِيف', 'يَزِيدُ', 'يَنْقُصُ', 'أَسْتَطِيعُ', 'أُحَاوِلُ', 'مُنَاسِب', 'أَرْكُضُ', 'نَبَاتِيّ', 'نَادِي', 'تُخَفِّفُ', 'تَجْرِي', 'رَشَاقَة', 'أَتَمَرَّنُ', 'صِحِّيّ', 'ضَارّ', 'عَضَلَات', 'طَوِيل', 'قَصِير', 'قَوِيّ', 'عَرِيض',
       'وَجَبَات دَسِمَة', 'تَبْتَعِدُ عَنْ', 'كُرَةُ السَّلَّةِ',
@@ -266,8 +266,8 @@ export const READY_LISTS: ReadyList[] = [
     ]
   },
   {
-    slug: 'silsiletul-lisan-2-unite-5', group: 'Kitap ünite kelimeleri', title: "Silsiletü'l-Lisan 2, 5. ünite: Köy ve şehir",
-    description: "Silsiletü'l-Lisan Arapçaya Giriş 2, 5. ünitede geçen bütün kelimeler: köy ve şehir hayatı, çiftlik ve bahçe, sokaklar ve köprüler, iyelik zamirleri.",
+    slug: 'seviye-2-unite-5', group: 'Ünite kelimeleri', title: "Seviye 2, 5. ünite: Köy ve şehir",
+    description: "Seviye 2, 5. ünitenin bütün kelimeleri: köy ve şehir hayatı, çiftlik ve bahçe, sokaklar ve köprüler, iyelik zamirleri.",
     words: [
       'هَوَاء', 'مَزْرَعَة', 'مَزَارِع', 'بُسْتَان', 'بَسَاتِين', 'عُصْفُور', 'عَصَافِير', 'سُكَّان', 'كَرِيم', 'ضَيْف', 'ضُيُوف', 'حَقْل', 'حَيّ', 'قَرْيَة', 'مِنْطَقَة', 'بُرْج', 'مُنَظَّم', 'شَارِع', 'شَوَارِع', 'رَصِيف', 'جِسْر', 'جُسُور', 'نَفَق', 'أَنْفَاق', 'إِجَازَة',
       'حَيَوَانَات أَلِيفَة', 'مَرَاكِزُ الْحُكُومَةِ',
@@ -280,8 +280,8 @@ export const READY_LISTS: ReadyList[] = [
     ]
   },
   {
-    slug: 'silsiletul-lisan-2-unite-6', group: 'Kitap ünite kelimeleri', title: "Silsiletü'l-Lisan 2, 6. ünite: Duygular",
-    description: "Silsiletü'l-Lisan Arapçaya Giriş 2, 6. ünitede geçen bütün kelimeler: duygular ve ruh hâlleri, sevinç, üzüntü ve korku bildiren kelimeler.",
+    slug: 'seviye-2-unite-6', group: 'Ünite kelimeleri', title: "Seviye 2, 6. ünite: Duygular",
+    description: "Seviye 2, 6. ünitenin bütün kelimeleri: duygular ve ruh hâlleri, sevinç, üzüntü ve korku bildiren kelimeler.",
     words: [
       'فَرِح', 'حَزِين', 'نَجَحَ', 'مَسْرُور', 'قَلِق', 'غَاضِب', 'سَعِيد', 'رَاضٍ', 'مُكْتَئِب', 'حَيَاة', 'آمُلُ', 'أَشْعُرُ', 'مُشْكِلَة', 'أَعْشَقُ', 'أَشْتَاقُ', 'أَلَم', 'أَكْرَهُ', 'أَخَافُ', 'أَحْتَرِمُ', 'صَادِق', 'أَسْتَمْتِعُ', 'تَعَب', 'مَلَل',
       'أَتَمَنَّى لَكَ التَّوْفِيقَ',
@@ -294,8 +294,8 @@ export const READY_LISTS: ReadyList[] = [
     ]
   },
   {
-    slug: 'silsiletul-lisan-2-unite-7', group: 'Kitap ünite kelimeleri', title: "Silsiletü'l-Lisan 2, 7. ünite: Duyular",
-    description: "Silsiletü'l-Lisan Arapçaya Giriş 2, 7. ünitede geçen bütün kelimeler: beş duyu, tatlar, sesler ve kokular, ikil (müsenna).",
+    slug: 'seviye-2-unite-7', group: 'Ünite kelimeleri', title: "Seviye 2, 7. ünite: Duyular",
+    description: "Seviye 2, 7. ünitenin bütün kelimeleri: beş duyu, tatlar, sesler ve kokular, ikil (müsenna).",
     words: [
       'حَاسَّة', 'أَشُمُّ', 'رَائِحَة', 'طَعْم', 'أَذُوقُ', 'أُشَاهِدُ', 'أَرَى', 'أَنْظُرُ', 'أَسْمَعُ', 'أَلْمِسُ', 'عَادَة', 'صَوْت', 'قَوِيّ', 'ضَعِيف', 'مُتَشَابِه', 'يُمَيِّزُ', 'أَلْوَان', 'حُلْو', 'مُرّ', 'حَامِض', 'مَالِح',
       'مَا شَاءَ اللّٰهُ',
@@ -309,8 +309,8 @@ export const READY_LISTS: ReadyList[] = [
     ]
   },
   {
-    slug: 'silsiletul-lisan-2-unite-8', group: 'Kitap ünite kelimeleri', title: "Silsiletü'l-Lisan 2, 8. ünite: İnsan vücudu",
-    description: "Silsiletü'l-Lisan Arapçaya Giriş 2, 8. ünitede geçen bütün kelimeler: vücudun bölümleri, ağrı ve hastalık, spor ve egzersiz.",
+    slug: 'seviye-2-unite-8', group: 'Ünite kelimeleri', title: "Seviye 2, 8. ünite: İnsan vücudu",
+    description: "Seviye 2, 8. ünitenin bütün kelimeleri: vücudun bölümleri, ağrı ve hastalık, spor ve egzersiz.",
     words: [
       'جِسْم', 'وَجْه', 'أَهْتَمُّ', 'عَيْن', 'خَدّ', 'أَنْف', 'أُذُن', 'أَسْنَان', 'مَرِيض', 'أَلَم', 'رَأْس', 'مَعِدَة', 'قَدَم', 'رَاحَة', 'كَتِف', 'ظَهْر', 'رِجْل', 'يَد', 'صَدْر', 'جَبْهَة', 'عَضَلَات', 'يَتَمَرَّنُ', 'تَمَارِين', 'لِيَاقَة', 'رُكْبَة', 'ذِرَاع',
       'أَعْضَاءُ الْجِسْمِ', 'أَدَوَاتُ الزِّينَةِ', 'خَيْرٌ إِنْ شَاءَ اللّٰهُ', 'يَشْعُرُ بِتَحَسُّنٍ',
@@ -323,8 +323,8 @@ export const READY_LISTS: ReadyList[] = [
     ]
   },
   {
-    slug: 'silsiletul-lisan-2-unite-9', group: 'Kitap ünite kelimeleri', title: "Silsiletü'l-Lisan 2, 9. ünite: Hava durumu",
-    description: "Silsiletü'l-Lisan Arapçaya Giriş 2, 9. ünitede geçen bütün kelimeler: hava durumu ve hava raporu, mevsimler, deniz ve doğa.",
+    slug: 'seviye-2-unite-9', group: 'Ünite kelimeleri', title: "Seviye 2, 9. ünite: Hava durumu",
+    description: "Seviye 2, 9. ünitenin bütün kelimeleri: hava durumu ve hava raporu, mevsimler, deniz ve doğa.",
     words: [
       'جَوّ', 'بَارِد', 'حَارّ', 'تَسْقُطُ', 'ثَلْج', 'ثُلُوج', 'غَائِم', 'مَطَر', 'أَمْطَار', 'تُرَافِقُ', 'رِيح', 'رِيَاح', 'صَحْو', 'مُعْتَدِل', 'يَظْهَرُ', 'ضَبَاب', 'كَثِيف', 'مُشْمِس', 'مُمْطِر', 'مُثْلِج', 'بَرْق', 'عَاصِف', 'هَوَاء', 'مَوْجَة', 'أَمْوَاج', 'طَبِيعَة',
       'النَّشْرَة الْجَوِّيَّة', 'أَشِعَّةُ الشَّمْسِ', 'رُكُوبُ الْأَمْوَاجِ',
@@ -338,8 +338,8 @@ export const READY_LISTS: ReadyList[] = [
     ]
   },
   {
-    slug: 'silsiletul-lisan-2-unite-10', group: 'Kitap ünite kelimeleri', title: "Silsiletü'l-Lisan 2, 10. ünite: Hayvanlar",
-    description: "Silsiletü'l-Lisan Arapçaya Giriş 2, 10. ünitede geçen bütün kelimeler: evcil ve vahşi hayvanlar, kuşlar ve böcekler.",
+    slug: 'seviye-2-unite-10', group: 'Ünite kelimeleri', title: "Seviye 2, 10. ünite: Hayvanlar",
+    description: "Seviye 2, 10. ünitenin bütün kelimeleri: evcil ve vahşi hayvanlar, kuşlar ve böcekler.",
     words: [
       'خَرُوف', 'خِرَاف', 'حِصَان', 'حَظِيرَة', 'دَجَاج', 'تُغَنِّي', 'عُصْفُور', 'عَصَافِير', 'طُيُور', 'نَمِر', 'قِطَّة', 'أَسَد', 'دُبّ', 'نَسْر', 'أَفْعَى', 'بَبَّغَاء', 'شُجَاع', 'أَتَسَلَّقُ', 'مِنْقَار', 'مَكَان', 'أَمَاكِن', 'عَنْكَبُوت', 'حَشَرَات',
       'الْحَيَوَانَات الْأَلِيفَة', 'الْحَيَوَانَات الْوَحْشِيَّة',
@@ -352,8 +352,8 @@ export const READY_LISTS: ReadyList[] = [
     ]
   },
   {
-    slug: 'silsiletul-lisan-2-unite-11', group: 'Kitap ünite kelimeleri', title: "Silsiletü'l-Lisan 2, 11. ünite: Otel",
-    description: "Silsiletü'l-Lisan Arapçaya Giriş 2, 11. ünitede geçen bütün kelimeler: otel, oda ayırtma ve süitler, resepsiyon konuşmaları.",
+    slug: 'seviye-2-unite-11', group: 'Ünite kelimeleri', title: "Seviye 2, 11. ünite: Otel",
+    description: "Seviye 2, 11. ünitenin bütün kelimeleri: otel, oda ayırtma ve süitler, resepsiyon konuşmaları.",
     words: [
       'غُرْفَة', 'غُرَف', 'تَحْجِزُ', 'مَحْجُوز', 'جَنَاح', 'أَجْنِحَة', 'أُجْرَة', 'تَشْمَلُ', 'ضَرِيبَة', 'شَاغِر', 'تُطِلُّ', 'خَادِم', 'مَسْبَح', 'فَخْم', 'تَقْلِيدِيّ', 'خِدْمَة', 'عَالَم', 'سِيَاحِيّ', 'أَحْمِلُ', 'إِجَازَة', 'زَائِر', 'زُوَّار',
       'مُوَظَّفُ الِاسْتِقْبَالِ', 'مَوْقِفُ سَيَّارَاتٍ', 'النَّادِي الرِّيَاضِيّ', 'تَسْجِيلُ الدُّخُولِ', 'تَسْجِيلُ الْخُرُوجِ', 'مَلِيء بِـ',
@@ -368,8 +368,8 @@ export const READY_LISTS: ReadyList[] = [
     ]
   },
   {
-    slug: 'silsiletul-lisan-2-unite-12', group: 'Kitap ünite kelimeleri', title: "Silsiletü'l-Lisan 2, 12. ünite: Turistik gezi",
-    description: "Silsiletü'l-Lisan Arapçaya Giriş 2, 12. ünitede geçen bütün kelimeler: turistik yerler, müzeler ve tarihî eserler, gezi konuşmaları.",
+    slug: 'seviye-2-unite-12', group: 'Ünite kelimeleri', title: "Seviye 2, 12. ünite: Turistik gezi",
+    description: "Seviye 2, 12. ünitenin bütün kelimeleri: turistik yerler, müzeler ve tarihî eserler, gezi konuşmaları.",
     words: [
       'سَاحِل', 'حَيّ', 'تَارِيخِيّ', 'قَلْعَة', 'جَامِع', 'مَتْحَف', 'مَتَاحِف', 'أَثَرِيّ', 'طَقْس', 'سَائِح', 'يَسْتَمْتِعُ', 'رِمَال', 'نَاعِم', 'مُشْرِق', 'مُرْشِد', 'تِمْثَال', 'آثَار', 'مَسْرَح', 'سُور', 'أَهْرَامَات', 'ضَخْم', 'رِحْلَة', 'بُرْج', 'لَوْحَة',
       'مَصْنُوعَات تَقْلِيدِيَّة', 'إِضَافَةً إِلَى',
@@ -383,8 +383,8 @@ export const READY_LISTS: ReadyList[] = [
     ]
   },
   {
-    slug: 'silsiletul-lisan-2-unite-13', group: 'Kitap ünite kelimeleri', title: "Silsiletü'l-Lisan 2, 13. ünite: Özel günler",
-    description: "Silsiletü'l-Lisan Arapçaya Giriş 2, 13. ünitede geçen bütün kelimeler: bayramlar ve kutlamalar, düğün ve doğum günü, tebrik sözleri, mazi, muzari ve emir.",
+    slug: 'seviye-2-unite-13', group: 'Ünite kelimeleri', title: "Seviye 2, 13. ünite: Özel günler",
+    description: "Seviye 2, 13. ünitenin bütün kelimeleri: bayramlar ve kutlamalar, düğün ve doğum günü, tebrik sözleri, mazi, muzari ve emir.",
     words: [
       'مُنَاسَبَة', 'مُبَارَك', 'نَجَاح', 'قَبْلَ', 'أَزْهَار', 'زِينَة', 'هَدِيَّة', 'هَدَايَا', 'حَفْلَة', 'يُشَارِكُ', 'فَرْحَة', 'أَتَخَرَّجُ', 'أَدْعُو', 'يَحْتَفِلُ', 'عِيد', 'يَتَبَادَلُ', 'تَهَانِي', 'يُوَزِّعُ', 'مُوسِيقَى', 'أَقَارِب', 'رَقْص', 'مِيلَاد', 'زَوَاج', 'خُطُوبَة', 'كَعْكَة', 'عُرْس', 'قَاعَة',
       'تَهَانِينَا', 'سَلِمَتْ يَدَاكَ', 'كُلُّ عَامٍ وَأَنْتُمْ بِخَيْرٍ', 'عِيد مُبَارَك', 'تَنْظِيمُ الْحَفَلَاتِ',
@@ -400,8 +400,8 @@ export const READY_LISTS: ReadyList[] = [
     ]
   },
   {
-    slug: 'silsiletul-lisan-2-unite-14', group: 'Kitap ünite kelimeleri', title: "Silsiletü'l-Lisan 2, 14. ünite: Sağlık",
-    description: "Silsiletü'l-Lisan Arapçaya Giriş 2, 14. ünitede geçen bütün kelimeler: hastane ve doktor, ilaç ve reçete, ambulans, ikil ve çoğul sıfatlar.",
+    slug: 'seviye-2-unite-14', group: 'Ünite kelimeleri', title: "Seviye 2, 14. ünite: Sağlık",
+    description: "Seviye 2, 14. ünitenin bütün kelimeleri: hastane ve doktor, ilaç ve reçete, ambulans, ikil ve çoğul sıfatlar.",
     words: [
       'مُسْتَشْفَى', 'مَرِيض', 'مَرْضَى', 'طَبِيب', 'أَطِبَّاء', 'شِفَاء', 'يُعَالِجُ', 'مُمَرِّضَة', 'دَوَاء', 'وَصْفَة', 'صَيْدَلِيَّة', 'يَنْقُلُ', 'حُقْنَة', 'يَفْحَصُ', 'بَطْن', 'اِسْتَلْقِ', 'اِكْشِفْ', 'ضَارّ', 'أَسْنَان',
       'سَيَّارَةُ الْإِسْعَافِ', 'حَالَاتُ الضَّرُورَةِ', 'الْوَجَبَات الصِّحِّيَّة', 'أَتَمَنَّى لَكَ الشِّفَاءَ',
@@ -414,8 +414,8 @@ export const READY_LISTS: ReadyList[] = [
     ]
   },
   {
-    slug: 'silsiletul-lisan-2-unite-15', group: 'Kitap ünite kelimeleri', title: "Silsiletü'l-Lisan 2, 15. ünite: Katılma ve karşı çıkma",
-    description: "Silsiletü'l-Lisan Arapçaya Giriş 2, 15. ünitede geçen bütün kelimeler: fikir sorma, kabul etme ve reddetme, izin isteme, iş görüşmesi.",
+    slug: 'seviye-2-unite-15', group: 'Ünite kelimeleri', title: "Seviye 2, 15. ünite: Katılma ve karşı çıkma",
+    description: "Seviye 2, 15. ünitenin bütün kelimeleri: fikir sorma, kabul etme ve reddetme, izin isteme, iş görüşmesi.",
     words: [
       'صَحِيح', 'مَقْبُول', 'فِكْرَة', 'آسِف', 'أُجَرِّبُ', 'مُوَافِق', 'شَرِكَة', 'رَاتِب', 'أَرْجُو', 'تُخَالِفُ', 'تَعْلِيمَات', 'تَقْبَلُ', 'تَرْفُضُ', 'مَمْنُوع', 'دَعْوَة',
       'مَا رَأْيُكَ', 'بِالتَّأْكِيدِ', 'لِلْأَسَفِ', 'هَلْ يُمْكِنُنِي', 'طَبْعًا', 'لَا بَأْسَ', 'سِيرَة ذَاتِيَّة',

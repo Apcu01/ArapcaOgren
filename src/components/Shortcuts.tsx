@@ -14,10 +14,10 @@ export const GO: [string, string, string][] = [
   ['p', '/lig', 'Haftalık lig'],
   ['s', '/sozluk', 'Sözlük'],
   ['k', '/kelime-bul', 'Kelime bul'],
-  ['o', '/okuma', 'Okuma'],
+  ['o', '/okuma', 'Okuma metinleri'],
   ['l', '/listelerim', 'Listelerim'],
   ['c', '/siniflar', 'Sınıflarım'],
-  ['y', '/canli', 'Yarışma'],
+  ['y', '/canli', 'Canlı yarışma'],
   ['f', '/alfabe', 'Alfabe'],
   ['h', '/hatalarim', 'Hatalarım']
 ];
