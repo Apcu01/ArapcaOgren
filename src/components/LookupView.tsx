@@ -236,8 +236,8 @@ function Lookup({ words, slugs }: { words: DictWord[]; slugs: Record<string, str
   return (
     <div className="max-w-[900px] mx-auto px-4 sm:px-6 pt-10 pb-20 flex flex-col gap-7">
       <div className="flex flex-col gap-3">
-        <span className="text-[13px] font-semibold tracking-[.12em] uppercase text-lab">Kelime bul</span>
-        <h1 className="m-0 text-[36px] sm:text-[44px] font-bold tracking-tight leading-tight">Duyduğun kelimeyi yaz</h1>
+        <span className="text-[13px] font-semibold tracking-[.12em] uppercase text-lab">Duyduğun kelimeyi yaz</span>
+        <h1 className="m-0 text-[36px] sm:text-[44px] font-bold tracking-tight leading-tight">Arapça kelime bul</h1>
         <p className="m-0 text-mute text-lg max-w-[680px] leading-relaxed">Arapça bir kelimeyi Latin harfleriyle, duyduğun gibi yaz: <i>ketebe</i>, <i>afvan</i>, <i>müderris</i>. Yazdığın harfler kelimede birebir aranır; harekeyi yanlış yazsan da (<i>efvan</i>, <i>katabe</i>), cezmi ya da şeddeyi atlasan da bulur. Arapça harflerle de yazabilir ya da mikrofona dokunup söyleyebilirsin.</p>
       </div>
 

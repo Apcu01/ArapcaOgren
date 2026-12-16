@@ -1,11 +1,12 @@
 import Link from 'next/link';
 import { Contact, LegalDoc, Sec } from '@/components/LegalDoc';
+import { pageMeta } from '@/lib/seo';
 
-export const metadata = {
+export const metadata = pageMeta({
   title: 'Gizlilik ve aydınlatma metni',
   description: 'ArapcaOgren hangi kişisel verileri, hangi amaçla ve ne kadar süre tutar; KVKK kapsamındaki hakların ve hesabını nasıl silebileceğin.',
-  alternates: { canonical: '/gizlilik' }
-};
+  path: '/gizlilik'
+});
 
 export default function PrivacyPage() {
   return (

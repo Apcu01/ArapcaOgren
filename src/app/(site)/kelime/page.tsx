@@ -1,15 +1,16 @@
 import Link from 'next/link';
-import { getWordIndex } from '@/lib/words';
+import { getWordPages } from '@/lib/words';
+import { pageMeta } from '@/lib/seo';
 
-export const metadata = {
+export const metadata = pageMeta({
   title: 'Arapça kelimeler ve anlamları',
-  description: 'Temel Arapça kelimelerin anlamları, okunuşları, harekeli yazılışları ve kökleri. Selamlaşmalar, meslekler, fiiller, sıfatlar, ev eşyaları ve daha fazlası.',
-  alternates: { canonical: '/kelime' }
-};
+  description: 'Arapça kelimelerin anlamları, okunuşları, harekeli yazılışları ve kökleri. Selamlaşmalar, meslekler, fiiller, sıfatlar, ev eşyaları ve daha fazlası, sesli.',
+  path: '/kelime'
+});
 
 // Bütün kelime sayfalarının dizini (okunuşa göre alfabetik): hem ziyaretçiler hem arama motorları için
 export default async function WordIndexPage() {
-  const words = await getWordIndex();
+  const words = await getWordPages();
   const groups = new Map<string, typeof words>();
   for (const w of words) {
     const k = w.slug[0]?.toLocaleUpperCase('tr') || '#';

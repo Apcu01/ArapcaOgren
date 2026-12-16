@@ -5,6 +5,7 @@ import { audioCost, deleteReading, draftReading, generateAudio, missingAudio, mo
 import { firstIssue, ReadingZ } from '@/lib/reading-schema';
 import { getReading } from '@/lib/reading-store';
 import { READING_LEVELS } from '@/lib/readings';
+import { pingIndexNow } from '@/lib/indexnow';
 
 const slug = z.string().min(1).max(64);
 const Body = z.discriminatedUnion('action', [
@@ -29,10 +30,16 @@ export async function POST(req: Request) {
       if (!r.success) return fail(firstIssue(r.error));
       const res = await saveReading(r.data, b.isNew);
       if ('error' in res) return fail(res.error!);
+      // Yayındaki metin değiştiyse arama motorlarına bildir
+      if (await getReading(res.slug!)) pingIndexNow(`/okuma/${res.slug}`);
       const missing = await missingAudio(r.data);
       return ok({ slug: res.slug, missing: missing.length, cost: audioCost(missing) });
     }
-    case 'publish': return (await setPublished(b.slug, b.on)) ? ok() : fail('Metin bulunamadı.', 404);
+    case 'publish': {
+      if (!(await setPublished(b.slug, b.on))) return fail('Metin bulunamadı.', 404);
+      if (b.on) pingIndexNow(`/okuma/${b.slug}`, '/okuma');
+      return ok();
+    }
     case 'delete': return (await deleteReading(b.slug)) ? ok() : fail('Metin bulunamadı.', 404);
     case 'move': return ok({ moved: await moveReading(b.slug, b.dir) });
     case 'audio': {

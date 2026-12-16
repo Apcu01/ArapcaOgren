@@ -1,8 +1,13 @@
 import DictionaryView from '@/components/DictionaryView';
 import { getTopics } from '@/lib/topics';
 import { getWordSlugMap } from '@/lib/words';
+import { pageMeta } from '@/lib/seo';
 
-export const metadata = { title: 'Sözlük', description: 'Derslerde geçen bütün Arapça kelimeler: Türkçe ve İngilizce karşılıkları, okunuşları ve sesli telaffuzları.', alternates: { canonical: '/sozluk' } };
+export const metadata = pageMeta({
+  title: 'Arapça-Türkçe sözlük',
+  description: 'Derslerde geçen bütün Arapça kelimeler: Türkçe ve İngilizce karşılıkları, okunuşları, kökleri ve sesli telaffuzları. Türkçe, İngilizce ya da Arapça ara.',
+  path: '/sozluk'
+});
 
 // Önceden hazırlanır; ?konu= süzgeci tarayıcıda okunur
 export default async function DictionaryPage() {

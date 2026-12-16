@@ -2,12 +2,13 @@ import LiveLanding from '@/components/live/LiveLanding';
 import { getShared } from '@/lib/lists';
 import { getTopics } from '@/lib/topics';
 import { READY_LISTS, unitNewWords } from '@/lib/ready-lists';
+import { pageMeta } from '@/lib/seo';
 
-export const metadata = {
-  title: 'Canlı yarışma',
+export const metadata = pageMeta({
+  title: 'Canlı Arapça kelime yarışması',
   description: 'Sınıfça Arapça kelime yarışması: öğretmen yarışmayı açar, öğrenciler telefondan PIN ile katılır. Hesap gerekmez.',
-  alternates: { canonical: '/canli' }
-};
+  path: '/canli'
+});
 
 // ?paylasim= ile paylaşılan bir listeden yarışma açılabilir (listenin adı sunucuda okunur)
 export default async function LivePage({ searchParams }: { searchParams: Promise<{ paylasim?: string }> }) {

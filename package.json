@@ -21,7 +21,8 @@
     "audio:narrate": "tsx scripts/narrate.ts",
     "test:e2e": "playwright test",
     "db:lexicon": "tsx scripts/lexicon.ts",
-    "db:migrate": "tsx scripts/migrate.ts"
+    "db:migrate": "tsx scripts/migrate.ts",
+    "indexnow": "tsx scripts/indexnow.ts"
   },
   "dependencies": {
     "@fontsource/manrope": "^5.3.2",

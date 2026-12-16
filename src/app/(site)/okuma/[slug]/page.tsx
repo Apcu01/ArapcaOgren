@@ -4,6 +4,7 @@ import { sentenceAr } from '@/lib/readings';
 import { getReading, getReadings } from '@/lib/reading-store';
 import { SITE_NAME } from '@/lib/site';
 import { getTopics } from '@/lib/topics';
+import { pageMeta } from '@/lib/seo';
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -14,11 +15,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Params) {
   const r = await getReading((await params).slug);
   if (!r) return { title: 'Metin bulunamadı', robots: { index: false } };
-  return {
-    title: `${r.title}: Arapça okuma metni`,
-    description: `${r.desc} Kelime kelime anlamı, sesi ve anlama sorularıyla.`,
-    alternates: { canonical: `/okuma/${r.slug}` }
-  };
+  return pageMeta({ title: `${r.title}: Arapça okuma metni`, description: `${r.desc} Kelime kelime anlamı, sesi ve anlama sorularıyla.`, path: `/okuma/${r.slug}`, type: 'article' });
 }
 
 export default async function ReadingPage({ params }: Params) {

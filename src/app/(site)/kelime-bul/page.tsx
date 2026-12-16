@@ -1,12 +1,13 @@
 import LookupView, { type DictWord } from '@/components/LookupView';
 import { getTopics } from '@/lib/topics';
 import { getWordSlugMap } from '@/lib/words';
+import { pageMeta } from '@/lib/seo';
 
-export const metadata = {
-  title: 'Kelime bul',
+export const metadata = pageMeta({
+  title: 'Arapça kelime bul: duyduğun gibi yaz',
   description: 'Arapça bir kelimeyi duyduğun gibi Latin harfleriyle yaz (ketebe, afvan, müderris); harekeli yazılışını, anlamını, kökünü ve örnek cümlesini gör.',
-  alternates: { canonical: '/kelime-bul' }
-};
+  path: '/kelime-bul'
+});
 
 // Önceden hazırlanır; ?q= aramayı tarayıcı okur
 export default async function LookupPage() {

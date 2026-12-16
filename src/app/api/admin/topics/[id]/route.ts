@@ -6,6 +6,7 @@ import { fail, ok, parse } from '@/lib/api';
 import { TopicInput } from '@/lib/topic-schema';
 import { writeTopic } from '../write';
 import { refreshSite } from '@/lib/cache';
+import { pingIndexNow } from '@/lib/indexnow';
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -25,6 +26,7 @@ export async function PUT(req: Request, { params }: Ctx) {
   if (p.data.id !== id) return fail('Dersin kısa adı değiştirilemez.');
   const topic = await writeTopic(p.data, false);
   refreshSite('topics:');
+  if (p.data.published) pingIndexNow(`/konu/${id}`);
   return ok({ topic });
 }
 
@@ -39,6 +41,7 @@ export async function PATCH(req: Request, { params }: Ctx) {
   if (!(await exists(id))) return fail('Ders bulunamadı.', 404);
   if (Object.keys(p.data).length) await db.update(schema.topics).set(p.data).where(eq(schema.topics.id, id));
   refreshSite('topics:');
+  if (p.data.published) pingIndexNow(`/konu/${id}`, '/');
   return ok();
 }
 

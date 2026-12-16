@@ -6,14 +6,15 @@ import AddToList from '@/components/lists/AddToList';
 import { I, Raw } from '@/components/icons';
 import { rootOf, spaced } from '@/lib/roots';
 import { SITE_NAME, siteOrigin } from '@/lib/site';
-import { getWord, getWordIndex } from '@/lib/words';
+import { getWord, getWordPages } from '@/lib/words';
+import { pageMeta } from '@/lib/seo';
 
 type Props = { params: Promise<{ slug: string }> };
 
 // Kelime sayfaları önceden hazırlanır; yeni kelimeler ilk ziyarette hazırlanıp saklanır
 export const dynamicParams = true;
 export async function generateStaticParams() {
-  return (await getWordIndex()).map((w) => ({ slug: w.slug }));
+  return (await getWordPages()).map((w) => ({ slug: w.slug }));
 }
 
 const cap = (s: string) => s.charAt(0).toLocaleUpperCase('tr') + s.slice(1);
@@ -22,20 +23,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const w = await getWord((await params).slug);
   if (!w) return { title: 'Kelime bulunamadı', robots: { index: false } };
   const title = `${cap(w.tl)} ne demek? ${w.ar} Arapça anlamı`;
-  const description = `${cap(w.tl)} (${w.ar}): ${w.tr}. Arapça kelimenin harekeli yazılışı, okunuşu, ${w.type ? w.type + ' olarak kullanımı, ' : ''}kökü ve sesli telaffuzu.`.slice(0, 160);
-  const url = `/kelime/${w.slug}`;
+  const description = `${cap(w.tl)} (${w.ar}): ${w.tr}. Arapça kelimenin harekeli yazılışı, okunuşu, ${w.type ? w.type + ' olarak kullanımı, ' : ''}kökü ve sesli telaffuzu.`;
   return {
-    title,
-    description,
-    keywords: [`${w.tl} ne demek`, `${w.tl} anlamı`, `${w.tr} arapça`, w.ar, 'Arapça kelime'],
-    alternates: { canonical: url },
-    openGraph: { type: 'article', title: `${title} | ${SITE_NAME}`, description, url }
+    ...pageMeta({ title, description, path: `/kelime/${w.slug}`, type: 'article' }),
+    keywords: [`${w.tl} ne demek`, `${w.tl} anlamı`, `${w.tr} arapça`, w.ar, 'Arapça kelime']
   };
 }
 
 export default async function WordPageView({ params }: Props) {
   const { slug } = await params;
-  const [w, all] = await Promise.all([getWord(slug), getWordIndex()]);
+  const [w, all] = await Promise.all([getWord(slug), getWordPages()]);
   if (!w) notFound();
   const root = rootOf(w.ar);
   const family = root ? all.filter((x) => x.slug !== w.slug && rootOf(x.ar)?.letters === root.letters).slice(0, 12) : [];

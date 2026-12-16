@@ -42,8 +42,8 @@ export default function AlphabetView() {
     <div className="max-w-[1240px] mx-auto px-4 sm:px-6 pt-10 pb-20 flex flex-col gap-10">
       <div className="flex flex-wrap gap-8 items-end justify-between">
         <div className="flex flex-col gap-3 max-w-[700px]">
-          <span className="text-[13px] font-semibold tracking-[.12em] uppercase text-lab">Alfabe</span>
-          <h1 className="m-0 text-[36px] sm:text-[44px] font-bold tracking-tight leading-tight">28 harf, 4 biçim</h1>
+          <span className="text-[13px] font-semibold tracking-[.12em] uppercase text-lab">28 harf, 4 biçim</span>
+          <h1 className="m-0 text-[36px] sm:text-[44px] font-bold tracking-tight leading-tight">Arap alfabesi</h1>
           <p className="m-0 text-mute text-lg leading-relaxed">Arapça sağdan sola yazılır ve harfler kelimedeki yerine göre (tek başına, başta, ortada, sonda) biçim değiştirir. Harfe dokun, adını dinle. Sesli harfler çoğunlukla harf olarak değil, <b className="text-ink">hareke</b> denen işaretlerle gösterilir.</p>
         </div>
         <div className="flex flex-wrap gap-2">

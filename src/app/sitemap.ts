@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 import { eq } from 'drizzle-orm';
 import { db, schema } from '@/db';
 import { siteOrigin } from '@/lib/site';
-import { getWordIndex } from '@/lib/words';
+import { getWordPages } from '@/lib/words';
 import { READY_LISTS } from '@/lib/ready-lists';
 import { getReadings } from '@/lib/reading-store';
 
@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteOrigin();
-  const words = await getWordIndex();
+  const words = await getWordPages();
   const topics = await db.select({ id: schema.topics.id, updatedAt: schema.topics.updatedAt }).from(schema.topics).where(eq(schema.topics.published, true));
   const last = topics.reduce((m, t) => (t.updatedAt > m ? t.updatedAt : m), new Date(0));
   return [
@@ -23,6 +23,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/turkcedeki-arapca`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${base}/sozluk`, lastModified: last, changeFrequency: 'weekly', priority: 0.6 },
     { url: `${base}/yenilikler`, changeFrequency: 'weekly', priority: 0.3 },
+    { url: `${base}/hakkinda`, changeFrequency: 'monthly', priority: 0.4 },
     { url: `${base}/gizlilik`, changeFrequency: 'yearly', priority: 0.2 },
     { url: `${base}/kullanim-kosullari`, changeFrequency: 'yearly', priority: 0.2 },
     { url: `${base}/kelime-bul`, changeFrequency: 'monthly', priority: 0.6 },

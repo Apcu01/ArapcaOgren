@@ -1,11 +1,12 @@
 import Link from 'next/link';
 import { Contact, LegalDoc, Sec } from '@/components/LegalDoc';
+import { pageMeta } from '@/lib/seo';
 
-export const metadata = {
+export const metadata = pageMeta({
   title: 'Kullanım koşulları',
   description: 'ArapcaOgren sitesinin kullanım koşulları: hesap, paylaştığın içerik, sınıflar ve sitenin sorumluluk sınırları.',
-  alternates: { canonical: '/kullanim-kosullari' }
-};
+  path: '/kullanim-kosullari'
+});
 
 export default function TermsPage() {
   return (

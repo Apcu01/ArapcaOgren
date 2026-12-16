@@ -2,12 +2,13 @@ import ReadingList from '@/components/reading/ReadingList';
 import { readMins, wordCount } from '@/lib/readings';
 import { getReadings } from '@/lib/reading-store';
 import { getTopics } from '@/lib/topics';
+import { pageMeta } from '@/lib/seo';
 
-export const metadata = {
+export const metadata = pageMeta({
   title: 'Arapça okuma metinleri',
-  description: 'Derslerdeki kelimelerle yazılmış kısa Arapça hikâyeler. Kelimeye dokununca anlamı ve sesi çıkar, metnin sonunda anlama soruları var.',
-  alternates: { canonical: '/okuma' }
-};
+  description: 'Her seviyeye kısa Arapça okuma metinleri: hikâyeler, mektuplar ve haberler. Kelimeye dokununca anlamı ve sesi çıkar, metnin sonunda anlama soruları var.',
+  path: '/okuma'
+});
 
 export default async function ReadingsPage() {
   const [topics, readings] = await Promise.all([getTopics(), getReadings()]);
@@ -16,9 +17,9 @@ export default async function ReadingsPage() {
   return (
     <div className="max-w-[1100px] mx-auto px-4 sm:px-6 pt-10 pb-20 flex flex-col gap-8">
       <div className="flex flex-col gap-2">
-        <span className="text-[13px] font-semibold tracking-[.12em] uppercase text-lab">Okuma</span>
-        <h1 className="m-0 text-[34px] sm:text-[44px] leading-tight font-bold tracking-tight">Okuma metinleri</h1>
-        <p className="m-0 text-mute max-w-[700px] leading-relaxed">Derslerde öğrendiğin kelimelerle yazılmış kısa hikâyeler. Bilmediğin kelimeye dokun, anlamını ve sesini gör. Cümleleri tek tek ya da baştan sona dinleyebilir, sonunda anlama sorularıyla kendini sınayabilirsin.</p>
+        <span className="text-[13px] font-semibold tracking-[.12em] uppercase text-lab">Okuma metinleri</span>
+        <h1 className="m-0 text-[34px] sm:text-[44px] leading-tight font-bold tracking-tight">Arapça okuma metinleri</h1>
+        <p className="m-0 text-mute max-w-[700px] leading-relaxed">Her seviyeye kısa metinler: hikâyeler, mektuplar ve haberler. Bilmediğin kelimeye dokun, anlamını ve sesini gör. Cümleleri tek tek ya da baştan sona dinleyebilir, sonunda anlama sorularıyla kendini sınayabilirsin.</p>
       </div>
       <ReadingList cards={cards} />
     </div>

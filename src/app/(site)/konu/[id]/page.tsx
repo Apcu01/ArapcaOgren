@@ -6,6 +6,7 @@ import { getNarrationIds } from '@/lib/narration';
 import { getTopics } from '@/lib/topics';
 import type { Topic } from '@/lib/types';
 import { I, Raw } from '@/components/icons';
+import { pageMeta } from '@/lib/seo';
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -23,16 +24,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const t = (await getTopics()).find((x) => x.id === id);
   if (!t) return { title: 'Konu bulunamadı', robots: { index: false } };
-  const title = `${t.name}: Arapça ${t.name.toLocaleLowerCase('tr')} konu anlatımı ve alıştırmalar`;
-  const description = plain(t.long || t.desc).slice(0, 160);
-  const url = `/konu/${t.id}`;
   return {
-    title,
-    description,
-    keywords: [`Arapça ${t.name.toLocaleLowerCase('tr')}`, ...(t.tags || '').split(/\s+/).filter(Boolean).slice(0, 12)],
-    alternates: { canonical: url },
-    openGraph: { type: 'article', title: `${t.name} | ${SITE_NAME}`, description, url, images: [{ url: `/og?id=${t.id}`, width: 1200, height: 630, alt: t.name }] },
-    twitter: { card: 'summary_large_image', title: `${t.name} | ${SITE_NAME}`, description, images: [`/og?id=${t.id}`] }
+    ...pageMeta({ title: `${t.name}: Arapça konu anlatımı`, description: plain(t.long || t.desc), path: `/konu/${t.id}`, image: `/og?id=${t.id}`, imageAlt: t.name, type: 'article' }),
+    keywords: [`Arapça ${t.name.toLocaleLowerCase('tr')}`, ...(t.tags || '').split(/\s+/).filter(Boolean).slice(0, 12)]
   };
 }
 

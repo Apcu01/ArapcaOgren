@@ -5,6 +5,7 @@ import { fail, ok, parse } from '@/lib/api';
 import { TopicInput } from '@/lib/topic-schema';
 import { writeTopic } from './write';
 import { refreshSite } from '@/lib/cache';
+import { pingIndexNow } from '@/lib/indexnow';
 
 // Yeni ders oluştur
 export async function POST(req: Request) {
@@ -16,5 +17,6 @@ export async function POST(req: Request) {
   if (exists.length) return fail('Bu kısa adla bir ders zaten var. Başka bir kısa ad seç.', 409);
   const topic = await writeTopic(p.data, true);
   refreshSite('topics:');
+  if (p.data.published) pingIndexNow(`/konu/${p.data.id}`, '/');
   return ok({ topic });
 }

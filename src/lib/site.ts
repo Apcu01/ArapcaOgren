@@ -1,5 +1,5 @@
 export const SITE_NAME = 'ArapcaOgren';
-export const SITE_DESC = 'Saatler, zamirler, sıfatlar, iyelik ekleri ve daha fazlası: detaylı konu anlatımı, Türkçe ve İngilizce karşılaştırmalı örnekler ve etkinliklerle ücretsiz Arapça öğren.';
+export const SITE_DESC = 'Arapçayı Türkçe anlatımla ücretsiz öğren: alfabeden metin okumaya dört seviyede sesli dersler, alıştırmalar, seviye testi ve Arapça-Türkçe sözlük.';
 
 /** Gizlilik ve kullanım koşulları sayfalarındaki iletişim adresi (KVKK başvuruları buraya yapılır) */
 export const CONTACT_EMAIL = 'efekatman0@gmail.com';

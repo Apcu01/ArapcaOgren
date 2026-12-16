@@ -1,10 +1,11 @@
 import LoanwordsView from '@/components/LoanwordsView';
+import { pageMeta } from '@/lib/seo';
 
-export const metadata = {
+export const metadata = pageMeta({
   title: 'Türkçedeki Arapça kelimeler',
-  description: 'Kitap, saat, hayat, dünya: Türkçede her gün kullandığımız kelimelerin Arapça aslı ve sesi. Anlamı değişenler (medrese, misafir, sadık, muhabbet) ve Arapça çoğuldan gelenler (eşya, evlat, akraba). Anlamı aynı mı oyunuyla çalış.',
-  alternates: { canonical: '/turkcedeki-arapca' }
-};
+  description: 'Kitap, saat, hayat, dünya: Türkçede her gün kullandığımız kelimelerin Arapça aslı ve sesi. Anlamı değişenler ve Arapça çoğuldan gelenler, eşleştirme oyunuyla.',
+  path: '/turkcedeki-arapca'
+});
 
 export default function LoanwordsPage() {
   return <LoanwordsView />;

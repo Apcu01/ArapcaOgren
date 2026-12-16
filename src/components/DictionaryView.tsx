@@ -48,7 +48,7 @@ export default function DictionaryView({ topics, slugs = {} }: { topics: Pick<To
     <div className="max-w-[1000px] mx-auto px-4 sm:px-6 pt-10 pb-20 flex flex-col gap-7">
       <div className="flex flex-col gap-3">
         <span className="text-[13px] font-semibold tracking-[.12em] uppercase text-lab">Sözlük</span>
-        <h1 className="m-0 text-[36px] sm:text-[44px] font-bold tracking-tight leading-tight">Tüm kelimeler</h1>
+        <h1 className="m-0 text-[36px] sm:text-[44px] font-bold tracking-tight leading-tight">Arapça-Türkçe sözlük</h1>
         <p className="m-0 text-mute text-lg max-w-[620px]">Derslerde geçen bütün kelimeler. Türkçe, İngilizce, okunuş ya da Arapça yazarak arayabilirsin; harekesiz yazman yeterli. <b className="text-ink">Kök</b> düğmesi, kelimenin ailesini ve Türkçede aynı kökten gelen kelimeleri gösterir.</p>
         <div className="mt-1 flex flex-wrap gap-2">
           <Link href="/zit-es-anlamlilar" className="h-11 px-4 rounded-xl border border-line3 bg-s2 text-soft font-semibold inline-flex items-center gap-2 hover:text-ink hover:border-lineh"><Raw html={I.pairs(17)} /> Zıt ve eş anlamlılar <Raw html={I.arrow()} /></Link>

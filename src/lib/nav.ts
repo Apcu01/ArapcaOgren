@@ -43,6 +43,7 @@ export const NAV_PROGRESS: NavLink = { href: '/ilerleme', label: 'İlerlemem', d
 export const NAV_SITE: NavLink[] = [
   NAV_PROGRESS,
   { href: '/yenilikler', label: 'Yenilikler', desc: '' },
+  { href: '/hakkinda', label: 'Hakkında', desc: '' },
   { href: '/hesap', label: 'Hesabım', desc: '' }
 ];
 

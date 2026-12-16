@@ -1,0 +1,44 @@
+import type { Metadata } from 'next';
+import { SITE_NAME } from './site';
+
+/** Açıklamayı kelime ortasında kesmeden kısaltır (arama sonuçlarında ~160 karakter görünür) */
+export function clip(s: string, max = 160) {
+  const t = s.replace(/\s+/g, ' ').trim();
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max - 1);
+  const sp = cut.lastIndexOf(' ');
+  return (sp > max * 0.6 ? cut.slice(0, sp) : cut).replace(/[\s,;:.\-]+$/, '') + '.';
+}
+
+type PageMetaInput = {
+  /** Sayfa başlığı; site adı şablonla eklenir */
+  title: string;
+  description: string;
+  /** Sitedeki adres: canonical ve og:url */
+  path: string;
+  /** Paylaşım görseli (varsayılan: sitenin genel görseli) */
+  image?: string;
+  imageAlt?: string;
+  type?: 'website' | 'article';
+  /** Başlık şablonsuz kullanılsın (ana sayfa) */
+  absolute?: boolean;
+};
+
+/**
+ * Bir sayfanın arama ve paylaşım bilgileri tek yerden: başlık, açıklama, canonical, Open Graph ve X kartı.
+ * Next.js alt sayfada openGraph ya da twitter verilince üst düzeninkini tümüyle değiştirdiği için hepsi birlikte üretilir.
+ */
+export function pageMeta({ title, description, path, image = '/og', imageAlt, type = 'website', absolute }: PageMetaInput): Metadata {
+  const full = absolute ? title : `${title} | ${SITE_NAME}`;
+  const desc = clip(description);
+  return {
+    title: absolute ? { absolute: title } : title,
+    description: desc,
+    alternates: { canonical: path },
+    openGraph: { type, locale: 'tr_TR', siteName: SITE_NAME, title: full, description: desc, url: path, images: [{ url: image, width: 1200, height: 630, alt: imageAlt || full }] },
+    twitter: { card: 'summary_large_image', title: full, description: desc, images: [image] }
+  };
+}
+
+/** Arama sonuçlarında çıkmaması gereken sayfalar (giriş, kişisel sayfalar) */
+export const NOINDEX: Metadata['robots'] = { index: false, follow: true };

@@ -4,6 +4,7 @@ import ReadyListBody from '@/components/lists/ReadyListBody';
 import { READY_LISTS, readyList, unitNewWords } from '@/lib/ready-lists';
 import { SITE_NAME } from '@/lib/site';
 import { readyWords } from '@/lib/words';
+import { pageMeta } from '@/lib/seo';
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -14,11 +15,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Params) {
   const l = readyList((await params).slug);
   if (!l) return { title: 'Liste bulunamadı', robots: { index: false } };
-  return {
-    title: `${l.title}: Arapça kelime listesi`,
-    description: `${l.description} ${l.words.length} kelime, okunuşu ve sesiyle.`,
-    alternates: { canonical: `/hazir-listeler/${l.slug}` }
-  };
+  return pageMeta({ title: `${l.title}: Arapça kelime listesi`, description: `${l.description} ${l.words.length} kelime, okunuşu ve sesiyle.`, path: `/hazir-listeler/${l.slug}` });
 }
 
 export default async function ReadyListPage({ params }: Params) {
