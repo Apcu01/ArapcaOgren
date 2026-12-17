@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { fail, ok, parse } from '@/lib/api';
 import { getSessionUser } from '@/lib/auth';
 import { getList, getShared } from '@/lib/lists';
-import { buildQuestions, createGame } from '@/lib/live';
+import { buildQuestions, createGame, LIVE } from '@/lib/live';
 import { throttle } from '@/lib/throttle';
 import { getTopics } from '@/lib/topics';
 import { freshTitle, readyList, unitNewWords } from '@/lib/ready-lists';
@@ -15,8 +15,8 @@ const Body = z.object({
     z.object({ type: z.literal('shared'), token: z.string().min(16).max(32) }),
     z.object({ type: z.literal('ready'), slug: z.string().min(1).max(64), yeni: z.boolean().optional() })
   ]),
-  count: z.number().int().min(3).max(40),
-  seconds: z.union([z.literal(10), z.literal(20), z.literal(30), z.literal(60)]),
+  count: z.number().int().min(3).max(LIVE.maxQuestions),
+  seconds: z.number().int().min(LIVE.minSeconds).max(LIVE.maxSeconds),
   dir: z.enum(['ar', 'tr', 'mix'])
 });
 

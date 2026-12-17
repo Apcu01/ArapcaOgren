@@ -2,7 +2,7 @@ import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { eq } from 'drizzle-orm';
 import { db, schema } from '@/db';
-import { newSessionToken, SESSION_COOKIE, sessionCookieOptions } from '@/lib/auth';
+import { clearSessionCache, newSessionToken, SESSION_COOKIE, sessionCookieOptions } from '@/lib/auth';
 import { exchangeCode, googleEnabled, OAUTH_COOKIE, safeNext, siteUrl, type GoogleProfile } from '@/lib/google';
 
 export async function GET(req: Request) {
@@ -30,8 +30,18 @@ export async function GET(req: Request) {
   // 1) Google hesabı zaten bağlıysa o hesap  2) aynı e-postalı hesap varsa ona bağla  3) yoksa yeni hesap
   let [u] = await db.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.googleSub, profile.sub)).limit(1);
   if (!u) {
-    [u] = await db.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.email, profile.email)).limit(1);
-    if (u) await db.update(schema.users).set({ googleSub: profile.sub }).where(eq(schema.users.id, u.id));
+    const [byEmail] = await db.select({ id: schema.users.id, h: schema.users.passwordHash }).from(schema.users).where(eq(schema.users.email, profile.email)).limit(1);
+    if (byEmail) {
+      u = { id: byEmail.id };
+      // Kayıtta e-posta doğrulanmadığı için bu şifreyi başkası (adresi önceden kaydeden biri) koymuş olabilir.
+      // Adresin sahibi Google ile kanıtlandı: şifre silinir ve hesabın açık oturumları kapanır.
+      // Gerçek sahip isterse Hesap sayfasından mevcut şifre sormadan yeni şifre belirleyebilir.
+      await db.update(schema.users).set({ googleSub: profile.sub, ...(byEmail.h ? { passwordHash: null } : {}) }).where(eq(schema.users.id, u.id));
+      if (byEmail.h) {
+        await db.delete(schema.sessions).where(eq(schema.sessions.userId, u.id));
+        clearSessionCache();
+      }
+    }
   }
   if (!u) {
     const [r] = await db.insert(schema.users)

@@ -15,6 +15,11 @@ type Source = { type: 'topic'; id: string } | { type: 'list'; id: number } | { t
 type Ready = { slug: string; title: string; count: number; fresh?: number };
 /** Seçili mi karşılaştırması: hazır listede "yalnızca yeni kelimeler" seçimi aynı listenin parçası sayılır */
 const sourceKey = (s: Source) => JSON.stringify(s.type === 'ready' ? { type: s.type, slug: s.slug } : s);
+/* Sunucudaki sınırlarla aynı (src/lib/live.ts LIVE) */
+const Q_MIN = 3, Q_MAX = 1000, S_MIN = 5, S_MAX = 300;
+const COUNTS = [5, 10, 15, 20, 30, 50, 100];
+const SECONDS = [10, 20, 30, 60];
+type CountMode = number | 'all' | 'custom';
 
 export default function LiveLanding({ topics, shared, ready }: { topics: LiveTopic[]; shared: { token: string; title: string; count: number } | null; ready: Ready[] }) {
   const router = useRouter();
@@ -22,8 +27,10 @@ export default function LiveLanding({ topics, shared, ready }: { topics: LiveTop
   const [pin, setPin] = useState('');
   const [lists, setLists] = useState<ListSummary[] | null>(null);
   const [source, setSource] = useState<Source | null>(shared ? { type: 'shared', token: shared.token } : null);
-  const [count, setCount] = useState(10);
-  const [seconds, setSeconds] = useState<10 | 20 | 30 | 60>(20);
+  const [countMode, setCountMode] = useState<CountMode>(10);
+  const [customCount, setCustomCount] = useState('40');
+  const [secMode, setSecMode] = useState<number | 'custom'>(20);
+  const [customSec, setCustomSec] = useState('45');
   const [dir, setDir] = useState<Dir>('ar');
   const [busy, setBusy] = useState(false);
 
@@ -50,6 +57,10 @@ export default function LiveLanding({ topics, shared, ready }: { topics: LiveTop
   }
   async function create() {
     if (!source) { toast('Önce bir ders ya da liste seç.'); return; }
+    const count = countMode === 'all' ? Math.min(Q_MAX, Math.max(Q_MIN, total ?? Q_MAX)) : countMode === 'custom' ? Number(customCount) : countMode;
+    if (!Number.isInteger(count) || count < Q_MIN || count > Q_MAX) { toast(`Soru sayısı ${Q_MIN} ile ${Q_MAX} arasında olmalı.`); return; }
+    const seconds = secMode === 'custom' ? Number(customSec) : secMode;
+    if (!Number.isInteger(seconds) || seconds < S_MIN || seconds > S_MAX) { toast(`Süre ${S_MIN} ile ${S_MAX} saniye arasında olmalı.`); return; }
     setBusy(true);
     const r = await post<{ code: string; hostKey: string }>('/api/live', { source, count, seconds, dir });
     setBusy(false);
@@ -70,6 +81,15 @@ export default function LiveLanding({ topics, shared, ready }: { topics: LiveTop
   const listsOk = lists?.filter((l) => l.count >= 4) ?? [];
   const readyOn = source?.type === 'ready' ? source : null;
   const readyFresh = readyOn ? ready.find((r) => r.slug === readyOn.slug)?.fresh : undefined;
+  // Seçilen kaynaktaki kelime sayısı: "Hepsi" seçeneği ve listeden uzun seçenekleri gizlemek için
+  const total = !source ? null
+    : source.type === 'topic' ? topics.find((t) => t.id === source.id)?.words ?? null
+    : source.type === 'list' ? lists?.find((l) => l.id === source.id)?.count ?? null
+    : source.type === 'shared' ? shared?.count ?? null
+    : (source.yeni ? readyFresh : ready.find((r) => r.slug === source.slug)?.count) ?? null;
+  const counts = COUNTS.filter((n) => total === null || n < total);
+  const countValue = typeof countMode === 'number' && !counts.includes(countMode) ? 'all' : String(countMode);
+  const inputCls = 'h-11 px-3 rounded-xl bg-s2 border border-line3 text-ink';
 
   return (
     <div className="max-w-[1100px] mx-auto px-4 sm:px-6 pt-10 pb-20 flex flex-col gap-8">
@@ -133,15 +153,27 @@ export default function LiveLanding({ topics, shared, ready }: { topics: LiveTop
           <div className="grid gap-4 grid-cols-1 sm:grid-cols-3">
             <label className="flex flex-col gap-1.5">
               <span className="text-sm font-semibold text-soft">Soru sayısı</span>
-              <select value={count} onChange={(e) => setCount(Number(e.target.value))} className="h-11 px-3 rounded-xl bg-s2 border border-line3 text-ink">
-                {[5, 10, 15, 20, 30].map((n) => <option key={n} value={n}>{n} soru</option>)}
+              <select value={countValue} onChange={(e) => { const v = e.target.value; setCountMode(v === 'all' || v === 'custom' ? v : Number(v)); }} className={inputCls}>
+                {counts.map((n) => <option key={n} value={n}>{n} soru</option>)}
+                <option value="all">{total ? `Hepsi (${total})` : 'Hepsi'}</option>
+                <option value="custom">Özel sayı</option>
               </select>
+              {countMode === 'custom' && (
+                <input type="number" inputMode="numeric" min={Q_MIN} max={Q_MAX} value={customCount} onChange={(e) => setCustomCount(e.target.value)} aria-label="Soru sayısı" className={inputCls} />
+              )}
             </label>
             <label className="flex flex-col gap-1.5">
               <span className="text-sm font-semibold text-soft">Süre</span>
-              <select value={seconds} onChange={(e) => setSeconds(Number(e.target.value) as 10 | 20 | 30 | 60)} className="h-11 px-3 rounded-xl bg-s2 border border-line3 text-ink">
-                {[10, 20, 30, 60].map((n) => <option key={n} value={n}>Soru başına {n} sn</option>)}
+              <select value={String(secMode)} onChange={(e) => setSecMode(e.target.value === 'custom' ? 'custom' : Number(e.target.value))} className={inputCls}>
+                {SECONDS.map((n) => <option key={n} value={n}>Soru başına {n} sn</option>)}
+                <option value="custom">Özel süre</option>
               </select>
+              {secMode === 'custom' && (
+                <div className="flex items-center gap-2">
+                  <input type="number" inputMode="numeric" min={S_MIN} max={S_MAX} value={customSec} onChange={(e) => setCustomSec(e.target.value)} aria-label="Soru başına saniye" className={`${inputCls} w-full min-w-0`} />
+                  <span className="text-sm text-mute shrink-0">sn ({S_MIN}-{S_MAX})</span>
+                </div>
+              )}
             </label>
             <label className="flex flex-col gap-1.5">
               <span className="text-sm font-semibold text-soft">Soru yönü</span>

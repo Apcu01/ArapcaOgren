@@ -3,13 +3,9 @@ import { and, eq, gt, lt, or } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
 import { db, schema } from '@/db';
 import { blockedFor, RULES, waitMessage, type AttemptKind } from './limits';
+import { clientIp } from './client-ip';
 
-/** İstemcinin IP adresi (vekil sunucu arkasında X-Forwarded-For'un ilk değeri) */
-export function clientIp(req: Request) {
-  const xff = req.headers.get('x-forwarded-for');
-  if (xff) return xff.split(',')[0].trim().slice(0, 64);
-  return (req.headers.get('x-real-ip') || 'yerel').slice(0, 64);
-}
+export { clientIp };
 
 /** Engel varsa 429 yanıtı döndürür, yoksa null */
 export async function limitCheck(kind: AttemptKind, req: Request, email: string | null) {

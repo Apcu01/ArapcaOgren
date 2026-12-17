@@ -28,7 +28,8 @@ type Game = {
 };
 export type LivePool = { words: { ar: string; tl: string; tr: string }[]; count: number; dir: Dir };
 
-export const LIVE = { maxPlayers: 80, maxGames: 500, idleMs: 3 * 3600_000, nameMax: 20 };
+// Soru sayısının pratik bir sınırı yok (listedeki kelime sayısı kadar); süre öğretmenin seçimi
+export const LIVE = { maxPlayers: 80, maxGames: 500, idleMs: 3 * 3600_000, nameMax: 20, maxQuestions: 1000, minSeconds: 5, maxSeconds: 300 };
 
 const g = globalThis as unknown as { __arbLive?: Map<string, Game> };
 const games = (g.__arbLive ??= new Map<string, Game>());
@@ -71,11 +72,16 @@ const get = (code: string) => {
   return x;
 };
 
-/** Süre dolduysa ya da herkes cevapladıysa soruyu kapatır (her okumada tembel olarak) */
+/** Bu kadar süredir durum sormayan öğrencinin sayfası kapalı sayılır (telefon saniyede bir sorar) */
+const ACTIVE_MS = 15_000;
+/** Süre dolduysa ya da ekranı açık herkes cevapladıysa soruyu kapatır (her okumada tembel olarak).
+    Sayfasını kapatmış öğrenci beklenmez; yoksa tek bir öğrenci yüzünden bütün sınıf her soruda sürenin sonunu bekler. */
 function advance(x: Game) {
   if (x.phase !== 'question') return;
-  const all = x.players.size > 0 && [...x.players.values()].every((p) => p.answers.has(x.q));
-  if (Date.now() >= x.endsAt || all) { x.phase = 'reveal'; bump(x); }
+  const now = Date.now();
+  const waiting = [...x.players.values()].filter((p) => p.answers.has(x.q) || now - p.seenAt < ACTIVE_MS);
+  const all = waiting.length > 0 && waiting.every((p) => p.answers.has(x.q));
+  if (now >= x.endsAt || all) { x.phase = 'reveal'; bump(x); }
 }
 
 function ranking(x: Game) {
@@ -123,6 +129,7 @@ export function answer(code: string, pid: string, pkey: string, q: number, choic
   const points = ok ? Math.round(1000 - 500 * Math.min(1, ms / (x.seconds * 1000))) + Math.min(5, p.streak - 1) * 100 : 0;
   p.score += points;
   p.answers.set(q, { choice, ms, points, ok });
+  p.seenAt = Date.now();
   bump(x);
   advance(x);
   return { ok: true };
