@@ -1,6 +1,7 @@
 import Header, { Footer } from '@/components/Header';
 import Shortcuts from '@/components/Shortcuts';
 import Tour from '@/components/Tour';
+import SignupNudge from '@/components/SignupNudge';
 import { BadgeWatcher } from '@/components/Badges';
 import { OfflineBanner, OfflineDialog } from '@/components/Offline';
 import { latestNewsId } from '@/lib/news';
@@ -18,6 +19,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <BadgeWatcher />
       <OfflineDialog />
       <Tour />
+      <SignupNudge />
     </>
   );
 }

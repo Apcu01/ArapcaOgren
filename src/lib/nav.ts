@@ -12,7 +12,8 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: '/okuma', label: 'Okuma metinleri', desc: 'Kelimesine dokunarak okunan kısa metinler' },
       { href: '/alfabe#benzer-sesler', label: 'Benzer sesler', desc: 'Karışan sesleri dinleyerek ayırt et' },
       { href: '/alfabe#rakamlar', label: 'Rakamlar ve sayılar', desc: 'Arapça rakamları oku, sayıları dinle' },
-      { href: '/alfabe/klavye', label: 'Arapça klavye', desc: 'Arapça yazmayı öğren, hızını ölç' }
+      { href: '/alfabe/klavye', label: 'Arapça klavye', desc: 'Arapça yazmayı öğren, hızını ölç' },
+      { href: '/rehber', label: 'Rehber', desc: 'Nereden başlanır, ne kadar sürer: yazılar' }
     ]
   },
   {

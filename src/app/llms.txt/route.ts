@@ -1,4 +1,5 @@
 import { HOME_FAQ } from '@/lib/faq';
+import { GUIDES } from '@/lib/guides';
 import { LEVELS, LEVEL_INFO, levelRank } from '@/lib/levels';
 import { getReadings } from '@/lib/reading-store';
 import { READY_LISTS } from '@/lib/ready-lists';
@@ -28,6 +29,9 @@ export async function GET() {
   L.push(`- [Arapça seviye testi](${base}/seviye-testi): 20 soruda hangi seviyeden başlanacağını gösterir`);
   L.push(`- [Arap alfabesi](${base}/alfabe): 28 harf, harflerin biçimleri, harekeler, çizerek yazma`);
   L.push(`- [Bütün dersler](${base}/): seviyelere göre ders listesi`, '');
+  L.push('## Rehber yazıları', '');
+  for (const g of GUIDES) L.push(`- [${g.title}](${base}/rehber/${g.slug}): ${g.desc}`);
+  L.push('');
   for (const lv of LEVELS) {
     const ts = topics.filter((t) => t.level === lv).sort((a, b) => a.n - b.n);
     if (!ts.length) continue;

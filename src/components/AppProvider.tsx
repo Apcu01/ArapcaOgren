@@ -11,6 +11,7 @@ import type { Metric } from '@/lib/metrics';
 import { flushOutbox, send } from '@/lib/outbox';
 import { DEFAULT_SETTINGS, parseSettings, SETTINGS_CLASSES, SETTINGS_COOKIE, settingsClasses, THEME_COLOR, type Settings } from '@/lib/settings';
 import { AR_FONT_FLAG, arabic } from '@/lib/fonts';
+import { entryRef } from '@/lib/traffic';
 export type { Settings };
 const LS_KEY = 'arblearn:v1';
 const ANON_KEY = 'arblearn:anon';
@@ -18,6 +19,8 @@ const MISTAKES_KEY = 'arblearn:mistakes';
 const MAX_LOCAL_MISTAKES = 300;
 // Oturum gelene kadar başlıkta hesap düğmesi yerine bir an 'Giriş yap' görünmesin diye son üyenin adı
 const HINT_KEY = 'arblearn:user-hint';
+// Sekmenin ilk sayfası kaydedildi mi (ziyaretçinin nereden geldiği yalnızca girişte gönderilir)
+const ENTRY_KEY = 'arblearn:entry';
 type UserHint = { name: string };
 
 const empty = (): ProgressState => ({ progress: {}, last: null, days: [], counts: {} });
@@ -498,7 +501,14 @@ function RouteSignals({ track }: { track: Ctx['track'] }) {
   useEffect(() => {
     // Konu sayfaları TopicView içinde ders kimliğiyle ayrıca sayılır
     if (!pathname || pathname.startsWith('/admin') || pathname === '/konu') return;
-    track('view', { path: pathname });
+    let ref: string | null = null;
+    try {
+      if (!sessionStorage.getItem(ENTRY_KEY)) {
+        sessionStorage.setItem(ENTRY_KEY, '1');
+        ref = entryRef(document.referrer, location.search, location.host);
+      }
+    } catch { /* depolama kapalı */ }
+    track('view', ref ? { path: pathname, ref } : { path: pathname });
   }, [pathname, track]);
 
   // Görünür sekme dakikada bir sinyal gönderir (yönetim sayfaları hariç)

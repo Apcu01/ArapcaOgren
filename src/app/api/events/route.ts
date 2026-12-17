@@ -9,6 +9,8 @@ const Body = z.object({
   type: z.enum(['view', 'lesson', 'activity']),
   anonId: z.string().max(64).nullable().optional(),
   path: z.string().max(255).optional(),
+  // Sekmenin ilk sayfasında: yönlendiren site, utm:kaynak ya da direct (bkz. src/lib/traffic.ts)
+  ref: z.string().max(120).regex(/^[a-z0-9.:_-]+$/).optional(),
   topicId: z.string().max(64).optional(),
   actKey: z.string().max(64).optional(),
   score: z.number().min(0).max(1).optional(),
@@ -28,6 +30,7 @@ export async function POST(req: Request) {
     userId: user?.id ?? null,
     anonId: e.anonId ?? null,
     path: e.path ?? null,
+    ref: e.type === 'view' ? e.ref ?? null : null,
     topicId: e.topicId ?? null,
     actKey: e.actKey ?? null,
     score: e.score ?? null

@@ -45,7 +45,13 @@ const ENDLESS: Record<string, [string, string]> = {
 };
 // Eski tablolara sonradan eklenen sütunlar
 const COLUMNS: [table: string, column: string, def: string][] = [
-  ["users", "league_hidden", "tinyint(1) NOT NULL DEFAULT '0'"]
+  ["users", "league_hidden", "tinyint(1) NOT NULL DEFAULT '0'"],
+  ["events", "ref", "varchar(120) DEFAULT NULL"]
+];
+
+// Eski tablolara sonradan eklenen dizinler
+const INDEXES: [table: string, name: string, columns: string[]][] = [
+  ['events', 'events_anon_idx', ['anon_id']]
 ];
 
 async function main() {
@@ -63,6 +69,13 @@ async function main() {
     console.log("+ " + t + "." + c);
   };
   for (const [t, c, def] of COLUMNS) await addColumn(t, c, def);
+  // Sonradan eklenen dizinler
+  for (const [t, name, cols] of INDEXES) {
+    const [r] = await conn.query<mysql.RowDataPacket[]>('SELECT 1 FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = ? AND index_name = ?', [t, name]);
+    if (r.length) continue;
+    await conn.query('CREATE INDEX ' + q(name) + ' ON ' + q(t) + ' (' + cols.map(q).join(', ') + ')');
+    console.log('+ ' + t + '.' + name);
+  }
   // Ses anahtarı harfi harfine karşılaştırılır: varsayılan düzen harekeleri yok sayar, harekeli "v:" anahtarları (مِنْ / مَنْ) çakışırdı
   const [[ak]] = await conn.query<mysql.RowDataPacket[]>("SELECT COLLATION_NAME c FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'audio' AND column_name = 'text_key'");
   if (ak && ak.c !== 'utf8mb4_bin') {

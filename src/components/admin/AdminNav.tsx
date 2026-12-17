@@ -7,6 +7,7 @@ import { I, Raw } from '../icons';
 
 const ITEMS: [string, string, keyof typeof I][] = [
   ['/admin', 'Genel bakış', 'chart'],
+  ['/admin/buyume', 'Büyüme', 'rocket'],
   ['/admin/kullanicilar', 'Kullanıcılar', 'user'],
   ['/admin/dersler', 'Dersler ve etkinlikler', 'book'],
   ['/admin/okuma', 'Okuma metinleri', 'read'],

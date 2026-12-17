@@ -103,8 +103,10 @@ export const events = mysqlTable('events', {
   topicId: varchar('topic_id', { length: 64 }),
   actKey: varchar('act_key', { length: 64 }),
   score: double('score'),
+  // Yalnızca sekmenin ilk sayfa görüntülemesinde: ziyaretçinin geldiği yer (bkz. src/lib/traffic.ts)
+  ref: varchar('ref', { length: 120 }),
   createdAt: timestamp('created_at').notNull().default(sql`CURRENT_TIMESTAMP`)
-}, (t) => [index('events_created_idx').on(t.createdAt), index('events_type_idx').on(t.type, t.createdAt)]);
+}, (t) => [index('events_created_idx').on(t.createdAt), index('events_type_idx').on(t.type, t.createdAt), index('events_anon_idx').on(t.anonId)]);
 
 
 // Kullanıcının yanlış yaptığı sorular ("Hatalarım"); soru, oynatılabilir biçimde saklanır
