@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = `${cap(w.tl)} ne demek? ${w.ar} Arapça anlamı`;
   const description = `${cap(w.tl)} (${w.ar}): ${w.tr}. Arapça kelimenin harekeli yazılışı, okunuşu, ${w.type ? w.type + ' olarak kullanımı, ' : ''}kökü ve sesli telaffuzu.`;
   return {
-    ...pageMeta({ title, description, path: `/kelime/${w.slug}`, type: 'article' }),
+    ...pageMeta({ title, description, path: `/kelime/${w.slug}`, image: `/og?w=${encodeURIComponent(w.slug)}`, imageAlt: `${w.ar} (${w.tl}): ${w.tr}`, type: 'article' }),
     keywords: [`${w.tl} ne demek`, `${w.tl} anlamı`, `${w.tr} arapça`, w.ar, 'Arapça kelime']
   };
 }

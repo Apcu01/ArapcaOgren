@@ -1,13 +1,24 @@
-import { ogImage } from '@/lib/og';
+import { ogImage, ogWordImage } from '@/lib/og';
 import { getTopics } from '@/lib/topics';
+import { getWord } from '@/lib/words';
 
-// /og?id=saatler: dersin sosyal medya önizleme görseli
+const CACHE = 'public, max-age=86400, stale-while-revalidate=604800';
+
+// /og?id=saatler: dersin sosyal medya önizleme görseli; /og?w=kitab: kelime sayfasının görseli
 export async function GET(req: Request) {
-  const id = new URL(req.url).searchParams.get('id');
+  const q = new URL(req.url).searchParams;
+  const slug = q.get('w');
+  const word = slug ? await getWord(slug) : null;
+  if (word) {
+    const img = await ogWordImage(word);
+    img.headers.set('Cache-Control', CACHE);
+    return img;
+  }
+  const id = q.get('id');
   const t = id ? (await getTopics()).find((x) => x.id === id) : undefined;
   const img = t
     ? await ogImage({ kicker: `Ders ${t.n} · ${t.level}`, title: t.name, sub: t.desc.replace(/\{\{|\}\}|<[^>]+>/g, '').replace(/[؀-ۿ]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 120) })
     : await ogImage({ kicker: 'Ücretsiz Arapça dersleri', title: 'Arapça Öğren', sub: 'Konu anlatımı, örnekler ve etkinliklerle adım adım: saatler, zamirler, sıfatlar ve daha fazlası.' });
-  img.headers.set('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
+  img.headers.set('Cache-Control', CACHE);
   return img;
 }

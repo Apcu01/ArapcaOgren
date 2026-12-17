@@ -5,6 +5,7 @@
 import { HARAKAT, LETTERS } from './alphabet';
 import type { Faq } from './faq';
 import { LEVELS, LEVEL_INFO } from './levels';
+import { MORE_GUIDES } from './guides-more';
 
 export type Col = 'ar' | 'glyph' | 'tl' | 't';
 export type Block =
@@ -33,7 +34,7 @@ export type Guide = {
 
 const D = '2026-12-17';
 
-export const GUIDES: Guide[] = [
+const BASE_GUIDES: Guide[] = [
   {
     slug: 'arapca-nasil-ogrenilir',
     title: 'Arapça nasıl öğrenilir? Sıfırdan adım adım yol haritası',
@@ -676,6 +677,8 @@ export const GUIDES: Guide[] = [
     ]
   }
 ];
+
+export const GUIDES: Guide[] = [...BASE_GUIDES, ...MORE_GUIDES];
 
 export const guideBySlug = (slug: string) => GUIDES.find((g) => g.slug === slug) || null;
 
