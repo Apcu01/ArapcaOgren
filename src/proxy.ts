@@ -9,7 +9,16 @@ const SAFE = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 const deny = () => NextResponse.json({ error: 'Bu istek yalnızca sitenin kendi sayfalarından gönderilebilir.' }, { status: 403 });
 
+/* Alan adının önceki sahibinin WordPress adresleri (2014-2019): 404 yerine 410 "kalıcı olarak kaldırıldı" döner,
+   Google bunları dizinden daha hızlı siler ve tekrar tekrar taramaz. Bu sitede bu adreslerle çakışan sayfa yok. */
+const GONE = /^\/(feed|comments\/feed|xmlrpc\.php|wp-[^/]*(\/.*)?|(category|tag|author)\/.*|\d{4}\/.*)\/?$/;
+
 export function proxy(req: NextRequest) {
+  if (!req.nextUrl.pathname.startsWith('/api/')) {
+    return GONE.test(req.nextUrl.pathname)
+      ? new NextResponse('Bu sayfa kaldırıldı.', { status: 410, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Robots-Tag': 'noindex' } })
+      : NextResponse.next();
+  }
   if (SAFE.has(req.method)) return NextResponse.next();
   // Güncel tarayıcılar isteğin nereden geldiğini bu başlıkla bildirir; sayfadaki betik değiştiremez
   const site = req.headers.get('sec-fetch-site');
@@ -25,4 +34,6 @@ export function proxy(req: NextRequest) {
   return NextResponse.next();
 }
 
-export const config = { matcher: '/api/:path*' };
+export const config = {
+  matcher: ['/api/:path*', '/feed', '/comments/feed', '/xmlrpc.php', '/(wp-.*)', '/category/:path*', '/tag/:path*', '/author/:path*', '/(\\d{4})/:path*']
+};

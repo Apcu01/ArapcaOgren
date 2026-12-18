@@ -71,3 +71,15 @@ describe('başka siteden işlem (CSRF) koruması', () => {
     expect(passes(proxy(req('GET', { 'sec-fetch-site': 'cross-site' })))).toBe(true);
   });
 });
+
+describe('alan adının önceki sahibinin WordPress adresleri', () => {
+  const get = (path: string) => proxy(new NextRequest('http://localhost:3000' + path));
+  it('410 döner', () => {
+    for (const p of ['/feed', '/comments/feed', '/xmlrpc.php', '/wp-login.php', '/wp-admin', '/wp-content/uploads/a.jpg', '/2014/01/merhaba-dunya', '/category/genel', '/tag/arapca', '/author/admin'])
+      expect(get(p).status, p).toBe(410);
+  });
+  it('sitenin kendi sayfalarına dokunmaz', () => {
+    for (const p of ['/kelime/ahmer', '/rehber/arapca-saat', '/canli/123456', '/konu/renkler', '/tagler', '/feedback'])
+      expect(get(p).headers.get('x-middleware-next'), p).toBe('1');
+  });
+});

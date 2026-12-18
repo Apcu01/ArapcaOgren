@@ -209,6 +209,13 @@ function Lookup({ words, slugs }: { words: DictWord[]; slugs: Record<string, str
     if (initialQ && !started.current) { started.current = true; run(initialQ, initialB); }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const runRef = useRef(run);
+  useEffect(() => { runRef.current = run; }, [run]);
+  const clearCtx = useCallback(() => { setCtxInput(''); runRef.current(q, ''); }, [q]);
+
+  // Sonuçlar yalnızca arama değişince yeniden çizilir: kutuya yazarken her tuşta bütün kartlar çizilmez (telefonda yazma gecikmesi)
+  const results = useMemo(() => {
+  if (!q) return null;
   const markFit = (w: DictWord): Card => ({ ...w, root: '', slug: slugs[w.ar], fit: !!terms && localFit(terms, w) > 0 });
   const aiCards: Card[] = ai.status === 'done'
     ? ai.data.results.map((r) => ({ ...r, topics: dictByAr.get(arKey(r.ar))?.topics }))
@@ -232,6 +239,50 @@ function Lookup({ words, slugs }: { words: DictWord[]; slugs: Record<string, str
       )}
     </>
   );
+  return (
+        <div className="flex flex-col gap-6" aria-live="polite">
+          {ctx && (
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              <span className="text-mute">Bağlam:</span>
+              <span className="px-3 py-1 rounded-full bg-chip border border-chipln text-acct font-semibold" dir="auto">{ctx}</span>
+              <button type="button" onClick={clearCtx} className="text-faint hover:text-ink text-xs font-semibold">Bağlamı kaldır</button>
+            </div>
+          )}
+          {!localLast && localGroups}
+
+          {lex && (
+            <Group title={lex.near ? 'Bunu mu demek istedin?' : 'Sözlüğümüzden'} sub={lex.near ? 'Yazdığına tam uyan kelime yok; aynı harflerle yazılan, harekeleri farklı kelimeler.' : 'Kontrol edilmiş sözlüğümüzde bulundu.'}>
+              {lexCards.map((c) => <ResultCard key={c.ar + c.tr} c={{ ...c, slug: slugs[c.ar] }} />)}
+            </Group>
+          )}
+          {ai.status === 'idle' && (hasLocal || lex) && (
+            <div className={`flex flex-wrap items-center gap-3 p-4 rounded-2xl border border-dashed ${ctxMiss ? 'border-acc' : 'border-line3'}`}>
+              <span className="text-sm text-mute flex-1 min-w-[220px]">{ctxMiss
+                ? 'Bulunan sonuçlar verdiğin bağlamla eşleşmedi. Yapay zekâ, kelimeyi bu bağlama göre arayabilir.'
+                : 'Aradığın bu değil mi? Yapay zekâ başka anlamları ve örnek cümleleri de bulabilir.'}</span>
+              <button type="button" onClick={() => askAi(q, true, ctx)} className="h-10 px-4 rounded-xl bg-s2 border border-line3 text-soft font-semibold hover:border-lineh hover:text-ink inline-flex items-center gap-2"><Raw html={I.bulb(16)} /> Yapay zekâya sor</button>
+            </div>
+          )}
+
+          {ai.status === 'loading' && (
+            <div className="p-6 rounded-2xl bg-s1 border border-line flex items-center gap-3 text-mute" role="status">
+              <span className="w-4 h-4 rounded-full border-2 border-acc border-t-transparent animate-spin" aria-hidden="true" /> Aranıyor, birkaç saniye sürebilir
+            </div>
+          )}
+          {ai.status === 'login' && <AiLoginCard />}
+          {ai.status === 'error' && <p role="alert" className="m-0 px-4 py-3 rounded-xl bg-badbg border border-badln text-bad">{ai.msg}</p>}
+          {ai.status === 'done' && (
+            <Group title="Yapay zekâ sonucu" sub={[ctx ? 'Verdiğin bağlam dikkate alındı.' : '', ai.source === 'cache' ? 'Bu kelime daha önce de arandı.' : ''].filter(Boolean).join(' ') || undefined}>
+              {aiCards.map((c) => <ResultCard key={c.ar + c.tr} c={{ ...c, slug: slugs[c.ar] }} />)}
+              {!aiCards.length && <p className="m-0 p-6 rounded-2xl bg-s1 border border-line text-mute">Bu yazıma uyan bir kelime bulunamadı. Farklı bir yazımla dene (örneğin harekeleri değiştirerek).</p>}
+              {ai.data.note && <p className="m-0 flex gap-2 text-[15px] text-prose leading-relaxed"><span className="text-acct shrink-0 mt-0.5"><Raw html={I.bulb(17)} /></span>{ai.data.note}</p>}
+              <p className="m-0 text-xs text-faint">Yapay zekâ ile bulundu; nadiren hatalı olabilir. Derslerde geçen kelimeler işaretlidir.</p>
+            </Group>
+          )}
+          {localLast && localGroups}
+        </div>
+  );
+  }, [q, ctx, ctxMiss, terms, local, lex, ai, slugs, dictByAr, askAi, clearCtx]);
 
   return (
     <div className="max-w-[900px] mx-auto px-4 sm:px-6 pt-10 pb-20 flex flex-col gap-7">
@@ -272,49 +323,7 @@ function Lookup({ words, slugs }: { words: DictWord[]; slugs: Record<string, str
         </div>
       </form>
 
-      {q && (
-        <div className="flex flex-col gap-6" aria-live="polite">
-          {ctx && (
-            <div className="flex flex-wrap items-center gap-2 text-sm">
-              <span className="text-mute">Bağlam:</span>
-              <span className="px-3 py-1 rounded-full bg-chip border border-chipln text-acct font-semibold" dir="auto">{ctx}</span>
-              <button type="button" onClick={() => { setCtxInput(''); run(q, ''); }} className="text-faint hover:text-ink text-xs font-semibold">Bağlamı kaldır</button>
-            </div>
-          )}
-          {!localLast && localGroups}
-
-          {lex && (
-            <Group title={lex.near ? 'Bunu mu demek istedin?' : 'Sözlüğümüzden'} sub={lex.near ? 'Yazdığına tam uyan kelime yok; aynı harflerle yazılan, harekeleri farklı kelimeler.' : 'Kontrol edilmiş sözlüğümüzde bulundu.'}>
-              {lexCards.map((c) => <ResultCard key={c.ar + c.tr} c={{ ...c, slug: slugs[c.ar] }} />)}
-            </Group>
-          )}
-          {ai.status === 'idle' && (hasLocal || lex) && (
-            <div className={`flex flex-wrap items-center gap-3 p-4 rounded-2xl border border-dashed ${ctxMiss ? 'border-acc' : 'border-line3'}`}>
-              <span className="text-sm text-mute flex-1 min-w-[220px]">{ctxMiss
-                ? 'Bulunan sonuçlar verdiğin bağlamla eşleşmedi. Yapay zekâ, kelimeyi bu bağlama göre arayabilir.'
-                : 'Aradığın bu değil mi? Yapay zekâ başka anlamları ve örnek cümleleri de bulabilir.'}</span>
-              <button type="button" onClick={() => askAi(q, true, ctx)} className="h-10 px-4 rounded-xl bg-s2 border border-line3 text-soft font-semibold hover:border-lineh hover:text-ink inline-flex items-center gap-2"><Raw html={I.bulb(16)} /> Yapay zekâya sor</button>
-            </div>
-          )}
-
-          {ai.status === 'loading' && (
-            <div className="p-6 rounded-2xl bg-s1 border border-line flex items-center gap-3 text-mute" role="status">
-              <span className="w-4 h-4 rounded-full border-2 border-acc border-t-transparent animate-spin" aria-hidden="true" /> Aranıyor, birkaç saniye sürebilir
-            </div>
-          )}
-          {ai.status === 'login' && <AiLoginCard />}
-          {ai.status === 'error' && <p role="alert" className="m-0 px-4 py-3 rounded-xl bg-badbg border border-badln text-bad">{ai.msg}</p>}
-          {ai.status === 'done' && (
-            <Group title="Yapay zekâ sonucu" sub={[ctx ? 'Verdiğin bağlam dikkate alındı.' : '', ai.source === 'cache' ? 'Bu kelime daha önce de arandı.' : ''].filter(Boolean).join(' ') || undefined}>
-              {aiCards.map((c) => <ResultCard key={c.ar + c.tr} c={{ ...c, slug: slugs[c.ar] }} />)}
-              {!aiCards.length && <p className="m-0 p-6 rounded-2xl bg-s1 border border-line text-mute">Bu yazıma uyan bir kelime bulunamadı. Farklı bir yazımla dene (örneğin harekeleri değiştirerek).</p>}
-              {ai.data.note && <p className="m-0 flex gap-2 text-[15px] text-prose leading-relaxed"><span className="text-acct shrink-0 mt-0.5"><Raw html={I.bulb(17)} /></span>{ai.data.note}</p>}
-              <p className="m-0 text-xs text-faint">Yapay zekâ ile bulundu; nadiren hatalı olabilir. Derslerde geçen kelimeler işaretlidir.</p>
-            </Group>
-          )}
-          {localLast && localGroups}
-        </div>
-      )}
+      {results}
     </div>
   );
 }
