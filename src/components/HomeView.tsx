@@ -13,6 +13,7 @@ import { LEVELS as LEVEL_LIST, LEVEL_INFO, levelRank, type Level } from '@/lib/l
 const lv = (l: string) => ({ '--lv': `var(--c-l${Math.min(levelRank(l), 3) + 1})` }) as CSSProperties;
 /** Derslerin dışındaki alıştırmalar */
 const EXTRAS: [string, string, string, string][] = [
+  ['/yazma', 'ع ا', 'Yazı atölyesi', 'Bir konuda yaz; ع yerine ا gibi karışan harf hatalarını bul ve çalış.'],
   ['/alfabe#benzer-sesler', 'ق ك', 'Benzer sesler', 'قَلْب mi, كَلْب mi? Karışan sesleri dinleyerek ayırt et.'],
   ['/alfabe#rakamlar', '٣٤٥', 'Rakamlar ve sayılar', 'Arapça rakamları oku; sayı, fiyat ve telefon numarası dinle.'],
   ['/alfabe/klavye', 'ش', 'Arapça klavye', 'Bilgisayarda Arapça yazmayı harf harf öğren, hızını ölç.'],
@@ -229,7 +230,7 @@ export default function HomeView({ topics }: { topics: TopicSummary[] }) {
           <h2 id="ek-alistirmalar" className="m-0 text-[28px] font-bold tracking-tight">Ek alıştırmalar</h2>
           <span className="text-[15px] text-mute2">Derslerin yanında kulağını, okumanı ve yazmanı geliştiren alıştırmalar.</span>
         </div>
-        <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
           {EXTRAS.map(([h, g, t, d]) => (
             <Link key={h} href={h} className="cat flex gap-4 p-5 rounded-2xl bg-s3 border border-line text-ink hover:text-ink">
               <span className="w-12 h-12 shrink-0 rounded-xl bg-chip border border-chipln text-acct flex items-center justify-center font-ar text-[20px]" aria-hidden="true">{g}</span>

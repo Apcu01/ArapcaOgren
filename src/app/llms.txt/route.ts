@@ -51,6 +51,7 @@ export async function GET() {
   L.push(`- [Kelime bul](${base}/kelime-bul): duyduğun kelimeyi Latin harfleriyle yazarak bul`);
   L.push(`- [Türkçedeki Arapça kelimeler](${base}/turkcedeki-arapca): Türkçeye Arapçadan geçen kelimeler ve anlam farkları`);
   L.push(`- [Zıt ve eş anlamlılar](${base}/zit-es-anlamlilar)`);
+  L.push(`- [Yazı atölyesi: Arapça yazım denetimi](${base}/yazma)`);
   L.push(`- [Hazır kelime listeleri](${base}/hazir-listeler): ${READY_LISTS.length} liste`);
   L.push(`- [Arapça klavye](${base}/alfabe/klavye): Arapça yazmayı öğrenme alıştırması`);
   L.push(`- [Canlı yarışma](${base}/canli): sınıflar için PIN ile katılınan kelime yarışması`, '');

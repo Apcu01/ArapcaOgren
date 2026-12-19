@@ -19,7 +19,8 @@ export const GO: [string, string, string][] = [
   ['c', '/siniflar', 'Sınıflarım'],
   ['y', '/canli', 'Canlı yarışma'],
   ['f', '/alfabe', 'Alfabe'],
-  ['h', '/hatalarim', 'Hatalarım']
+  ['h', '/hatalarim', 'Hatalarım'],
+  ['z', '/yazma', 'Yazı atölyesi']
 ];
 
 const GENERAL: [string, string][] = [

@@ -403,3 +403,12 @@ export const siteSettings = mysqlTable('site_settings', {
   k: varchar('k', { length: 40 }).primaryKey(),
   v: varchar('v', { length: 500 }).notNull()
 });
+
+// Yazı atölyesi: üyenin yazım denetiminde karıştırdığı harfler; misafirlerde tarayıcıda tutulur.
+// pair harf kodlarıyla yazılır ("0639>0627": ayn yerine elif), Arapça harfler sıralama kuralına takılmasın (bkz. src/lib/writing.ts)
+export const writingConfusions = mysqlTable('writing_confusions', {
+  userId: int('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  pair: varchar('pair', { length: 12 }).notNull(),
+  n: int('n').notNull().default(0),
+  updatedAt: timestamp('updated_at').notNull().defaultNow().onUpdateNow()
+}, (t) => [primaryKey({ columns: [t.userId, t.pair] })]);

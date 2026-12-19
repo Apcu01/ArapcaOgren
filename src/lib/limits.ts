@@ -1,5 +1,5 @@
 // Kaba kuvvet koruması kuralları (saf fonksiyonlar; veritabanından bağımsız test edilebilir)
-export type AttemptKind = 'login' | 'register' | 'password' | 'report' | 'lookup' | 'book';
+export type AttemptKind = 'login' | 'register' | 'password' | 'report' | 'lookup' | 'book' | 'writing';
 
 export const RULES: Record<AttemptKind, { windowMin: number; perEmail?: number; perIp?: number; countOk?: boolean }> = {
   // Aynı e-postaya 15 dakikada 5, aynı IP'den 20 hatalı giriş
@@ -13,7 +13,9 @@ export const RULES: Record<AttemptKind, { windowMin: number; perEmail?: number; 
   // Yapay zekâ ile kelime arama (sözlükten ve önbellekten gelenler sayılmaz): aynı IP'den saatte 120
   lookup: { windowMin: 60, perIp: 120, countOk: true },
   // Kitap giriş kodu: aynı IP'den 15 dakikada 8 hatalı deneme
-  book: { windowMin: 15, perIp: 8 }
+  book: { windowMin: 15, perIp: 8 },
+  // Yazı atölyesi yapay zekâ değerlendirmesi: hesap başına saatte 15, aynı IP'den saatte 40
+  writing: { windowMin: 60, perEmail: 15, perIp: 40, countOk: true }
 };
 
 export type AttemptRow = { email: string | null; ip: string; ok: boolean; createdAt: Date };

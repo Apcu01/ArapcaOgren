@@ -6,6 +6,7 @@ import { shuffle } from './text';
 import type { Word } from './types';
 import { DRILLS, numberTexts, pairTexts, rakamQ, SOUND_GROUPS, soundTexts } from './drills';
 import { loanTexts } from './loanwords';
+import { SPELL_GROUPS } from './spelling';
 
 export type EQ = {
   /** Aynı sorunun art arda gelmemesi için anahtar */
@@ -49,10 +50,11 @@ export const KIND_TR: Record<string, string> = {
   'kelime-anlam': 'Kelimenin anlamı', 'kelime-ar': 'Kelimenin Arapçası', 'kelime-dinle': 'Kelimeyi dinleme',
   'rakam-oku': 'Rakam okuma', 'rakam-yaz': 'Rakamla yazma', 'rakam-dinle': 'Sayı dinleme', 'rakam-telefon': 'Telefon numarası', 'rakam-fiyat': 'Fiyat dinleme',
   'zit-ar': 'Zıt anlamlısını bulma', 'zit-tr': 'Zıt anlamlı (Türkçeden)', 'es-ar': 'Eş anlamlısını bulma', 'es-tr': 'Eş anlamlı (Türkçeden)',
-  'tk-ayni': 'Anlamı aynı mı?', 'tk-anlam': 'Arapçadaki anlamı', 'tk-ar': 'Arapça aslı', 'tk-dinle': 'Dinleyip bulma'
+  'tk-ayni': 'Anlamı aynı mı?', 'tk-anlam': 'Arapçadaki anlamı', 'tk-ar': 'Arapça aslı', 'tk-dinle': 'Dinleyip bulma',
+  'yazim-harf': 'Eksik harfi bulma', 'yazim-dinle': 'Dinleyip doğru yazılışı bulma', 'yazim-sec': 'Doğru yazılışı bulma'
 };
 /** Oturum özeti: benzer seslerde harf grubuna göre (ح ve ه), diğerlerinde soru türüne göre */
-export const kindLabel = (q: Pick<EQ, 'kind' | 'label' | 'g'>) => (q.g?.startsWith('ses-') ? q.label.replace(/^Benzer sesler: /, '') : KIND_TR[q.kind] || q.label);
+export const kindLabel = (q: Pick<EQ, 'kind' | 'label' | 'g'>) => (q.g?.startsWith('ses-') ? q.label.replace(/^Benzer sesler: /, '') : q.g?.startsWith('yazim-') ? q.label : KIND_TR[q.kind] || q.label);
 
 /** Hatalarım'da kural başlıkları */
 export const RULE_TR: Record<string, string> = {
@@ -60,7 +62,8 @@ export const RULE_TR: Record<string, string> = {
   dizme: 'Cümle kurma ve kelime sırası', fiil: 'Zamir ve fiil uyumu', cogul: 'Tekil, ikil ve çoğul', iyelik: 'İyelik ekleri',
   ta: 'ة ve ت değişimi', inde: 'Sahiplik: عِنْدَ + ek', kelime: 'Kelime anlamları', saat: 'Saatler',
   rakam: 'Arapça rakamlar', sayi: 'Sayıları dinleme', zit: 'Zıt anlamlılar', es: 'Eş anlamlılar', turkce: 'Türkçedeki Arapça kelimeler',
-  ...Object.fromEntries(SOUND_GROUPS.map((gr) => ['ses-' + gr.id, 'Benzer sesler: ' + gr.title]))
+  ...Object.fromEntries(SOUND_GROUPS.map((gr) => ['ses-' + gr.id, 'Benzer sesler: ' + gr.title])),
+  ...Object.fromEntries(SPELL_GROUPS.map((gr) => ['yazim-' + gr.id, 'Yazım: ' + gr.title]))
 };
 
 /** Zamir sorularının kural başlığı (soru türünden; fiilli ve isimli cümleler ayrılır) */

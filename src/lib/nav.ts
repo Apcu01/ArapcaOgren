@@ -29,6 +29,7 @@ export const NAV_GROUPS: NavGroup[] = [
     id: 'study', title: 'Çalış', links: [
       { href: '/hazir-listeler', label: 'Hazır listeler', desc: 'Konulara göre hazır kelime listeleri' },
       { href: '/listelerim', label: 'Listelerim', desc: 'Kendi kelime listelerin' },
+      { href: '/yazma', label: 'Yazı atölyesi', desc: 'Konu seç, yaz; yazım hatalarını bul' },
       { href: '/hatalarim', label: 'Hatalarım', desc: 'Yanlış yaptığın soruları tekrar çöz', key: 'mistakes' },
       { href: '/canli', label: 'Canlı yarışma', desc: 'Sınıfınla ya da arkadaşlarınla yarış' },
       { href: '/lig', label: 'Haftalık lig', desc: 'Çalıştıkça puan topla' },

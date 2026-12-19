@@ -7,17 +7,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { gradeAr, type Grade } from '@/lib/study';
 import { useApp } from './AppProvider';
 import { I, Raw } from './icons';
+import ArKeyboard from './ArKeyboard';
 
 export type DictItem = { id: string | number; ar: string; tl?: string; tr: string };
 export type DictResult = { right: number; total: number; wrong: (DictItem & { given: string })[] };
-
-/** Ekran klavyesi: Arapça klavyesi olmayanlar için (harekesiz yazmak yeterli) */
-const KEYS = [
-  'ض ص ث ق ف غ ع ه خ ح ج',
-  'ش س ي ب ل ا ت ن م ك ط',
-  'ء ر ى ة و ز ظ د ذ',
-  'أ إ آ ؤ ئ'
-].map((r) => r.split(' '));
 
 type Step = DictItem & { retry: boolean };
 
@@ -143,21 +136,7 @@ export default function Dictation({ items, onAnswer, onProgress, onFinish }: {
             <button type="submit" className="h-11 px-6 rounded-xl bg-acc text-onacc font-bold">Kontrol et</button>
           </div>
         )}
-        {kb && !res && (
-          <div dir="rtl" className="flex flex-col gap-1.5 p-2 rounded-2xl bg-s1 border border-line" aria-label="Arapça ekran klavyesi">
-            {KEYS.map((row, i) => (
-              <div key={i} className="flex justify-center gap-1.5">
-                {row.map((k) => <button key={k} type="button" onClick={() => type(k)} className="ar flex-1 max-w-[46px] h-11 rounded-lg bg-s3 border border-line2 text-ink text-[22px] hover:border-lineh" lang="ar">{k}</button>)}
-                {i === KEYS.length - 1 && (
-                  <>
-                    <button type="button" onClick={() => type(' ')} className="flex-2 max-w-[120px] h-11 rounded-lg bg-s3 border border-line2 text-soft text-xs font-semibold">boşluk</button>
-                    <button type="button" onClick={back} aria-label="Sil" className="flex-1 max-w-[60px] h-11 rounded-lg bg-s3 border border-line2 text-soft inline-flex items-center justify-center"><Raw html={I.back(18)} /></button>
-                  </>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
+        {kb && !res && <ArKeyboard onKey={type} onBack={back} />}
       </form>
 
       <div aria-live="polite">

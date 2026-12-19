@@ -21,6 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/alfabe`, changeFrequency: 'yearly', priority: 0.7 },
     { url: `${base}/alfabe/klavye`, changeFrequency: 'yearly', priority: 0.5 },
     { url: `${base}/zit-es-anlamlilar`, changeFrequency: 'monthly', priority: 0.6 },
+    { url: `${base}/yazma`, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${base}/turkcedeki-arapca`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${base}/sozluk`, lastModified: last, changeFrequency: 'weekly', priority: 0.6 },
     { url: `${base}/yenilikler`, changeFrequency: 'weekly', priority: 0.3 },

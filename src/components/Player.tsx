@@ -40,7 +40,8 @@ import { qTypeOf, questionKey, questionLabel, type AnswerRec } from '@/lib/qkey'
 import { I, Raw } from './icons';
 import ReportButton from './ReportButton';
 
-export type PTopic = { id: string; name: string; words: Word[] };
+/** gen: sınırsız pratiğin kendi soru üreticisi (Yazı atölyesindeki "Doğru harfi seç" gibi derse bağlı olmayanlar) */
+export type PTopic = { id: string; name: string; words: Word[]; gen?: (() => EQ) | null };
 type Wrong = { prompt: string; right: string; given?: string; why?: string };
 /** Sınırsız pratik sonucu; kinds: soru türüne göre özet; timed: 60 saniye meydan okuma (doğru sayısı ve rekor) */
 type Endless = { answered: number; correct: number; best: number; kinds?: { label: string; n: number; ok: number }[]; timed?: { correct: number; record: number; isNew: boolean } };
@@ -973,7 +974,7 @@ function DigitAnswer({ picked, answer, onDone }: { picked: string | null; answer
 
 function EndlessPractice({ topic, act, finish, setHdr, toTop, endlessRef, close, log, miss, hit, tally }: SubProps) {
   const { tx, speak, playUntilEnd, toast } = useApp();
-  const gen = useMemo(() => endlessGen(topic.id, topic.words), [topic.id, topic.words]);
+  const gen = useMemo(() => topic.gen ?? endlessGen(topic.id, topic.words), [topic.gen, topic.id, topic.words]);
   const recent = useRef<string[]>([]);
   const make = () => { const q = nextQ(gen!, recent.current); recent.current = [...recent.current.slice(-5), q.key]; return q; };
   const [stats, setStats] = useState<Endless & { streak: number }>({ answered: 0, correct: 0, best: 0, streak: 0 });
@@ -1034,7 +1035,7 @@ function EndlessPractice({ topic, act, finish, setHdr, toTop, endlessRef, close,
   if (!q) return <p className="text-center text-mute">Bu derste sınırsız pratik için yeterli kelime yok.</p>;
   // Hatalarım'a eklenen soru (çoktan seçmeli; tek sesli dinleme soruları dinleme olarak kalır)
   const asQ = (): Question => ({
-    t: q.listen && !q.seq && (q.g?.startsWith('ses-') || q.input) ? 'listen' : 'mc',
+    t: q.listen && !q.seq && (q.g?.startsWith('ses-') || q.g?.startsWith('yazim-') || q.input) ? 'listen' : 'mc',
     q: q.prompt + (q.tr ? ' ' + q.tr : ''), ar: q.ar, g: q.g,
     options: q.tiles || q.input ? shuffle([q.a, ...(q.alt || [])]) : q.options, a: q.a, why: q.why
   });
