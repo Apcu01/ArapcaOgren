@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { legacyTarget } from '@/lib/legacy-urls';
 
 /* Başka bir siteden kullanıcı adına işlem yapılmasını (CSRF) önler.
    Oturum çerezi SameSite=Lax olduğu için başka alan adlarından gelen POST isteklerinde zaten gönderilmez; ancak aynı ana
@@ -15,6 +16,9 @@ const GONE = /^\/(feed|comments\/feed|xmlrpc\.php|wp-[^/]*(\/.*)?|(category|tag|
 
 export function proxy(req: NextRequest) {
   if (!req.nextUrl.pathname.startsWith('/api/')) {
+    // Önceki sitenin ders yazıları ve bölümleri: konusu tutan güncel sayfaya kalıcı yönlenir
+    const legacy = legacyTarget(req.nextUrl.pathname);
+    if (legacy) return NextResponse.redirect(new URL(legacy, req.nextUrl.origin), 301);
     return GONE.test(req.nextUrl.pathname)
       ? new NextResponse('Bu sayfa kaldırıldı.', { status: 410, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Robots-Tag': 'noindex' } })
       : NextResponse.next();
@@ -35,5 +39,7 @@ export function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/api/:path*', '/feed', '/comments/feed', '/xmlrpc.php', '/(wp-.*)', '/category/:path*', '/tag/:path*', '/author/:path*', '/(\\d{4})/:path*']
+  matcher: ['/api/:path*', '/feed', '/comments/feed', '/xmlrpc.php', '/(wp-.*)', '/category/:path*', '/tag/:path*', '/author/:path*', '/(\\d{4})/:path*', '/([^/]+\\.html)',
+    // Önceki sitenin bölümleri (LEGACY_SECTIONS ile aynı; matcher sabit yazılmak zorunda)
+    '/etiket/:path*', '/kategori/:path*', '/videolar/:path*', '/dersler/:path*', '/dokumanlar/:path*', '/resimler/:path*', '/kolay-arapca/:path*', '/pratik-arapca-2/:path*', '/component/:path*']
 };

@@ -8,6 +8,8 @@ import { rootOf, spaced } from '@/lib/roots';
 import { SITE_NAME, siteOrigin } from '@/lib/site';
 import { getWord, getWordPages } from '@/lib/words';
 import { pageMeta } from '@/lib/seo';
+import { wordSlug } from '@/lib/slug';
+import { primaryMeaning, spellingVariants, wordDescription, wordTitle } from '@/lib/word-seo';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -22,11 +24,11 @@ const cap = (s: string) => s.charAt(0).toLocaleUpperCase('tr') + s.slice(1);
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const w = await getWord((await params).slug);
   if (!w) return { title: 'Kelime bulunamadı', robots: { index: false } };
-  const title = `${cap(w.tl)} ne demek? ${w.ar} Arapça anlamı`;
-  const description = `${cap(w.tl)} (${w.ar}): ${w.tr}. Arapça kelimenin harekeli yazılışı, okunuşu, ${w.type ? w.type + ' olarak kullanımı, ' : ''}kökü ve sesli telaffuzu.`;
+  const title = wordTitle(w);
+  const description = wordDescription(w);
   return {
     ...pageMeta({ title, description, path: `/kelime/${w.slug}`, image: `/og?w=${encodeURIComponent(w.slug)}`, imageAlt: `${w.ar} (${w.tl}): ${w.tr}`, type: 'article' }),
-    keywords: [`${w.tl} ne demek`, `${w.tl} anlamı`, `${w.tr} arapça`, w.ar, 'Arapça kelime']
+    keywords: [`${w.tl} ne demek`, `${w.tl} anlamı`, `${primaryMeaning(w.tr)} arapça`, `${primaryMeaning(w.tr)} arapça yazılışı`, w.ar, 'Arapça kelime']
   };
 }
 
@@ -36,16 +38,33 @@ export default async function WordPageView({ params }: Props) {
   if (!w) notFound();
   const root = rootOf(w.ar);
   const family = root ? all.filter((x) => x.slug !== w.slug && rootOf(x.ar)?.letters === root.letters).slice(0, 12) : [];
+  // Aynı okunuşlu başka kelimeler (emsi "dün" / emşî "yürüyorum"): sayfalar birbirine bağlanır, arama aynı sayfada toplanır
+  const homographs = all.filter((x) => x.slug !== w.slug && wordSlug(x.tl) === wordSlug(w.tl)).slice(0, 8);
+  const variants = spellingVariants(w.tl);
+  const meaning = primaryMeaning(w.tr);
   const base = siteOrigin();
+  const url = `${base}/kelime/${w.slug}`;
   const ld = {
     '@context': 'https://schema.org',
-    '@type': 'DefinedTerm',
-    name: w.ar,
-    alternateName: w.tl,
-    description: w.tr,
-    inLanguage: 'ar',
-    url: `${base}/kelime/${w.slug}`,
-    inDefinedTermSet: { '@type': 'DefinedTermSet', name: `${SITE_NAME} Arapça sözlük`, url: `${base}/kelime` }
+    '@graph': [
+      {
+        '@type': 'DefinedTerm',
+        name: w.ar,
+        alternateName: [w.tl, ...variants],
+        description: w.tr,
+        inLanguage: 'ar',
+        url,
+        inDefinedTermSet: { '@type': 'DefinedTermSet', name: `${SITE_NAME} Arapça sözlük`, url: `${base}/kelime` }
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: SITE_NAME, item: `${base}/` },
+          { '@type': 'ListItem', position: 2, name: 'Arapça kelimeler', item: `${base}/kelime` },
+          { '@type': 'ListItem', position: 3, name: cap(w.tl), item: url }
+        ]
+      }
+    ]
   };
 
   return (
@@ -79,6 +98,20 @@ export default async function WordPageView({ params }: Props) {
               <dd className="m-0 mt-1 flex items-center gap-3"><Ar t={w.muAr} className="text-[26px]" /><span className="text-soft">{w.muTl}</span><SayBtn text={w.muAr} cls="w-9 h-9" size={16} /></dd></div>
           )}
         </dl>
+        {meaning && (
+          <p className="m-0 text-[15px] text-prose leading-relaxed">
+            <strong className="text-ink">{cap(meaning)}</strong> Arapçada <span className="font-ar text-[19px]" lang="ar" dir="rtl">{w.ar}</span> diye yazılır ve <strong className="text-ink">{w.tl}</strong> diye okunur.
+            {variants.length > 0 && <> Diğer yazılışları: {variants.join(', ')}.</>}
+          </p>
+        )}
+        {homographs.length > 0 && (
+          <p className="m-0 text-[15px] text-mute leading-relaxed">
+            Aynı okunuşla başka anlamlar:{' '}
+            {homographs.map((h, i) => (
+              <span key={h.slug}>{i > 0 && ', '}<Link href={`/kelime/${h.slug}`} className="text-acct font-semibold hover:text-ink">{h.tl} ({primaryMeaning(h.tr)})</Link></span>
+            ))}
+          </p>
+        )}
         {w.note && <p className="m-0 flex gap-2 text-[15px] text-prose leading-relaxed"><span className="text-acct shrink-0 mt-0.5"><Raw html={I.bulb(17)} /></span>{w.note}</p>}
       </section>
 

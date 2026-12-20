@@ -42,3 +42,14 @@ export function pageMeta({ title, description, path, image = '/og', imageAlt, ty
 
 /** Arama sonuçlarında çıkmaması gereken sayfalar (giriş, kişisel sayfalar) */
 export const NOINDEX: Metadata['robots'] = { index: false, follow: true };
+
+/** Sayfa yolu yapılandırılmış verisi (BreadcrumbList): arama sonucunda adres yerine "Site › Bölüm › Sayfa" görünür */
+export function breadcrumbLd(base: string, items: [name: string, path: string][]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: base + path }))
+  };
+}
+
+export const jsonLd = (data: unknown) => ({ __html: JSON.stringify(data).replace(/</g, '\\u003c') });

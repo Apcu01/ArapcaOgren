@@ -2,9 +2,9 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import ReadyListBody from '@/components/lists/ReadyListBody';
 import { READY_LISTS, readyList, unitNewWords } from '@/lib/ready-lists';
-import { SITE_NAME } from '@/lib/site';
+import { SITE_NAME, siteOrigin } from '@/lib/site';
 import { readyWords } from '@/lib/words';
-import { pageMeta } from '@/lib/seo';
+import { breadcrumbLd, jsonLd, pageMeta } from '@/lib/seo';
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -27,6 +27,7 @@ export default async function ReadyListPage({ params }: Params) {
   const others = READY_LISTS.filter((x) => x.group === l.group && x.slug !== l.slug);
   return (
     <div className="max-w-[1000px] mx-auto px-4 sm:px-6 pt-8 pb-20 flex flex-col gap-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(breadcrumbLd(siteOrigin(), [[SITE_NAME, '/'], ['Hazır listeler', '/hazir-listeler'], [l.title, `/hazir-listeler/${l.slug}`]]))} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
         '@context': 'https://schema.org', '@type': 'DefinedTermSet', name: `${l.title} (Arapça)`, description: l.description,
         hasDefinedTerm: words.map((w) => ({ '@type': 'DefinedTerm', name: w.ar, description: w.tr, alternateName: w.tl })),

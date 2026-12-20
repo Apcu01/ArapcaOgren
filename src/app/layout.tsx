@@ -24,7 +24,9 @@ export const metadata: Metadata = {
   },
   twitter: { card: 'summary_large_image', title: `${SITE_NAME} | Arapça Öğren`, description: SITE_DESC, images: ['/og'] },
   appleWebApp: { capable: true, title: SITE_NAME, statusBarStyle: 'black-translucent' },
-  formatDetection: { telephone: false }
+  formatDetection: { telephone: false },
+  // Arama motoru site doğrulamaları (Yandex Webmaster); dosya yöntemi için public/yandex_*.html de var
+  verification: { yandex: 'fb151395a5b58fa8' }
 };
 
 // Tarayıcı çubuğu rengi cihazın temasına göre; kullanıcı ayarı seçtiyse sayfa açılınca istemci günceller

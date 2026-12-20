@@ -17,15 +17,16 @@ async function openDrill(page: Page, label: string) {
 
 test('Kelime bul: yazılan harfler birebir aranır', async ({ page }) => {
   await page.goto('/kelime-bul?q=' + encodeURIComponent('şita'));
-  await expect(page.getByRole('heading', { name: 'Sözlüğümüzden' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^(Derslerde geçiyor|Sözlüğümüzden)$/ }).first()).toBeVisible();
   await expect(page.locator('article').filter({ hasText: 'kış' })).toBeVisible();
   // سِتَّة (altı) sin ile yazılır; ş yazıldığı için önerilmez
   await expect(page.locator('article').filter({ hasText: 'altı' })).toHaveCount(0);
 
   await page.getByPlaceholder('Örnek: ketebe, afvan, müderris').fill('uhavile');
   await page.getByRole('button', { name: 'Bul', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Bunu mu demek istedin?' })).toBeVisible();
-  await expect(page.getByText(/harekeleri farklı kelimeler/)).toBeVisible();
+  // Sözlük büyüdükçe tam eşleşme de çıkabiliyor; her durumda aynı harfli, harekesi farklı kelimeler de gösterilir
+  await expect(page.getByRole('heading', { name: /^(Bunu mu demek istedin\?|Sözlüğümüzden)$/ })).toBeVisible();
+  await expect(page.getByText(/harekeleri farklı kelimeler|Harfleri aynı, harekesi farklı/).first()).toBeVisible();
 });
 
 test('benzer sesler: dinleyip doğru kelimeyi seçer, yanlışlar Hatalarım\'da konusuna göre toplanır', async ({ page }) => {

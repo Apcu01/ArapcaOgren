@@ -19,8 +19,8 @@ async function finishQuiz(page: Page) {
 
 test('ana sayfada konu araması Türkçe karakter olmadan da çalışır', async ({ page }) => {
   await page.goto('/');
-  await page.getByPlaceholder('Konu ara: saatler, zamirler, sıfatlar').fill('sifat');
-  await expect(page.getByText(/\d+ konu bulundu/)).toBeVisible();
+  await page.getByPlaceholder('Ders ara: saatler, zamirler, şart').fill('sifat');
+  await expect(page.getByText(/\d+ ders bulundu/)).toBeVisible();
   await expect(page.locator('#konular a[href="/konu/sifatlar"]')).toBeVisible();
   await expect(page.locator('#konular a[href="/konu/saatler"]')).toHaveCount(0);
 });

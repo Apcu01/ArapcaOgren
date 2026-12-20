@@ -2,9 +2,9 @@ import { notFound } from 'next/navigation';
 import ReadingView from '@/components/reading/ReadingView';
 import { sentenceAr } from '@/lib/readings';
 import { getReading, getReadings } from '@/lib/reading-store';
-import { SITE_NAME } from '@/lib/site';
+import { SITE_NAME, siteOrigin } from '@/lib/site';
 import { getTopics } from '@/lib/topics';
-import { pageMeta } from '@/lib/seo';
+import { breadcrumbLd, jsonLd, pageMeta } from '@/lib/seo';
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -27,6 +27,7 @@ export default async function ReadingPage({ params }: Params) {
   const next = all[i + 1] || all[0];
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(breadcrumbLd(siteOrigin(), [[SITE_NAME, '/'], ['Okuma metinleri', '/okuma'], [r.title, `/okuma/${r.slug}`]]))} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
         '@context': 'https://schema.org', '@type': 'Article', headline: `${r.title} (${r.ar})`, inLanguage: 'ar',
         description: r.desc, articleBody: r.sentences.map(sentenceAr).join(' '), publisher: { '@type': 'Organization', name: SITE_NAME }
