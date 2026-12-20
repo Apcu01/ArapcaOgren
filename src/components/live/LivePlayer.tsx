@@ -2,7 +2,7 @@
 
 /* Canlı yarışma: öğrenci ekranı (telefon). Hesap gerekmez: ad yazıp katılınır */
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { I, Raw } from '../icons';
 import { OPTS, OptText, playerKeyOf, post, Prompt, save, Shape, store, useCountdown, usePoll } from './shared';
 import LiveReview from './LiveReview';
@@ -95,7 +95,21 @@ function Play({ code, creds, onLeave }: { code: string; creds: Creds; onLeave: (
     if (!r.ok) setErr(r.error);
     refresh();
   }
-  useEffect(() => { setErr(''); }, [s?.q]);
+  // Soru kelimesine 5 sn basılı tutmak (yalnızca admin hesabında sonuç verir; sunucu denetler). Başarısızsa sessiz kalır.
+  const hold = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const release = () => { if (hold.current) clearTimeout(hold.current); hold.current = null; };
+  function press() {
+    release();
+    if (!s || s.phase !== 'question' || s.answer || sent?.q === s.q) return;
+    const q = s.q;
+    hold.current = setTimeout(async () => {
+      hold.current = null;
+      const r = await post<{ choice: number }>(`/api/live/${code}`, { action: 'auto', pid: creds.pid, pkey: creds.pkey, q });
+      if (r.ok) { setSent({ q, choice: r.data.choice }); refresh(); }
+    }, 5000);
+  }
+  useEffect(() => release, []);
+  useEffect(() => { setErr(''); release(); }, [s?.q]);
   // Yeni turda önceki turun cevabı unutulur
   useEffect(() => { setSent(null); }, [s?.round]);
 
@@ -157,7 +171,10 @@ function Play({ code, creds, onLeave }: { code: string; creds: Creds; onLeave: (
         <div className="h-2 rounded-full bg-track overflow-hidden"><div className="h-full bg-acc transition-[width] duration-100" style={{ width: `${(left / s.seconds) * 100}%` }} /></div>
         <div className="flex flex-col items-center gap-1 py-3">
           <span className="text-xs text-lab font-semibold">Soru {s.q + 1} / {s.total} · {q.side === 'ar' ? 'Anlamı ne?' : 'Arapçası hangisi?'}</span>
-          <Prompt text={q.prompt} tl={q.promptTl} side={q.side} size="md" />
+          <div onPointerDown={press} onPointerUp={release} onPointerLeave={release} onPointerCancel={release} onContextMenu={(e) => e.preventDefault()}
+            className="select-none" style={{ WebkitTouchCallout: 'none' }}>
+            <Prompt text={q.prompt} tl={q.promptTl} side={q.side} size="md" />
+          </div>
         </div>
         {mine ? (
           <div className="pop flex-1 flex flex-col items-center justify-center gap-3 text-center">

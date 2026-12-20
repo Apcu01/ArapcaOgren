@@ -5,7 +5,7 @@ vi.mock('@/lib/live-history', () => ({
   saveLiveResult: vi.fn(async (userId: number, report: unknown) => { saved.calls.push({ userId, report }); })
 }));
 
-import { answer, buildQuestions, createGame, host, hostView, join, LIVE, peek, playerView, type LiveQuestion } from '@/lib/live';
+import { answer, buildQuestions, correctChoice, createGame, host, hostView, join, LIVE, peek, playerView, type LiveQuestion } from '@/lib/live';
 
 /* Canlı yarışmanın oyun kuralları: katılım, puanlama, süre, öğretmen işlemleri ve sonuç raporu.
    Saat sahte: puanlar cevap süresine bağlı olduğu için zamanı testler ilerletir. */
@@ -264,5 +264,19 @@ describe('çıkarma, bitiş ve yeni tur', () => {
     expect(h.players.map((p) => [p.id, p.score])).toEqual([[here.pid, 0]]);
     expect(playerView(g.code, gone.pid, gone.pkey)).toMatchObject({ gone: true });
     expect(g.act('start')).toEqual({ ok: true });
+  });
+});
+
+describe('correctChoice (admin kısayolu)', () => {
+  it('yalnızca süren sorunun doğru seçeneğini verir', () => {
+    const g = game(3);
+    expect(correctChoice(g.code, 0)).toBeNull(); // lobi
+    const [a] = players(g.code, 1);
+    g.act('start');
+    expect(correctChoice(g.code, 0)).toBe(0);
+    expect(correctChoice(g.code, 1)).toBeNull(); // henüz gelmemiş soru
+    expect(correctChoice('000000', 0)).toBeNull();
+    answer(g.code, a.pid, a.pkey, 0, correctChoice(g.code, 0)!);
+    expect(view(g.code, a).score).toBeGreaterThan(0);
   });
 });

@@ -135,6 +135,13 @@ export function answer(code: string, pid: string, pkey: string, q: number, choic
   return { ok: true };
 }
 
+/** Süren sorunun doğru seçeneği (yalnızca sunucuda; admin kısayolu için, istemciye gönderilmez) */
+export function correctChoice(code: string, q: number) {
+  const x = get(code);
+  if (!x || x.phase !== 'question' || x.q !== q) return null;
+  return x.questions[q]?.correct ?? null;
+}
+
 /* ---------- Öğretmen ---------- */
 
 export type HostAction = 'start' | 'next' | 'skip' | 'kick' | 'end' | 'again';
