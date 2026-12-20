@@ -29,7 +29,11 @@ const nextConfig: NextConfig = {
       { source: '/index.html', destination: '/', permanent: true },
       { source: '/:page(konu|sozluk|ilerleme|alfabe).html', destination: '/:page', permanent: true },
       // Ünite listelerinin eski adresleri (kitap adı adreslerden çıkarıldı)
-      { source: '/hazir-listeler/silsiletul-lisan-:b(1|2)-unite-:u(\\d+)', destination: '/hazir-listeler/seviye-:b-unite-:u', permanent: true }
+      { source: '/hazir-listeler/silsiletul-lisan-:b(1|2)-unite-:u(\\d+)', destination: '/hazir-listeler/seviye-:b-unite-:u', permanent: true },
+      // Alan adının önceki sahibinden kalan ve hâlâ ziyaret alan adresler (Cloudflare kayıtlarında 404 veriyordu)
+      { source: '/arabic', destination: '/', permanent: true },
+      { source: '/arabic/:path*', destination: '/', permanent: true },
+      { source: '/sayfalar/gizlilik-politikasi', destination: '/gizlilik', permanent: true }
     ];
   }
 };

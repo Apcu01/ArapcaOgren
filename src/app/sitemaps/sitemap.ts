@@ -1,0 +1,73 @@
+import type { MetadataRoute } from 'next';
+import { eq } from 'drizzle-orm';
+import { db, schema } from '@/db';
+import { siteOrigin } from '@/lib/site';
+import { getWordPages } from '@/lib/words';
+import { READY_LISTS } from '@/lib/ready-lists';
+import { getReadings } from '@/lib/reading-store';
+import { GUIDES } from '@/lib/guides';
+import { SITEMAP_SECTIONS, type SitemapSection } from '@/lib/sitemap-sections';
+
+export const dynamic = 'force-dynamic';
+
+/* Bölüm bölüm site haritası: /sitemaps/sitemap/<bölüm>.xml. Dizin /sitemap.xml'de (src/app/sitemap.xml/route.ts). */
+export async function generateSitemaps() {
+  return SITEMAP_SECTIONS.map((id) => ({ id }));
+}
+
+async function publishedTopics() {
+  return db.select({ id: schema.topics.id, updatedAt: schema.topics.updatedAt }).from(schema.topics).where(eq(schema.topics.published, true));
+}
+
+async function section(id: SitemapSection, base: string): Promise<MetadataRoute.Sitemap> {
+  switch (id) {
+    case 'genel': {
+      const topics = await publishedTopics();
+      const last = topics.reduce((m, t) => (t.updatedAt > m ? t.updatedAt : m), new Date(0));
+      return [
+        { url: `${base}/`, lastModified: last, changeFrequency: 'weekly', priority: 1 },
+        { url: `${base}/seviye-testi`, changeFrequency: 'yearly', priority: 0.7 },
+        { url: `${base}/alfabe`, changeFrequency: 'yearly', priority: 0.7 },
+        { url: `${base}/alfabe/klavye`, changeFrequency: 'yearly', priority: 0.5 },
+        { url: `${base}/zit-es-anlamlilar`, changeFrequency: 'monthly', priority: 0.6 },
+        { url: `${base}/yazma`, changeFrequency: 'monthly', priority: 0.6 },
+        { url: `${base}/turkcedeki-arapca`, changeFrequency: 'monthly', priority: 0.7 },
+        { url: `${base}/sozluk`, lastModified: last, changeFrequency: 'weekly', priority: 0.6 },
+        { url: `${base}/yenilikler`, changeFrequency: 'weekly', priority: 0.3 },
+        { url: `${base}/hakkinda`, changeFrequency: 'monthly', priority: 0.4 },
+        { url: `${base}/gizlilik`, changeFrequency: 'yearly', priority: 0.2 },
+        { url: `${base}/kullanim-kosullari`, changeFrequency: 'yearly', priority: 0.2 },
+        { url: `${base}/kelime-bul`, changeFrequency: 'monthly', priority: 0.6 },
+        { url: `${base}/canli`, changeFrequency: 'monthly', priority: 0.5 }
+      ];
+    }
+    case 'dersler':
+      return (await publishedTopics()).map((t) => ({ url: `${base}/konu/${t.id}`, lastModified: t.updatedAt, changeFrequency: 'monthly' as const, priority: 0.8 }));
+    case 'rehber':
+      return [
+        { url: `${base}/rehber`, changeFrequency: 'monthly', priority: 0.7 },
+        ...GUIDES.map((g) => ({ url: `${base}/rehber/${g.slug}`, lastModified: new Date(g.updated), changeFrequency: 'monthly' as const, priority: 0.7 }))
+      ];
+    case 'okuma':
+      return [
+        { url: `${base}/okuma`, changeFrequency: 'monthly', priority: 0.7 },
+        ...(await getReadings()).map((r) => ({ url: `${base}/okuma/${r.slug}`, changeFrequency: 'monthly' as const, priority: 0.6 }))
+      ];
+    case 'listeler':
+      return [
+        { url: `${base}/hazir-listeler`, changeFrequency: 'monthly', priority: 0.6 },
+        ...READY_LISTS.map((l) => ({ url: `${base}/hazir-listeler/${l.slug}`, changeFrequency: 'monthly' as const, priority: 0.5 }))
+      ];
+    case 'kelime':
+      return [
+        { url: `${base}/kelime`, changeFrequency: 'weekly', priority: 0.6 },
+        ...(await getWordPages()).map((w) => ({ url: `${base}/kelime/${w.slug}`, changeFrequency: 'monthly' as const, priority: 0.5 }))
+      ];
+  }
+}
+
+export default async function sitemap(props: { id: Promise<string> }): Promise<MetadataRoute.Sitemap> {
+  const id = (await props.id).replace(/\.xml$/, '') as SitemapSection;
+  if (!SITEMAP_SECTIONS.includes(id)) return [];
+  return section(id, siteOrigin());
+}
