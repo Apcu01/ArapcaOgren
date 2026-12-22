@@ -7,4 +7,3 @@ const loader = (family: string) => (opts: Opts = {}) => ({
 });
 
 export const Manrope = loader('Manrope');
-export const Noto_Sans_Arabic = loader('Noto Sans Arabic');

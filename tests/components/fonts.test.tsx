@@ -2,11 +2,11 @@
 import { act, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppProvider } from '@/components/AppProvider';
-import { AR_FONT_FLAG } from '@/lib/fonts';
+import { AR_FONT_FLAG, arabic } from '@/lib/fonts';
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/', useRouter: () => ({ push: vi.fn(), refresh: vi.fn(), replace: vi.fn() }) }));
 
-// Arapça yazı tipi (~160 KB) sayfayla önceden yüklenmez: zayıf bağlantıda sayfa kodunu geciktiriyordu.
+// Arapça yazı tipi sayfayla önceden yüklenmez: zayıf bağlantıda sayfa kodunu geciktiriyordu.
 // Sayfa kodu çalışınca indirilir, inince html'e ar-font eklenir ve sonraki açılışlar için işaretlenir.
 let finish: { ok: (faces: unknown[]) => void; fail: (e: Error) => void };
 const root = () => document.documentElement;
@@ -25,7 +25,7 @@ afterEach(() => root().classList.remove('ar-font'));
 describe('Arapça yazı tipi sonradan etkinleşir', () => {
   it('indirme bitene kadar etkin değil; bitince etkinleşir ve işaretlenir', async () => {
     render(<AppProvider audioV="t"><span /></AppProvider>);
-    expect(document.fonts.load).toHaveBeenCalledWith(expect.stringContaining('Noto Sans Arabic'), expect.any(String));
+    expect(document.fonts.load).toHaveBeenCalledWith(expect.stringContaining(arabic.style.fontFamily), expect.any(String));
     expect(root().classList.contains('ar-font')).toBe(false);
     await act(async () => finish.ok([{}]));
     expect(root().classList.contains('ar-font')).toBe(true);

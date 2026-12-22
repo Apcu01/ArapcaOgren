@@ -21,6 +21,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: '/sozluk', label: 'Sözlük', desc: 'Derslerdeki bütün kelimeler, sesli' },
       { href: '/kelime-bul', label: 'Kelime bul', desc: 'Bilmediğin kelimenin anlamı ve kökü' },
       { href: '/kelime', label: 'Tüm kelimeler', desc: 'Kelime sayfalarının listesi' },
+      { href: '/arapca-yazilisi', label: 'Arapça yazılışı', desc: 'Kelimeler ve isimler Arapça nasıl yazılır' },
       { href: '/zit-es-anlamlilar', label: 'Zıt ve eş anlamlılar', desc: 'Kelimeleri çiftlerle öğren' },
       { href: '/turkcedeki-arapca', label: 'Türkçedeki Arapça', desc: 'Zaten bildiğin Arapça kelimeler' }
     ]

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Ar, SayBtn } from '@/components/AppProvider';
+import { LetterByLetter, SpellingForms } from '@/components/Spelling';
 import AddToList from '@/components/lists/AddToList';
 import { I, Raw } from '@/components/icons';
 import { rootOf, spaced } from '@/lib/roots';
@@ -71,7 +72,7 @@ export default async function WordPageView({ params }: Props) {
     <div className="max-w-[860px] mx-auto px-4 sm:px-6 pt-8 pb-20 flex flex-col gap-7">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
       <nav aria-label="Sayfa yolu" className="text-sm text-faint flex flex-wrap gap-2">
-        <Link href="/kelime" className="text-mute hover:text-ink">Arapça kelimeler</Link><span>/</span><span className="text-soft">{w.tl}</span>
+        <Link href="/kelime" prefetch={false} className="text-mute hover:text-ink">Arapça kelimeler</Link><span>/</span><span className="text-soft">{w.tl}</span>
       </nav>
 
       <section className="p-6 sm:p-8 rounded-[24px] bg-s3 border border-line flex flex-col gap-5">
@@ -92,18 +93,11 @@ export default async function WordPageView({ params }: Props) {
         </div>
         <dl className="m-0 grid gap-3 sm:grid-cols-2">
           <div className="p-4 rounded-xl bg-s1 border border-line"><dt className="text-xs font-bold tracking-[.08em] uppercase text-lab">Okunuşu</dt><dd className="m-0 mt-1 text-lg font-semibold">{w.tl}</dd></div>
-          <div className="p-4 rounded-xl bg-s1 border border-line"><dt className="text-xs font-bold tracking-[.08em] uppercase text-lab">Harekeli yazılışı</dt><dd className="m-0 mt-1"><span className="font-ar text-[26px]" lang="ar" dir="rtl">{w.ar}</span></dd></div>
           {w.muAr && (
             <div className="p-4 rounded-xl bg-s1 border border-line sm:col-span-2"><dt className="text-xs font-bold tracking-[.08em] uppercase text-lab">Şimdiki / geniş zaman</dt>
               <dd className="m-0 mt-1 flex items-center gap-3"><Ar t={w.muAr} className="text-[26px]" /><span className="text-soft">{w.muTl}</span><SayBtn text={w.muAr} cls="w-9 h-9" size={16} /></dd></div>
           )}
         </dl>
-        {meaning && (
-          <p className="m-0 text-[15px] text-prose leading-relaxed">
-            <strong className="text-ink">{cap(meaning)}</strong> Arapçada <span className="font-ar text-[19px]" lang="ar" dir="rtl">{w.ar}</span> diye yazılır ve <strong className="text-ink">{w.tl}</strong> diye okunur.
-            {variants.length > 0 && <> Diğer yazılışları: {variants.join(', ')}.</>}
-          </p>
-        )}
         {homographs.length > 0 && (
           <p className="m-0 text-[15px] text-mute leading-relaxed">
             Aynı okunuşla başka anlamlar:{' '}
@@ -113,6 +107,19 @@ export default async function WordPageView({ params }: Props) {
           </p>
         )}
         {w.note && <p className="m-0 flex gap-2 text-[15px] text-prose leading-relaxed"><span className="text-acct shrink-0 mt-0.5"><Raw html={I.bulb(17)} /></span>{w.note}</p>}
+      </section>
+
+      {/* "kitap arapça yazılışı" aramaları: kopyalanabilir yazım ve harf harf çözümü */}
+      <section className="flex flex-col gap-4">
+        <h2 className="m-0 text-xl font-bold">{meaning && meaning.length <= 40 ? cap(meaning) : cap(w.tl)} Arapça nasıl yazılır?</h2>
+        {meaning && (
+          <p className="m-0 text-prose leading-relaxed">
+            <strong className="text-ink">{cap(meaning)}</strong> Arapçada <span className="font-ar text-[19px]" lang="ar" dir="rtl">{w.ar}</span> diye yazılır ve <strong className="text-ink">{w.tl}</strong> diye okunur.
+            {variants.length > 0 && <> Diğer yazılışları: {variants.join(', ')}.</>}
+          </p>
+        )}
+        <SpellingForms ar={w.ar} />
+        <LetterByLetter ar={w.ar} />
       </section>
 
       {root && (
@@ -137,10 +144,11 @@ export default async function WordPageView({ params }: Props) {
 
       <section className="flex flex-wrap gap-3">
         {w.topics.map((t) => (
-          <Link key={t.id} href={`/konu/${t.id}`} className="h-11 px-4 rounded-xl bg-okbg border border-okln text-okt font-semibold inline-flex items-center gap-2 hover:text-ink">Bu kelime derste geçiyor: {t.name} <Raw html={I.arrow(15)} /></Link>
+          <Link key={t.id} href={`/konu/${t.id}`} className="min-h-11 py-2 px-4 rounded-xl bg-okbg border border-okln text-okt font-semibold inline-flex items-center gap-2 hover:text-ink">Bu kelime derste geçiyor: {t.name} <Raw html={I.arrow(15)} /></Link>
         ))}
-        <Link href="/kelime-bul" className="h-11 px-4 rounded-xl bg-s2 border border-line3 text-soft font-semibold inline-flex items-center gap-2 hover:text-ink hover:border-lineh"><Raw html={I.search(15)} /> Başka bir kelime bul</Link>
-        <Link href="/kelime" className="h-11 px-4 rounded-xl bg-s2 border border-line3 text-soft font-semibold inline-flex items-center hover:text-ink hover:border-lineh">Tüm kelimeler</Link>
+        <Link href="/kelime-bul" prefetch={false} className="h-11 px-4 rounded-xl bg-s2 border border-line3 text-soft font-semibold inline-flex items-center gap-2 hover:text-ink hover:border-lineh"><Raw html={I.search(15)} /> Başka bir kelime bul</Link>
+        <Link href="/arapca-yazilisi" prefetch={false} className="h-11 px-4 rounded-xl bg-s2 border border-line3 text-soft font-semibold inline-flex items-center hover:text-ink hover:border-lineh">Başka kelimelerin Arapça yazılışı</Link>
+        <Link href="/kelime" prefetch={false} className="h-11 px-4 rounded-xl bg-s2 border border-line3 text-soft font-semibold inline-flex items-center hover:text-ink hover:border-lineh">Tüm kelimeler</Link>
       </section>
     </div>
   );

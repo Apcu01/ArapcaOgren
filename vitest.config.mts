@@ -10,7 +10,8 @@ export default defineConfig({
       // Sunucuya özel modüller testte boş modüle bağlanır
       'server-only': path.resolve(import.meta.dirname, 'tests/stubs/empty.ts'),
       // Yazı tipi yükleyicileri yalnızca Next derlemesinde çalışır
-      'next/font/google': path.resolve(import.meta.dirname, 'tests/stubs/next-font-google.ts')
+      'next/font/google': path.resolve(import.meta.dirname, 'tests/stubs/next-font-google.ts'),
+      'next/font/local': path.resolve(import.meta.dirname, 'tests/stubs/next-font-local.ts')
     }
   },
   test: {

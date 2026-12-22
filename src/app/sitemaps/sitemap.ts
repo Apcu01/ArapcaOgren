@@ -6,6 +6,7 @@ import { getWordPages } from '@/lib/words';
 import { READY_LISTS } from '@/lib/ready-lists';
 import { getReadings } from '@/lib/reading-store';
 import { GUIDES } from '@/lib/guides';
+import { NAMES } from '@/lib/names';
 import { SITEMAP_SECTIONS, type SitemapSection } from '@/lib/sitemap-sections';
 
 export const dynamic = 'force-dynamic';
@@ -58,6 +59,8 @@ async function section(id: SitemapSection, base: string): Promise<MetadataRoute.
         { url: `${base}/hazir-listeler`, changeFrequency: 'monthly', priority: 0.6 },
         ...READY_LISTS.map((l) => ({ url: `${base}/hazir-listeler/${l.slug}`, changeFrequency: 'monthly' as const, priority: 0.5 }))
       ];
+    case 'yazilis':
+      return ['', '/isimler', ...NAMES.map((n) => `/${n.slug}`)].map((p) => ({ url: `${base}/arapca-yazilisi${p}`, changeFrequency: 'monthly' as const, priority: !p || p === '/isimler' ? 0.7 : 0.5 }));
     case 'kelime':
       return [
         { url: `${base}/kelime`, changeFrequency: 'weekly', priority: 0.6 },

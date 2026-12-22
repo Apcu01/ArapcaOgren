@@ -1,6 +1,7 @@
 import { HOME_FAQ } from '@/lib/faq';
 import { GUIDES } from '@/lib/guides';
 import { LEVELS, LEVEL_INFO, levelRank } from '@/lib/levels';
+import { NAMES } from '@/lib/names';
 import { getReadings } from '@/lib/reading-store';
 import { READY_LISTS } from '@/lib/ready-lists';
 import { SITE_DESC, SITE_NAME, siteOrigin } from '@/lib/site';
@@ -48,6 +49,7 @@ export async function GET() {
   L.push('## Kelimeler ve araçlar', '');
   L.push(`- [Arapça-Türkçe sözlük](${base}/sozluk): derslerdeki bütün kelimeler, okunuş, kök ve ses`);
   L.push(`- [Arapça kelimeler](${base}/kelime): ${words.length} kelimenin her biri için ayrı sayfa (harekeli yazım, okunuş, anlam, kök)`);
+  L.push(`- [Arapça yazılışı](${base}/arapca-yazilisi): Türkçe kelimenin Arapça yazımı; [${NAMES.length} ismin Arapça yazılışı](${base}/arapca-yazilisi/isimler)`);
   L.push(`- [Kelime bul](${base}/kelime-bul): duyduğun kelimeyi Latin harfleriyle yazarak bul`);
   L.push(`- [Türkçedeki Arapça kelimeler](${base}/turkcedeki-arapca): Türkçeye Arapçadan geçen kelimeler ve anlam farkları`);
   L.push(`- [Zıt ve eş anlamlılar](${base}/zit-es-anlamlilar)`);
