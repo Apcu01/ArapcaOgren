@@ -32,7 +32,8 @@ test('Kelime bul: yazılan harfler birebir aranır', async ({ page }) => {
 test('benzer sesler: dinleyip doğru kelimeyi seçer, yanlışlar Hatalarım\'da konusuna göre toplanır', async ({ page }) => {
   await openDrill(page, 'Benzer sesler pratiği');
   const dialog = page.getByRole('dialog');
-  await expect(dialog.getByText('Dinle: hangi', { exact: false })).toBeVisible();
+  // Soru rastgele: "hangi kelimeyi duydun" ya da "kelimede hangi harfi duydun"
+  await expect(dialog.getByText(/^Dinle: (kelimede )?hangi/)).toBeVisible();
   // Bir yanlış yapılana kadar ilk seçeneği seç (iki seçenekten biri doğru)
   let wrong = false;
   for (let i = 0; i < 12 && !wrong; i++) {

@@ -47,7 +47,8 @@ test('canlı yarışma baştan sona oynanır', async ({ browser }) => {
       const opts = p.locator('button[style*="background"]');
       await expect(opts.first()).toBeVisible();
       await opts.nth(i).click();
-      await expect(p.getByText('Cevabın alındı')).toBeVisible();
+      // Son cevap gelince sonuç hemen açılır; "Cevabın alındı" görünmeden geçebilir
+      await expect(p.getByText(/^(Cevabın alındı.*|Doğru!|Yanlış)$/).first()).toBeVisible();
     };
     await pick(a, 0);
     await pick(b, 1);

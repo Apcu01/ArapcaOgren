@@ -27,7 +27,7 @@ Ahmet|أَحْمَد|Ahmed|e|حمد|en çok övülen, övgüye en layık olan
 Akif|عَاكِف|‘Âkif|e|عكف|bir işe ya da ibadete kendini veren
 Alaattin|عَلَاءُ الدِّين|‘Alâuddîn|e|علو|dinin yüceliği|DIN
 Ali|عَلِيّ|‘Alî|e|علو|yüce, yüksek|İlk harf elif değil ayndır (ع). Ayn yerine elif yazmak en sık yapılan hatadır.
-Aliye|عَالِيَة|‘Âliye|k|علو|yüce, yüksek
+Aliye|عَالِيَة|‘Âliye|k|علو|yüce, yüksek|Uzatmasız ve şeddeli {{عَلِيَّة}} de aynı kökten bir kadın adıdır.
 Arif|عَارِف|‘Ârif|e|عرف|bilen, sezgisi güçlü
 Asım|عَاصِم|‘Âsım|e|عصم|koruyan
 Asiye|آسِيَة|Âsiye|k||Firavun’un, Hz. Musa’yı büyüten eşinin adı
@@ -214,7 +214,7 @@ Osman|عُثْمَان|‘Usmân|e||toy kuşunun yavrusu; üçüncü halifenin a
 Rabia|رَابِعَة|Râbi‘a|k|ربع|dördüncü
 Rahime|رَحِيمَة|Rahîme|k|رحم|merhametli
 Ramazan|رَمَضَان|Ramadân|e||oruç ayı|Türkçedeki z sesi Arapçada dad (ض) harfidir.
-Rana|رَعْنَاء|Ra‘nâ'|k||güzel, hoş görünümlü
+Rana|رَعْنَاء|Ra‘nâ'|k||güzel, hoş görünümlü|Arap ülkelerinde sık görülen {{رَنَا}} ayrı bir isimdir.
 Raşit|رَاشِد|Râşid|e|رشد|doğru yolda olan
 Rauf|رَؤُوف|Raûf|e|رأف|çok şefkatli
 Ravza|رَوْضَة|Ravda|k|روض|bahçe
@@ -226,7 +226,7 @@ Reyhan|رَيْحَان|Reyhân|k||fesleğen, güzel kokulu bitki
 Rıfat|رِفْعَت|Rif‘at|e|رفع|yücelik, yükseklik|OPEN_T
 Rıza|رِضَا|Ridâ|e|رضي|hoşnutluk, razı olma|Türkçedeki z sesi Arapçada dad (ض) harfidir.
 Rukiye|رُقَيَّة|Rukayye|k||Hz. Muhammed’in kızlarından birinin adı
-Rümeysa|رُمَيْصَاء|Rumeysâ'|k||kadın sahabilerden birinin adı
+Rümeysa|رُمَيْصَاء|Rumeysâ'|k||kadın sahabilerden birinin adı|Bugün {{رُمَيْسَاء}} yazımı da yaygındır.
 Saadet|سَعَادَة|Sa‘âde|k|سعد|mutluluk
 Sabahattin|صَبَاحُ الدِّين|Sabâhuddîn|e|صبح|dinin sabahı|DIN
 Sabri|صَبْرِي|Sabrî|e|صبر|sabırlı
@@ -290,7 +290,7 @@ Zahide|زَاهِدَة|Zâhide|k|زهد|dünya malına değer vermeyen
 Zehra|زَهْرَاء|Zehrâ'|k|زهر|parlak, aydınlık; Hz. Fatma’nın sıfatı
 Zekeriya|زَكَرِيَّا|Zekeriyyâ|e||Hz. Zekeriya’nın adı
 Zeki|ذَكِيّ|Zekî|e|ذكي|akıllı|Peltek zel (ذ) ile yazılır. Ze (ز) ile yazılan {{زَكِيّ}} “temiz, arınmış” demektir ve Arap ülkelerinde o da erkek adıdır.
-Zekiye|ذَكِيَّة|Zekiyye|k|ذكي|akıllı
+Zekiye|ذَكِيَّة|Zekiyye|k|ذكي|akıllı|Ze ile yazılan {{زَكِيَّة}} “temiz, arınmış” demektir ve o da kadın adıdır.
 Zeliha|زُلَيْخَا|Zuleyhâ|k||Yusuf kıssasındaki kadının adı|Züleyha ismi de aynı biçimde yazılır.
 Zeyd|زَيْد|Zeyd|e|زيد|artma, çoğalma
 Zeynep|زَيْنَب|Zeyneb|k||güzel kokulu bir ağaç; Hz. Muhammed’in kızlarından birinin adı|P sesi Arapçada yoktur; isim be (ب) ile biter.

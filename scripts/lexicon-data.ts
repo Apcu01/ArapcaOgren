@@ -2304,4 +2304,38 @@ export const LEXICON = `
 يُنَاسِبُ ; yunâsibu ; uyuyor, uygun düşüyor ; it suits ; f ; n=Mazisi: نَاسَبَ (nâsebe) uydu.
 اِشْتَرِكْ مَعَ زَمِيلِكَ فِي حِوَارٍ وَاسْتَخْدِمْ مَا يَأْتِي ; iştarik me‘a zemîlike fî hıvârin vestahdim mâ ye'tî ; aşağıdakileri kullanarak arkadaşınla konuş ; have a dialogue with your classmate using the following ; k
 اُكْتُبِ الْفِعْلَ الْمَاضِيَ ; uktubi'l-fi‘le'l-mâdî ; mazi fiili yaz ; write the past-tense verb ; k
+
+# Ramazan ve ibadet
+هِلَال ; hilâl ; hilal, yeni ay ; crescent moon ; i
+صَوْم ; savm ; oruç ; fasting ; i
+صِيَام ; siyâm ; oruç, oruç tutma ; fasting ; i ; v=sıyam
+صَائِم ; sâim ; oruçlu ; fasting ; s
+إِفْطَار ; iftâr ; iftar ; breaking the fast ; i ; n=Birçok Arap ülkesinde kahvaltı için de kullanılır.
+سُحُور ; suhûr ; sahur yemeği ; pre-dawn meal ; i ; v=sahur
+إِمْسَاك ; imsâk ; imsak, oruca başlama vakti ; start of the fast ; i
+إِمْسَاكِيَّة ; imsâkiyye ; imsakiye ; Ramadan timetable ; i
+تَرَاوِيح ; terâvîh ; teravih namazı ; tarawih prayer ; i ; v=teravih
+أَذَان ; ezân ; ezan ; call to prayer ; i
+قُرْآن ; kur'ân ; Kur'an ; Quran ; i
+سُورَة ; sûra ; sure ; surah ; i
+آيَة ; âye ; ayet ; verse ; i ; v=ayet
+دُعَاء ; du‘â' ; dua ; supplication ; i
+زَكَاة ; zekât ; zekât ; alms ; i
+زَكَاةُ الْفِطْرِ ; zekâtu'l-fitr ; fitre, fıtır sadakası ; alms at the end of Ramadan ; k
+صَدَقَة ; sadaka ; sadaka ; charity ; i
+تَمْر ; temr ; hurma ; dates ; i
+فَانُوس ; fânûs ; fener ; lantern ; i ; n=Mısır'da Ramazan süsü olarak bilinir.
+مِسْبَحَة ; misbaha ; tesbih ; prayer beads ; i
+اِعْتِكَاف ; i‘tikâf ; itikâf ; retreat in the mosque ; i
+ثَوَاب ; sevâb ; sevap ; reward ; i
+رَحْمَة ; rahme ; rahmet, merhamet ; mercy ; i
+مَغْفِرَة ; mağfira ; bağışlanma, mağfiret ; forgiveness ; i
+لَيْلَةُ الْقَدْرِ ; leyletu'l-kadr ; Kadir Gecesi ; the Night of Decree ; k ; v=leyletul kadr
+عِيدُ الْفِطْرِ ; ‘îdu'l-fitr ; Ramazan Bayramı ; Eid al-Fitr ; k
+عِيدُ الْأَضْحَى ; ‘îdu'l-adhâ ; Kurban Bayramı ; Eid al-Adha ; k
+رَمَضَان مُبَارَك ; ramadân mubârek ; Ramazanınız mübarek olsun ; blessed Ramadan ; k
+تَقَبَّلَ اللّٰهُ ; tekabbelallâhu ; Allah kabul etsin ; may God accept ; k
+إِفْطَارًا شَهِيًّا ; iftâran şehiyyen ; afiyetli iftarlar ; enjoy your iftar ; k
+أَفْطَرَ ; aftara ; orucunu açtı, iftar etti ; he broke his fast ; f ; mu=يُفْطِرُ/yuftiru
+تَسَحَّرَ ; tesahhara ; sahur yaptı ; he had the pre-dawn meal ; f ; mu=يَتَسَحَّرُ/yetesahharu
 `;

@@ -41,6 +41,7 @@ export default async function ReadyListPage({ params }: Params) {
           <span className="text-mute">{words.length} kelime · {l.description}</span>
         </div>
         <p className="m-0 text-soft leading-relaxed max-w-[640px]">Listeyi kendi listelerine kopyala; kartlarla, adım adım öğrenerek, testlerle ve oyunlarla çalış. Kopya senin olur, istediğin kelimeyi ekleyip çıkarabilirsin.</p>
+        <Link href={`/calisma-kagidi/${l.slug}`} prefetch={false} className="self-start font-semibold">Çalışma kâğıdı yazdır</Link>
       </>} />
 
       {others.length > 0 && (

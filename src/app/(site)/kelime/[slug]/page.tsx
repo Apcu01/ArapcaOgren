@@ -1,13 +1,18 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { Ar, SayBtn } from '@/components/AppProvider';
+import ConjTable from '@/components/ConjTable';
+import Examples from '@/components/Examples';
 import { LetterByLetter, SpellingForms } from '@/components/Spelling';
 import AddToList from '@/components/lists/AddToList';
 import { I, Raw } from '@/components/icons';
+import { PERSONS } from '@/lib/conjugate';
+import { getExampleMap } from '@/lib/examples';
 import { rootOf, spaced } from '@/lib/roots';
 import { SITE_NAME, siteOrigin } from '@/lib/site';
-import { getWord, getWordPages } from '@/lib/words';
+import { formOf, TENSE_TR, verbTable } from '@/lib/verbs';
+import { getWord, getWordPages, movedWord } from '@/lib/words';
 import { pageMeta } from '@/lib/seo';
 import { wordSlug } from '@/lib/slug';
 import { primaryMeaning, spellingVariants, wordDescription, wordTitle } from '@/lib/word-seo';
@@ -19,6 +24,9 @@ export const dynamicParams = true;
 export async function generateStaticParams() {
   return (await getWordPages()).map((w) => ({ slug: w.slug }));
 }
+
+/** Kelime sayfasındaki kısa tabloda ikiller gösterilmez: o, onlar, sen, siz, ben, biz */
+const MAIN = [0, 2, 3, 5, 6, 8, 9, 11, 12, 13];
 
 const cap = (s: string) => s.charAt(0).toLocaleUpperCase('tr') + s.slice(1);
 
@@ -35,12 +43,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function WordPageView({ params }: Props) {
   const { slug } = await params;
-  const [w, all] = await Promise.all([getWord(slug), getWordPages()]);
-  if (!w) notFound();
+  const [w, all, examples] = await Promise.all([getWord(slug), getWordPages(), getExampleMap()]);
+  if (!w) {
+    const to = await movedWord(slug);
+    if (to) permanentRedirect(`/kelime/${to}`);
+    notFound();
+  }
   const root = rootOf(w.ar);
   const family = root ? all.filter((x) => x.slug !== w.slug && rootOf(x.ar)?.letters === root.letters).slice(0, 12) : [];
   // Aynı okunuşlu başka kelimeler (emsi "dün" / emşî "yürüyorum"): sayfalar birbirine bağlanır, arama aynı sayfada toplanır
   const homographs = all.filter((x) => x.slug !== w.slug && wordSlug(x.tl) === wordSlug(w.tl)).slice(0, 8);
+  const ex = examples[w.ar] ?? [];
+  // Fiil çekimi: kelime fiilin kendisiyse kısa tablo, çekimli biçimiyse (urîdu) hangi kişi olduğu gösterilir
+  const form = w.type === 'fiil' || !w.type ? formOf(w.ar.split(' ')[0]) : null;
+  const isBase = !!form && (form.verb.ar === w.ar || w.ar === `${form.verb.ar} ${form.verb.mu}`);
+  const conj = form && isBase ? verbTable(form.verb) : null;
   const variants = spellingVariants(w.tl);
   const meaning = primaryMeaning(w.tr);
   const base = siteOrigin();
@@ -108,6 +125,28 @@ export default async function WordPageView({ params }: Props) {
         )}
         {w.note && <p className="m-0 flex gap-2 text-[15px] text-prose leading-relaxed"><span className="text-acct shrink-0 mt-0.5"><Raw html={I.bulb(17)} /></span>{w.note}</p>}
       </section>
+
+      {ex.length > 0 && (
+        <section aria-labelledby="ornek" className="flex flex-col gap-4">
+          <h2 id="ornek" className="m-0 text-xl font-bold">Cümle içinde {w.tl}</h2>
+          <Examples items={ex} />
+        </section>
+      )}
+
+      {form && conj && (
+        <div className="flex flex-col gap-4">
+          <div className="grid gap-6 md:grid-cols-2 items-start">
+            <ConjTable id="mazi" title={`${cap(form.verb.tl)}: geçmiş zaman`} cells={conj.mazi} only={MAIN} />
+            <ConjTable id="muzari" title={`${cap(form.verb.muTl)}: şimdiki zaman`} cells={conj.muzari} only={MAIN} />
+          </div>
+          <Link href={`/fiil-cekimi/${form.verb.slug}`} prefetch={false} className="self-start font-semibold">{cap(form.verb.tl)} fiilinin bütün çekimleri ve emri</Link>
+        </div>
+      )}
+      {form && !isBase && w.ar.split(' ').length === 1 && (
+        <p className="m-0 p-5 rounded-xl bg-s1 border border-line text-prose leading-relaxed">
+          <strong className="text-ink">{cap(w.tl)}</strong>, <Link href={`/fiil-cekimi/${form.verb.slug}`} prefetch={false} className="font-semibold">{form.verb.tl} ({form.verb.tr})</Link> fiilinin {TENSE_TR[form.tense]} çekimidir. Kişisi: {form.persons.map((p) => PERSONS[p].tr).join(' / ')}.
+        </p>
+      )}
 
       {/* "kitap arapça yazılışı" aramaları: kopyalanabilir yazım ve harf harf çözümü */}
       <section className="flex flex-col gap-4">

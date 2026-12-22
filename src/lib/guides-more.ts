@@ -711,5 +711,93 @@ export const MORE_GUIDES: Guide[] = [
       { href: '/rehber/arapca-gunler-aylar', label: 'Günler ve aylar', desc: 'Zaman kelimeleri ve tarih' },
       { href: '/rehber/arapca-soru-kelimeleri', label: 'Soru kelimeleri', desc: 'Ne zaman, kaç, nerede' }
     ]
+  },
+  {
+    slug: 'ramazan-arapca',
+    title: 'Ramazan Arapça: kelimeler, tebrik mesajları ve iftar duası',
+    short: 'Ramazan Arapçası',
+    desc: 'Oruç, iftar, sahur ve bayram kelimelerinin Arapçası; kopyalanabilir Ramazan tebrik mesajları ve cevapları; iftar duasının Arapçası, okunuşu ve kelime kelime anlamı.',
+    intro: `Ramazan ayının kelimelerinin çoğunu zaten biliyorsun: iftar, sahur, imsak, teravih ve bayramda verilen fitre Arapçadan gelir. Bu yazıda bu kelimelerin Arapça yazılışını ve okunuşunu, Arap arkadaşlarına gönderebileceğin tebrik mesajlarını ve iftar duasının kelime kelime anlamını bulacaksın.`,
+    published: '2026-12-22', updated: '2026-12-22',
+    sections: [
+      { id: 'kelimeler', h: 'Ramazan kelimeleri', blocks: [
+        { table: { head: ['Arapça', 'Okunuş', 'Türkçe'], cols: ['ar', 'tl', 't'], rows: [
+          ['رَمَضَان', 'ramadân', 'Ramazan'],
+          ['هِلَال', 'hilâl', 'hilal, yeni ay'],
+          ['صَوْم', 'savm', 'oruç'],
+          ['صَائِم', 'sâim', 'oruçlu'],
+          ['سُحُور', 'suhûr', 'sahur yemeği'],
+          ['إِمْسَاك', 'imsâk', 'imsak'],
+          ['إِفْطَار', 'iftâr', 'iftar'],
+          ['تَمْر', 'temr', 'hurma'],
+          ['أَذَان', 'ezân', 'ezan'],
+          ['تَرَاوِيح', 'terâvîh', 'teravih'],
+          ['لَيْلَةُ الْقَدْرِ', "leyletu'l-kadr", 'Kadir Gecesi'],
+          ['زَكَاةُ الْفِطْرِ', "zekâtu'l-fitr", 'fitre'],
+          ['عِيدُ الْفِطْرِ', "‘îdu'l-fitr", 'Ramazan Bayramı']
+        ] } },
+        { p: `İftar ile fitre aynı kökten gelir: {{ف ط ر}}. Kökün anlamlarından biri "orucu açmak"tır. {{إِفْطَار}} birçok Arap ülkesinde "kahvaltı" anlamında da kullanılır.` },
+        { p: `Bu kelimeleri kartlar ve oyunlarla çalışmak için [Ramazan kelimeleri listesini](/hazir-listeler/ramazan) aç.` }
+      ] },
+      { id: 'mesajlar', h: 'Ramazan tebrik mesajları', blocks: [
+        { table: { head: ['Arapça', 'Okunuş', 'Anlamı'], cols: ['ar', 'tl', 't'], rows: [
+          ['رَمَضَان كَرِيم', 'ramadân kerîm', 'Hayırlı ramazanlar.'],
+          ['رَمَضَان مُبَارَك', 'ramadân mubârek', 'Ramazanınız mübarek olsun.'],
+          ['كُلُّ عَامٍ وَأَنْتُمْ بِخَيْرٍ', 'kullu ‘âmin ve entum bi-hayrin', 'Her yıl hayır ve sağlıkla. (bayramda da söylenir)'],
+          ['تَقَبَّلَ اللّٰهُ صِيَامَكُمْ', "tekabbelallâhu siyâmekum", 'Allah orucunuzu kabul etsin.'],
+          ['إِفْطَارًا شَهِيًّا', 'iftâran şehiyyen', 'Afiyetli iftarlar.']
+        ] } },
+        { p: `Bu sözlere {{وَأَنْتُمْ بِخَيْرٍ}} ve entum bi-hayrin "siz de hayırla" ya da {{اللّٰهُ أَكْرَمُ}} allâhu ekramu "Allah en cömerttir" diye cevap verilir. İkincisi özellikle {{رَمَضَان كَرِيم}} için kullanılır.` },
+        { p: `Bayramda {{عِيد مُبَارَك}} ‘îd mubârek ya da {{عِيد سَعِيد}} ‘îd sa‘îd "iyi bayramlar" denir.` }
+      ] },
+      { id: 'iftar-duasi', h: 'İftar duası: Arapçası ve kelime kelime anlamı', blocks: [
+        { p: `Hadis kitaplarında iki kısa iftar duası yer alır. Türkiye'de en çok bilineni şudur (Ebû Dâvûd, Savm, 2358):` },
+        { p: `{{اللَّهُمَّ لَكَ صُمْتُ وَعَلَى رِزْقِكَ أَفْطَرْتُ}}` },
+        { p: `**Okunuşu:** allâhumme leke sumtu ve ‘alâ rizkıke aftartu` },
+        { p: `**Anlamı:** Allah'ım, senin için oruç tuttum ve senin rızkınla orucumu açtım.` },
+        { ul: [
+          `{{اللَّهُمَّ}} allâhumme: Allah'ım`,
+          `{{لَكَ}} leke: senin için`,
+          `{{صُمْتُ}} sumtu: oruç tuttum. {{صَامَ}} fiilinin "ben" çekimi; [bütün çekimleri burada](/fiil-cekimi/same).`,
+          `{{وَعَلَى رِزْقِكَ}} ve ‘alâ rizkıke: ve senin rızkınla`,
+          `{{أَفْطَرْتُ}} aftartu: orucumu açtım`
+        ] },
+        { p: `Araya "sana inandım, sana güvendim" anlamındaki cümlelerin eklendiği daha uzun biçimi de yaygındır; yukarıdaki, hadis kitabında geçen kısa biçimdir.` },
+        { p: `İkinci dua oruç açıldıktan sonra söylenir (Ebû Dâvûd, Savm, 2357):` },
+        { p: `{{ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ}}` },
+        { p: `**Okunuşu:** zehebe'z-zameu ve'btelleti'l-‘urûku ve sebete'l-ecru in şâallâhu` },
+        { p: `**Anlamı:** Susuzluk gitti, damarlar ıslandı ve Allah dilerse sevap kesinleşti.` }
+      ] },
+      { id: 'kadir-gecesi', h: 'Kadir Gecesi duası', blocks: [
+        { p: `Hz. Âişe'nin "Kadir Gecesi'ne rastlarsam ne diyeyim?" sorusuna Hz. Peygamber'in öğrettiği dua (Tirmizî, Deavât, 3513):` },
+        { p: `{{اللَّهُمَّ إِنَّكَ عَفُوٌّ كَرِيمٌ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي}}` },
+        { p: `**Okunuşu:** allâhumme inneke ‘afuvvun kerîmun tuhibbu'l-‘afve fa‘fu ‘annî` },
+        { p: `**Anlamı:** Allah'ım, sen çok affedici ve cömertsin, affetmeyi seversin; beni de affet.` },
+        { p: `Kur'an'da bu geceyi anlatan [Kadir suresinin kelime kelime anlamı](/kisa-sureler/kadir) ayrı bir sayfada.` }
+      ] },
+      { id: 'cumleler', h: 'Ramazanda işine yarayacak cümleler', blocks: [
+        { table: { head: ['Arapça', 'Okunuş', 'Türkçe'], cols: ['ar', 'tl', 't'], rows: [
+          ['أَنَا صَائِمٌ.', 'ene sâimun', 'Oruçluyum.'],
+          ['هَلْ أَنْتَ صَائِمٌ؟', 'hel ente sâimun?', 'Oruçlu musun?'],
+          ['مَتَى الْإِفْطَارُ؟', "mete'l-iftâru?", 'İftar ne zaman?'],
+          ['أَدْعُوكَ إِلَى الْإِفْطَارِ.', "ed‘ûke ile'l-iftâri", 'Seni iftara davet ediyorum.'],
+          ['نُصَلِّي التَّرَاوِيحَ فِي الْمَسْجِدِ.', "nusalli't-terâvîha fi'l-mescidi", 'Teravihi camide kılıyoruz.']
+        ] } }
+      ] },
+      { id: 'tarihler', h: '2027 yılında Ramazan ne zaman?', blocks: [
+        { p: `Diyanet takvimine göre 2027'de Ramazan **8 Şubat Pazartesi** günü başlıyor. Kadir Gecesi 5 Mart'ı 6 Mart'a bağlayan gece, Ramazan Bayramı'nın ilk günü **9 Mart Salı**. Bazı Arap ülkelerinde hilalin görülmesine göre bir gün fark olabilir.` }
+      ] }
+    ],
+    faq: [
+      { q: 'Hayırlı ramazanlar Arapça nasıl denir?', a: '"Ramadân kerîm" (رَمَضَان كَرِيم) ya da "ramadân mubârek" (رَمَضَان مُبَارَك) denir. İkisi de Arap ülkelerinde yaygındır.' },
+      { q: 'İftar duasının Arapçası nedir?', a: 'Hadis kitabında geçen kısa biçimi: اللَّهُمَّ لَكَ صُمْتُ وَعَلَى رِزْقِكَ أَفْطَرْتُ. Okunuşu: Allâhumme leke sumtu ve ‘alâ rizkıke aftartu. Anlamı: Allah\'ım, senin için oruç tuttum ve senin rızkınla orucumu açtım.' },
+      { q: 'Oruç Arapça ne demek?', a: 'Oruç Arapçada savm (صَوْم) ya da siyâm (صِيَام) demektir. "Oruçluyum" için ene sâimun (أَنَا صَائِمٌ) denir.' }
+    ],
+    study: [
+      { href: '/hazir-listeler/ramazan', label: 'Ramazan kelimeleri', desc: 'Kartlar, testler ve oyunlarla çalış' },
+      { href: '/kisa-sureler', label: 'Kısa sureler', desc: 'Kelime kelime anlam ve okunuş' },
+      { href: '/hazir-listeler/dini-ifadeler', label: 'Günlük dinî ifadeler', desc: 'Dua ve tebrik kalıpları' },
+      { href: '/rehber/arapca-selamlasma', label: 'Arapça selamlaşma', desc: 'Selam, tanışma ve vedalaşma' }
+    ]
   }
 ];

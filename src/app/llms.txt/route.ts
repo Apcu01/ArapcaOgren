@@ -6,6 +6,7 @@ import { getReadings } from '@/lib/reading-store';
 import { READY_LISTS } from '@/lib/ready-lists';
 import { SITE_DESC, SITE_NAME, siteOrigin } from '@/lib/site';
 import { getTopics } from '@/lib/topics';
+import { VERBS } from '@/lib/verbs';
 import { getWordPages } from '@/lib/words';
 
 /* llms.txt (llmstxt.org): yapay zekâ asistanları ve araçları için sitenin kısa, düz metin haritası.
@@ -50,6 +51,9 @@ export async function GET() {
   L.push(`- [Arapça-Türkçe sözlük](${base}/sozluk): derslerdeki bütün kelimeler, okunuş, kök ve ses`);
   L.push(`- [Arapça kelimeler](${base}/kelime): ${words.length} kelimenin her biri için ayrı sayfa (harekeli yazım, okunuş, anlam, kök)`);
   L.push(`- [Arapça yazılışı](${base}/arapca-yazilisi): Türkçe kelimenin Arapça yazımı; [${NAMES.length} ismin Arapça yazılışı](${base}/arapca-yazilisi/isimler)`);
+  L.push(`- [Arapça fiil çekimi](${base}/fiil-cekimi): ${VERBS.length} fiilin mazi, muzari, mansup, meczum ve emir tabloları, okunuşlarıyla`);
+  L.push(`- [Kısa sureler kelime kelime](${base}/kisa-sureler): Fâtiha, Kadir, Asr, Kevser, İhlâs, Felak ve Nâs surelerinde her kelimenin anlamı`);
+  L.push(`- [Çalışma kâğıtları](${base}/calisma-kagidi): yazdırılabilir alıştırmalar, kelime kartları ve harf yazma föyü`);
   L.push(`- [Kelime bul](${base}/kelime-bul): duyduğun kelimeyi Latin harfleriyle yazarak bul`);
   L.push(`- [Türkçedeki Arapça kelimeler](${base}/turkcedeki-arapca): Türkçeye Arapçadan geçen kelimeler ve anlam farkları`);
   L.push(`- [Zıt ve eş anlamlılar](${base}/zit-es-anlamlilar)`);

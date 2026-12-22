@@ -10,6 +10,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: '/seviye-testi', label: 'Seviye testi', desc: 'Nereden başlayacağını 5 dakikada bul' },
       { href: '/alfabe', label: 'Alfabe', desc: 'Harfler, harekeler ve okuma' },
       { href: '/okuma', label: 'Okuma metinleri', desc: 'Kelimesine dokunarak okunan kısa metinler' },
+      { href: '/kisa-sureler', label: 'Kısa sureler', desc: 'Kelime kelime anlam ve okunuş' },
       { href: '/alfabe#benzer-sesler', label: 'Benzer sesler', desc: 'Karışan sesleri dinleyerek ayırt et' },
       { href: '/alfabe#rakamlar', label: 'Rakamlar ve sayılar', desc: 'Arapça rakamları oku, sayıları dinle' },
       { href: '/alfabe/klavye', label: 'Arapça klavye', desc: 'Arapça yazmayı öğren, hızını ölç' },
@@ -22,6 +23,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: '/kelime-bul', label: 'Kelime bul', desc: 'Bilmediğin kelimenin anlamı ve kökü' },
       { href: '/kelime', label: 'Tüm kelimeler', desc: 'Kelime sayfalarının listesi' },
       { href: '/arapca-yazilisi', label: 'Arapça yazılışı', desc: 'Kelimeler ve isimler Arapça nasıl yazılır' },
+      { href: '/fiil-cekimi', label: 'Fiil çekimi', desc: 'Mazi, muzari ve emir çekim tabloları' },
       { href: '/zit-es-anlamlilar', label: 'Zıt ve eş anlamlılar', desc: 'Kelimeleri çiftlerle öğren' },
       { href: '/turkcedeki-arapca', label: 'Türkçedeki Arapça', desc: 'Zaten bildiğin Arapça kelimeler' }
     ]
@@ -29,6 +31,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     id: 'study', title: 'Çalış', links: [
       { href: '/hazir-listeler', label: 'Hazır listeler', desc: 'Konulara göre hazır kelime listeleri' },
+      { href: '/calisma-kagidi', label: 'Çalışma kâğıdı', desc: 'Yazdırılabilir alıştırma ve harf föyü' },
       { href: '/listelerim', label: 'Listelerim', desc: 'Kendi kelime listelerin' },
       { href: '/yazma', label: 'Yazı atölyesi', desc: 'Konu seç, yaz; yazım hatalarını bul' },
       { href: '/hatalarim', label: 'Hatalarım', desc: 'Yanlış yaptığın soruları tekrar çöz', key: 'mistakes' },

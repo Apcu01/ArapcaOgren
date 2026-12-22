@@ -58,6 +58,14 @@ export async function getWord(slug: string) {
   return (await getWordIndex()).find((w) => w.slug === slug && w.page) ?? null;
 }
 
+// Sonradan eklenen aynı okunuşlu kelime yüzünden değişen adresler: eski adres hangi kelimeye aitti
+const MOVED: Record<string, string> = { sura: 'sura-resim', suhur: 'suhur-aylar' };
+/** Yalın okunuş adresi (/kelime/sura) aynı okunuşlu ikinci kelime eklenince anlamlı adrese taşınır; eski adres oraya yönlenir */
+export async function movedWord(slug: string) {
+  const same = (await getWordPages()).filter((w) => wordSlug(w.tl) === slug);
+  return (same.find((w) => w.slug === MOVED[slug]) ?? same[0])?.slug ?? null;
+}
+
 /** Arapça yazım -> sayfa adresi (Kelime bul ve sözlükten bağlantı vermek için) */
 export async function getWordSlugMap() {
   return Object.fromEntries((await getWordPages()).map((w) => [w.ar, w.slug]));
