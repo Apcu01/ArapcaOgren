@@ -1,8 +1,7 @@
-/* Sitenin bölümleri: üst menü, telefondaki alt sekmeler ve alt bilgi aynı listeden beslenir; bir sayfanın adı her yerde aynıdır.
-   Telefonda her sekme bir sayfadır ve bölümün öbür sayfalarına oradan gidilir: Dersler ana sayfa, Ara kelime arama, Alıştır /alistir, Ben /ilerleme. */
+/* Sitenin bölümleri: üst menü, telefon menüsü ve alt bilgi aynı listeden beslenir; bir sayfanın adı her yerde aynıdır. */
 
 export type NavLink = { href: string; label: string; desc: string; key?: 'mistakes' };
-export type GroupId = 'learn' | 'words' | 'practice' | 'teach' | 'me';
+export type GroupId = 'learn' | 'words' | 'practice' | 'teach';
 export type NavGroup = { id: GroupId; title: string; links: NavLink[] };
 
 export const NAV_GROUPS: NavGroup[] = [
@@ -49,7 +48,7 @@ export const NAV_GROUPS: NavGroup[] = [
   }
 ];
 
-/** Kişisel sayfalar: bilgisayarda hesap menüsünde, telefonda "Ben" sekmesinin sayfasında */
+/** Kişisel sayfalar: bilgisayarda başlıkta ve hesap menüsünde, telefonda menünün altında */
 export const NAV_PROGRESS: NavLink = { href: '/ilerleme', label: 'İlerlemem', desc: 'Bitirdiğin dersler ve etkinlikler' };
 export const NAV_LEAGUE: NavLink = { href: '/lig', label: 'Haftalık lig', desc: 'Çalıştıkça puan topla' };
 
@@ -60,14 +59,6 @@ export const NAV_SITE: NavLink[] = [
   { href: '/hesap', label: 'Hesabım', desc: '' },
   { href: '/yenilikler', label: 'Yenilikler', desc: '' },
   { href: '/hakkinda', label: 'Hakkında', desc: '' }
-];
-
-/** Telefondaki alt sekmeler */
-export const TABS: { id: GroupId; href: string; label: string; icon: 'book' | 'search' | 'cards' | 'user' }[] = [
-  { id: 'learn', href: '/', label: 'Dersler', icon: 'book' },
-  { id: 'words', href: '/kelime-bul', label: 'Ara', icon: 'search' },
-  { id: 'practice', href: '/alistir', label: 'Alıştır', icon: 'cards' },
-  { id: 'me', href: '/ilerleme', label: 'Ben', icon: 'user' }
 ];
 
 /** Kendi arama kutusu olan sayfalar: üstteki kutu orada gizlenir, sayfada tek arama kalır */
@@ -86,5 +77,5 @@ export function activeHref(path: string) {
 
 export function activeGroup(path: string): GroupId | '' {
   const h = activeHref(path);
-  return NAV_GROUPS.find((g) => g.links.some((l) => l.href === h))?.id ?? (['/ilerleme', '/lig', '/hesap', '/yenilikler'].includes(h) ? 'me' : '');
+  return NAV_GROUPS.find((g) => g.links.some((l) => l.href === h))?.id ?? '';
 }

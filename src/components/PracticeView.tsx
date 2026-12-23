@@ -1,6 +1,6 @@
 'use client';
 
-/* "Alıştır" sekmesi: derslerin dışındaki bütün çalışmalar. Oyunlar hesap istemez; seçilen listenin sayfasında açılır (OpenList) */
+/* Alıştır sayfası: derslerin dışındaki bütün çalışmalar. Oyunlar hesap istemez; seçilen listenin sayfasında açılır (OpenList) */
 import Link from 'next/link';
 import { useState } from 'react';
 import { MODES, type ModeKey } from '@/lib/study';

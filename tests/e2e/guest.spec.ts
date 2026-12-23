@@ -98,20 +98,31 @@ test('harf çizme alıştırması çizimi değerlendirir', async ({ page }) => {
 test.describe('mobil', () => {
   test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
 
-  test('alt sekmelerle gezilir ve sayfa yana taşmaz', async ({ page }) => {
-    const tabs = page.getByRole('navigation', { name: 'Bölümler', exact: true }).last();
+  test('telefon menüsünden sayfa ve görünüm ayarları açılır, sayfa yana taşmaz', async ({ page }) => {
+    const menu = page.locator('#mobil-menu');
+    const open = () => expect(async () => {
+      // Sayfa etkileşime hazır olana kadar (React yüklenene kadar) dokunuşu tekrarla
+      if (!(await menu.isVisible())) await page.getByRole('button', { name: 'Menüyü aç' }).click();
+      await expect(menu).toBeVisible({ timeout: 1000 });
+    }).toPass();
     await page.goto('/');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
-    for (const [name, url, h] of [['Alıştır', /\/alistir$/, 'Arapça alıştırmalar'], ['Ben', /\/ilerleme$/, 'İlerlemem'], ['Ara', /\/kelime-bul$/, 'Arapça kelime bul'], ['Dersler', /:\d+\/$|\.com\/$/, 'Arapçayı Türkçe anlatımla öğren.']] as const) {
-      await tabs.getByRole('link', { name }).click();
-      await expect(page).toHaveURL(url);
-      await expect(page.getByRole('heading', { name: h, level: 1 })).toBeVisible();
-      await expect(tabs.getByRole('link', { name })).toHaveAttribute('aria-current', 'page');
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
-    }
-    // Görünüm ayarları "Ben" sayfasından da açılır
-    await tabs.getByRole('link', { name: 'Ben' }).click();
-    await page.getByRole('button', { name: /^Görünüm ayarları Tema/ }).click();
+    await open();
+    // Bulunulan bölüm açık gelir; menünün tamamı ekrana sığar
+    await expect(menu.getByRole('link', { name: 'Alfabe' })).toBeVisible();
+    expect(await menu.evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(1);
+    await menu.getByRole('button', { name: 'Kelimeler' }).click();
+    await expect(menu.getByRole('link', { name: 'Alfabe' })).toHaveCount(0);
+    await menu.getByRole('link', { name: 'Sözlük' }).click();
+    await expect(page).toHaveURL(/\/sozluk$/);
+    await expect(menu).toHaveCount(0);
+    await open();
+    await expect(menu.getByRole('link', { name: 'Sözlük' })).toHaveAttribute('aria-current', 'page');
+    await page.keyboard.press('Escape');
+    await expect(menu).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Menüyü aç' })).toBeFocused();
+    await open();
+    await menu.getByRole('button', { name: 'Görünüm ayarları' }).click();
     await expect(page.getByRole('radiogroup', { name: 'Tema' })).toBeVisible();
   });
 });

@@ -273,8 +273,8 @@ html::-webkit-scrollbar-track, #player::-webkit-scrollbar-track { background: rg
 /* Tailwind CDN (v3) ile aynı davranış: düğmelerde el imleci */
 button:not(:disabled), [role="button"] { cursor: pointer; }
 
-/* Canlı yarışma sürerken (tahtada ve öğrencinin telefonunda) site menüsü, alt bilgi ve alt sekmeler görünmez */
-body:has([data-bare]) > :is(header, footer, .tabs) { display: none; }
+/* Canlı yarışma sürerken (tahtada ve öğrencinin telefonunda) site menüsü ve alt bilgi görünmez */
+body:has([data-bare]) > :is(header, footer) { display: none; }
 
 /* Ders anlatımında çalan bölüm (yerleşimi kaydırmadan çerçeve) */
 .narr-on { outline: 2px solid rgb(var(--c-lineh)); outline-offset: 14px; border-radius: 18px; transition: outline-color .2s; }

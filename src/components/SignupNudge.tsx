@@ -63,7 +63,7 @@ export default function SignupNudge() {
   return (
     <aside
       aria-label="Hesap aç"
-      className="pop fixed z-60 bottom-[calc(74px+env(safe-area-inset-bottom))] left-4 right-4 sm:left-auto sm:right-6 lg:bottom-6 sm:w-[380px] rounded-2xl bg-s4 border border-line3 shadow-2xl p-5 pr-12 flex flex-col gap-2"
+      className="pop fixed z-60 bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 sm:w-[380px] rounded-2xl bg-s4 border border-line3 shadow-2xl p-5 pr-12 flex flex-col gap-2"
     >
       <span className="font-bold text-ink">İlerlemen yalnızca bu tarayıcıda</span>
       <span className="text-sm text-mute2 leading-relaxed">

@@ -12,7 +12,7 @@ const STEPS: { icon: keyof typeof I; title: string; text: string }[] = [
   { icon: 'book', title: 'Hoş geldin!', text: 'Burada Arapçayı Türkçe anlatımla adım adım öğrenirsin. Her derste kısa bir konu anlatımı, sesli öğretmen anlatımı ve sesli örnekler var. Nereden başlayacağını bilmiyorsan Seviye testini çöz; harfleri bilmiyorsan Alfabe ile başla.' },
   { icon: 'rocket', title: 'Etkinlikler ve sınırsız pratik', text: "Kartlar, eşleştirme ve boşluk doldurmayla pekiştir. Sınırsız pratikte sorular bitmez. Yanlış yaptığın sorular Hatalarım'da toplanır; doğru cevaplayınca listeden düşer." },
   { icon: 'search', title: 'Her sayfada arama', text: 'Üstteki kutuya Türkçe bir kelime (elma), Arapça bir kelimenin okunuşunu (kitâb) ya da Arapça yazılışını yaz: anlamını, sesini, kökünü ve örnek cümlesini gör. Bilgisayarda / tuşu kutuya götürür.' },
-  { icon: 'list', title: 'Dört bölüm', text: 'Dersler: konular, alfabe ve okuma. Ara: sözlük ve fiil çekimi. Alıştır: listeler, hatalar, oyunlar. Ben: ilerlemen, sınıfın ve hesabın. İlerlemen bu tarayıcıda saklanır; hesap açarsan her cihazda seninle olur.' }
+  { icon: 'list', title: 'Menüde dört bölüm', text: 'Dersler: konular, alfabe ve okuma. Kelimeler: sözlük, yazılış ve fiil çekimi. Alıştır: listeler, hatalar, oyunlar. Öğretmenler: sınıf, yarışma ve kâğıtlar. İlerlemen bu tarayıcıda saklanır; hesap açarsan her cihazda seninle olur.' }
 ];
 
 export default function Tour({ onClose: close }: { onClose: () => void }) {

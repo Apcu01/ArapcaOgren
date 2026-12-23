@@ -12,11 +12,8 @@ import { clearPageCache } from './ServiceWorker';
 import { OPEN_OFFLINE } from './Offline';
 import { InstallButton } from './InstallApp';
 import { NEWS_SEEN_EVENT, NEWS_SEEN_KEY } from '@/lib/news-shared';
-import { NAV_GROUPS, NAV_SITE, OWN_SEARCH, TABS, activeGroup, activeHref, type NavGroup } from '@/lib/nav';
+import { NAV_GROUPS, NAV_LEAGUE, NAV_PROGRESS, NAV_SITE, OWN_SEARCH, activeGroup, activeHref, type GroupId, type NavGroup } from '@/lib/nav';
 import SearchBox from './SearchBox';
-
-/** "Ben" sayfasındaki Görünüm ayarları düğmesi */
-export const OPEN_SETTINGS = 'arb:settings';
 
 export const SITE = 'ArapcaOgren';
 
@@ -25,7 +22,7 @@ export const SITE = 'ArapcaOgren';
  * Siteye ilk kez gelen (ilerlemesi olmayan) ziyaretçi için o ana kadarki yazılar "görüldü" sayılır: nokta yalnızca sonradan eklenenlerde çıkar.
  * Kaydı olmayan ama siteyi zaten kullanan ziyaretçi (Yenilikler sayfası açılmadan önce gelmiş olanlar) noktayı görür.
  */
-export function useNewsDot(latest: number) {
+function useNewsDot(latest: number) {
   const { ready, session, state } = useApp();
   // null: henüz okunmadı, -1: bu tarayıcıda hiç kayıt yok
   const [seen, setSeen] = useState<number | null>(null);
@@ -48,6 +45,9 @@ export function useNewsDot(latest: number) {
 }
 
 
+const GROUP_ICON: Record<GroupId, 'book' | 'search' | 'cards' | 'users'> = { learn: 'book', words: 'search', practice: 'cards', teach: 'users' };
+const NAV_NEWS = NAV_SITE.find((l) => l.href === '/yenilikler')!;
+
 /* Başlıktaki bağlantılar önceden indirilmez: logo her sayfada ana sayfayı (16 KB), menüyü açmak bütün bölümleri (~240 KB, 30 istek)
    indiriyordu; telefon bu sırada meşgul olduğu için menüden seçilen sayfa daha geç açılıyordu (ölçüldü). */
 export default function Header({ news = 0 }: { news?: number }) {
@@ -57,20 +57,19 @@ export default function Header({ news = 0 }: { news?: number }) {
   const active = activeHref(path);
   const group = activeGroup(path);
   const newsDot = useNewsDot(news) && !path.startsWith('/yenilikler');
-  const [open, setOpen] = useState<'settings' | 'account' | NavGroup['id'] | null>(null);
+  const [open, setOpen] = useState<'settings' | 'account' | 'menu' | NavGroup['id'] | null>(null);
+  // Telefon menüsünde açık bölüm
+  const [sect, setSect] = useState<GroupId | ''>('');
   const wrap = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     // composedPath tıklama anındaki yolu verir: tıklanan simge yeniden çizilip sayfadan kalksa bile doğru çalışır
     const h = (e: MouseEvent) => { if (wrap.current && !e.composedPath().includes(wrap.current)) setOpen(null); };
-    // Esc ile kapanınca odak menüyü açan düğmeye döner
-    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { wrap.current?.querySelector<HTMLElement>('[aria-expanded="true"][data-menu]')?.focus(); setOpen(null); } };
-    // Düğme başlığın dışında: aynı tıklama yukarıdaki dinleyiciye de gider ve menüyü kapatır; bu yüzden tıklamadan sonra açılır
-    const show = () => setTimeout(() => { window.scrollTo({ top: 0 }); setOpen('settings'); wrap.current?.querySelector<HTMLElement>('[aria-label="Görünüm ayarları"]')?.focus(); });
+    // Esc ile kapanınca odak menüyü açan düğmeye döner (telefonda ayarlar menüden açılır: menü düğmesine)
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { const btn = [...(wrap.current?.querySelectorAll<HTMLElement>('[data-menu]') ?? [])].filter((x) => x.offsetParent); (btn.find((x) => x.ariaExpanded === 'true') ?? (wrap.current?.querySelector('[data-panel]') ? btn[btn.length - 1] : null))?.focus(); setOpen(null); } };
     document.addEventListener('click', h);
     document.addEventListener('keydown', k);
-    window.addEventListener(OPEN_SETTINGS, show);
-    return () => { document.removeEventListener('click', h); document.removeEventListener('keydown', k); window.removeEventListener(OPEN_SETTINGS, show); };
+    return () => { document.removeEventListener('click', h); document.removeEventListener('keydown', k); };
   }, []);
   useEffect(() => setOpen(null), [path]);
 
@@ -135,13 +134,13 @@ export default function Header({ news = 0 }: { news?: number }) {
             className="hidden sm:flex lg:hidden xl:flex items-center gap-2 h-11 px-3.5 rounded-full bg-pill border border-track text-sm text-acct font-semibold hover:text-ink hover:border-lineh">
             <Raw html={I.flame()} /> {streak}
           </Link>
-          {/* Telefonda yer dar: Yenilikler "Ben" sayfasında */}
+          {/* Telefonda yer dar: ilerleme, yenilikler ve görünüm ayarları menünün içinde */}
           <Link prefetch={false} href="/yenilikler" aria-label={newsDot ? 'Yenilikler: yeni duyuru var' : 'Yenilikler'} title="Yenilikler" aria-current={path.startsWith('/yenilikler') ? 'page' : undefined}
             className={`hidden sm:flex lg:hidden xl:flex relative ${icon}`}>
             <Raw html={I.sparkle(19)} />
             {newsDot && <span className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-acc border-2 border-head" aria-hidden="true" />}
           </Link>
-          <button type="button" data-menu aria-label="Görünüm ayarları" aria-expanded={open === 'settings'} onClick={() => setOpen(open === 'settings' ? null : 'settings')} className={`flex ${icon}`} dangerouslySetInnerHTML={{ __html: I.gear() }} />
+          <button type="button" data-menu aria-label="Görünüm ayarları" aria-expanded={open === 'settings'} onClick={() => setOpen(open === 'settings' ? null : 'settings')} className={`hidden sm:flex ${icon}`} dangerouslySetInnerHTML={{ __html: I.gear() }} />
           {/* Oturum gelene kadar son üyenin adı gösterilir (sayfalar önceden hazırlandığı için oturum tarayıcıda yüklenir) */}
           {(user ?? (session === 'loading' ? hint : null)) ? (
             <button type="button" data-menu aria-label="Hesap menüsü" aria-expanded={open === 'account'} onClick={() => setOpen(open === 'account' ? null : 'account')} className={`flex ${icon} font-semibold text-[15px]`}>
@@ -150,9 +149,53 @@ export default function Header({ news = 0 }: { news?: number }) {
           ) : (
             <Link prefetch={false} href="/giris" className="h-11 px-2 sm:px-4 rounded-full sm:bg-chip sm:border sm:border-line3 max-sm:text-acct text-ink text-[15px] font-semibold inline-flex items-center whitespace-nowrap hover:text-ink hover:border-lineh">Giriş yap</Link>
           )}
+          <button type="button" data-menu aria-label={open === 'menu' ? 'Menüyü kapat' : 'Menüyü aç'} aria-expanded={open === 'menu'} aria-controls="mobil-menu"
+            onClick={() => { setSect(group); setOpen(open === 'menu' ? null : 'menu'); }} className={`lg:hidden flex relative ${icon}`}>
+            <Raw html={open === 'menu' ? I.x(18) : I.menu(21)} />
+            {open !== 'menu' && (mistakes.length > 0 || newsDot) && <span className={`absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-head ${mistakes.length > 0 ? 'bg-bad' : 'bg-acc sm:hidden'}`} aria-hidden="true" />}
+          </button>
+
+          {/* Bölümler kapalı durur, dokununca açılır: 25 bağlantı birden dizilince menü ekrana sığmıyor, sondakiler görünmüyordu */}
+          {open === 'menu' && (
+            <nav id="mobil-menu" aria-label="Ana menü" className="lg:hidden absolute left-4 right-4 sm:left-auto sm:right-6 sm:w-[380px] top-[60px] z-50 max-h-[calc(100dvh-72px)] overflow-y-auto px-2 py-1.5 rounded-2xl bg-s4 border border-line3 shadow-2xl">
+              {NAV_GROUPS.map((g) => (
+                <div key={g.id} className="border-b border-line">
+                  <button type="button" aria-expanded={sect === g.id} aria-controls={'mobil-' + g.id} onClick={() => setSect(sect === g.id ? '' : g.id)}
+                    className={`w-full min-h-[52px] px-2.5 flex items-center gap-3.5 text-left text-[17px] font-bold ${group === g.id ? 'text-acct' : 'text-ink'}`}>
+                    <span className="text-acct shrink-0"><Raw html={I[GROUP_ICON[g.id]](20)} /></span>
+                    <span className="flex-1">{g.title}</span>
+                    {g.id === 'practice' && mistakes.length > 0 && sect !== g.id && <MistakeCount n={mistakes.length} />}
+                    <span className={`text-mute transition-transform ${sect === g.id ? 'rotate-180' : ''}`}><Raw html={I.down(18)} /></span>
+                  </button>
+                  {sect === g.id && (
+                    <div id={'mobil-' + g.id} className="pb-2 grid grid-cols-2 gap-x-1">
+                      {g.links.map((l) => (
+                        <Link key={l.href} prefetch={false} href={l.href} aria-current={l.href === active ? 'page' : undefined} onClick={() => setOpen(null)}
+                          className={`min-h-11 px-2.5 py-1.5 rounded-xl flex items-center justify-between gap-2 text-[15px] font-semibold leading-tight ${l.href === active ? 'bg-s5 text-ink' : 'text-soft hover:text-ink hover:bg-s5'}`}>
+                          {l.label}
+                          {l.key === 'mistakes' && mistakes.length > 0 && <MistakeCount n={mistakes.length} />}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+              {([[NAV_PROGRESS, I.flame(19), streak ? `${streak} gün seri` : ''], [NAV_LEAGUE, I.trophy(19), ''], [NAV_NEWS, I.sparkle(19), newsDot ? 'Yeni' : '']] as const).map(([l, ic, extra]) => (
+                <Link key={l.href} prefetch={false} href={l.href} aria-current={l.href === active ? 'page' : undefined} onClick={() => setOpen(null)}
+                  className={`min-h-12 px-2.5 rounded-xl flex items-center gap-3.5 text-base font-semibold hover:bg-s5 hover:text-ink ${l.href === active ? 'bg-s5 text-ink' : 'text-soft'}`}>
+                  <span className="text-acct shrink-0"><Raw html={ic} /></span><span className="flex-1">{l.label}</span>
+                  {extra && <span className="text-sm text-acct">{extra}</span>}
+                </Link>
+              ))}
+              <button type="button" onClick={() => setOpen('settings')} className="sm:hidden w-full min-h-12 px-2.5 rounded-xl flex items-center gap-3.5 text-left text-base font-semibold text-soft hover:text-ink hover:bg-s5">
+                <span className="text-acct shrink-0"><Raw html={I.gear(19)} /></span> Görünüm ayarları
+              </button>
+              <InstallButton className="w-full min-h-12 px-2.5 rounded-xl flex items-center gap-3.5 text-left text-base font-semibold text-soft hover:text-ink hover:bg-s5" />
+            </nav>
+          )}
 
           {open === 'settings' && (
-            <div className="absolute right-4 sm:right-6 top-[62px] lg:top-[68px] z-50 w-[300px] max-w-[calc(100vw-32px)] max-h-[calc(100dvh-150px)] lg:max-h-[calc(100dvh-96px)] overflow-y-auto p-5 rounded-2xl bg-s4 border border-line3 shadow-2xl">
+            <div data-panel className="absolute right-4 sm:right-6 top-[62px] lg:top-[68px] z-50 w-[300px] max-w-[calc(100vw-32px)] max-h-[calc(100dvh-150px)] lg:max-h-[calc(100dvh-96px)] overflow-y-auto p-5 rounded-2xl bg-s4 border border-line3 shadow-2xl">
               <p className="text-xs font-bold tracking-[.1em] uppercase text-lab mb-3">Görünüm</p>
               <div className="pb-2">
                 <span className="text-[15px] font-semibold text-ink">Tema</span>
@@ -239,28 +282,6 @@ export default function Header({ news = 0 }: { news?: number }) {
   );
 }
 
-/** Telefonda ekranın altında duran dört sekme: gizli menünün yarısı kadar kişi menüyü açıyor, görünen sekmeler kullanılıyor */
-export function Tabs({ news = 0 }: { news?: number }) {
-  const { mistakes } = useApp();
-  const path = usePathname() || '/';
-  const group = activeGroup(path);
-  const newsDot = useNewsDot(news) && !path.startsWith('/yenilikler');
-  return (
-    <nav aria-label="Bölümler" className="tabs lg:hidden no-print fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 bg-head border-t border-line3 pb-[env(safe-area-inset-bottom)]">
-      {TABS.map((t) => {
-        const dot = t.id === 'practice' ? (mistakes.length ? `${mistakes.length} hata` : '') : t.id === 'me' && newsDot ? 'yeni duyuru var' : '';
-        return (
-          <Link key={t.id} prefetch={false} href={t.href} aria-current={path === t.href ? 'page' : group === t.id ? 'true' : undefined}
-            className={`min-h-[58px] flex flex-col items-center justify-center gap-0.5 text-xs font-bold ${group === t.id ? 'text-acct' : 'text-mute hover:text-ink'}`}>
-            <span className="relative"><Raw html={I[t.icon](22)} />{dot && <span className={`absolute -top-0.5 -right-1.5 w-2.5 h-2.5 rounded-full border-2 border-head ${t.id === 'practice' ? 'bg-bad' : 'bg-acc'}`} />}</span>
-            {t.label}{dot && <span className="sr-only">, {dot}</span>}
-          </Link>
-        );
-      })}
-    </nav>
-  );
-}
-
 /** Alt bilgi sütunları: sitenin bütün bölümlerine kısa yol */
 const FOOTER = [
   ...NAV_GROUPS.map((g) => ({ title: g.title, links: g.links })),
@@ -273,7 +294,7 @@ function MistakeCount({ n }: { n: number }) {
 
 export function Footer() {
   return (
-    <footer className="border-t border-line bg-head mt-6 max-lg:pb-[calc(58px+env(safe-area-inset-bottom))]">
+    <footer className="border-t border-line bg-head mt-6">
       <div className="max-w-[1240px] mx-auto px-4 sm:px-6 pt-10 pb-8 grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-8 lg:grid-cols-[1.3fr_repeat(5,1fr)]">
         <div className="flex flex-col gap-3 col-span-2 sm:col-span-3 lg:col-span-1">
           <Link href="/" prefetch={false} className="self-start flex items-center gap-3 text-ink hover:text-ink">

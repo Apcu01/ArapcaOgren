@@ -16,7 +16,7 @@ export function Shape({ i, size = 26, fill = '#fff' }: { i: number; size?: numbe
   return <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" className="shrink-0"><path d={OPTS[i].shape} style={{ fill }} /></svg>;
 }
 
-/** Yarışma ekranında sitenin üst menüsü, alt bilgisi ve alt sekmeleri gizlenir (site.css: [data-bare]) */
+/** Yarışma ekranında sitenin üst menüsü ve alt bilgisi gizlenir (site.css: [data-bare]) */
 export const Bare = () => <span hidden data-bare="" />;
 
 export const hostKeyOf = (code: string) => `arblearn:live-host:${code}`;

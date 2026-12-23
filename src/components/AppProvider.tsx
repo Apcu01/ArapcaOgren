@@ -552,7 +552,7 @@ export function AppProvider({ audioV, children }: {
       <div
         id="toast"
         role="status"
-        className="fixed left-1/2 -translate-x-1/2 bottom-[calc(74px+env(safe-area-inset-bottom))] lg:bottom-6 z-90 max-w-[92vw] w-[440px] px-5 py-4 rounded-2xl bg-s5 border border-line3 text-sm text-ink shadow-2xl transition-opacity duration-200 pointer-events-none"
+        className="fixed left-1/2 -translate-x-1/2 bottom-6 z-90 max-w-[92vw] w-[440px] px-5 py-4 rounded-2xl bg-s5 border border-line3 text-sm text-ink shadow-2xl transition-opacity duration-200 pointer-events-none"
         style={{ opacity: toastMsg ? 1 : 0 }}
       >
         {toastMsg}
