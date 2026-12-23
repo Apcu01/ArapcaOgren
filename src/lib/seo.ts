@@ -1,13 +1,18 @@
 import type { Metadata } from 'next';
 import { SITE_NAME } from './site';
 
-/** Açıklamayı kelime ortasında kesmeden kısaltır (arama sonuçlarında ~160 karakter görünür) */
+/** Açıklamayı kısaltır (arama sonuçlarında ~160 karakter görünür): olabiliyorsa cümle sonunda, yoksa sözcük arasında keser */
+const LOOSE = / (ve|ile|veya|ya da|ama|için|bir|de|da|gibi|kadar|olan)$/;
 export function clip(s: string, max = 160) {
   const t = s.replace(/\s+/g, ' ').trim();
   if (t.length <= max) return t;
   const cut = t.slice(0, max - 1);
+  const end = Math.max(...['. ', '! ', '? '].map((x) => t.slice(0, max + 1).lastIndexOf(x)));
+  if (end > max * 0.5) return t.slice(0, end + 1);
   const sp = cut.lastIndexOf(' ');
-  return (sp > max * 0.6 ? cut.slice(0, sp) : cut).replace(/[\s,;:.\-]+$/, '') + '.';
+  let out = (sp > max * 0.6 ? cut.slice(0, sp) : cut).replace(/[\s,;:.\-]+$/, '');
+  while (LOOSE.test(out)) out = out.replace(LOOSE, '').replace(/[\s,;:]+$/, '');
+  return out + '…';
 }
 
 type PageMetaInput = {

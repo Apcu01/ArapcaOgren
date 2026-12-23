@@ -12,6 +12,9 @@ test('kayıt, ilerlemenin aktarılması, başka cihazdan giriş ve hesabın sili
   // Misafirken bir ders oku
   await page.goto('/konu/belirlilik');
   await page.getByRole('button', { name: 'Okudum, etkinliklere geç' }).click();
+  // ve bir kelimeyi hesapsız kaydet
+  await page.goto('/kelime/kitab');
+  await page.getByRole('button', { name: 'Kaydet', exact: true }).click();
 
   // Hesap aç
   await page.goto('/kayit');
@@ -32,6 +35,10 @@ test('kayıt, ilerlemenin aktarılması, başka cihazdan giriş ve hesabın sili
   await p2.goto('/ilerleme');
   const card = p2.locator('a[href="/konu/belirlilik"]');
   await expect(card.getByText(/Konu okundu/)).toBeVisible();
+  // Kaydedilen kelime "Kaydettiğim kelimeler" listesine geçmiş olmalı
+  await p2.goto('/listelerim');
+  await p2.getByRole('link', { name: /Kaydettiğim kelimeler/ }).first().click();
+  await expect(p2.getByText('kitâb', { exact: true }).first()).toBeVisible();
   await other.close();
 
   // Temizlik: hesabı sil

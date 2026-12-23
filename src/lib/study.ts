@@ -24,6 +24,9 @@ export type GameKey = 'match' | 'blast' | 'blocks' | 'charms';
 
 export const LIST_MAX_ITEMS = 300;
 export const LISTS_MAX = 100;
+/** Misafirin tarayıcıda biriktirdiği kelimeler (src/lib/saved.ts) ve giriş yapınca aktarıldıkları liste */
+export const SAVED_MAX = 200;
+export const SAVED_LIST = 'Kaydettiğim kelimeler';
 
 /* ---------- Kelime durumu (Quizlet'teki gibi son iki cevaba göre) ---------- */
 export type Status = 'new' | 'learning' | 'learned';

@@ -313,12 +313,14 @@ function Lookup({ words, slugs }: { words: DictWord[]; slugs: Record<string, str
   );
   }, [q, ctx, ctxMiss, terms, local, lex, ai, meaning, hold, slugs, dictByAr, askAi, clearCtx]);
 
+  // Arama yapılınca telefonda açıklamalar çekilir: sonuç ekranın dibinde kalmasın
+  const tuck = q ? 'max-sm:hidden' : '';
   return (
-    <div className="max-w-[900px] mx-auto px-4 sm:px-6 pt-10 pb-20 flex flex-col gap-7">
+    <div className={`max-w-[900px] mx-auto px-4 sm:px-6 pb-20 flex flex-col gap-7 ${q ? 'pt-6 sm:pt-10' : 'pt-10'}`}>
       <div className="flex flex-col gap-3">
-        <span className="text-[13px] font-semibold tracking-[.12em] uppercase text-lab">Duyduğun kelimeyi yaz</span>
-        <h1 className="m-0 text-[36px] sm:text-[44px] font-bold tracking-tight leading-tight">Arapça kelime bul</h1>
-        <p className="m-0 text-mute text-lg max-w-[680px] leading-relaxed">Arapça bir kelimeyi Latin harfleriyle, duyduğun gibi yaz: <i>ketebe</i>, <i>afvan</i>, <i>müderris</i>. Yazdığın harfler kelimede birebir aranır; harekeyi yanlış yazsan da (<i>efvan</i>, <i>katabe</i>), cezmi ya da şeddeyi atlasan da bulur. Arapça harflerle de yazabilir ya da mikrofona dokunup söyleyebilirsin.</p>
+        <span className={`text-[13px] font-semibold tracking-[.12em] uppercase text-lab ${tuck}`}>Duyduğun kelimeyi yaz</span>
+        <h1 className={`m-0 sm:text-[44px] font-bold tracking-tight leading-tight ${q ? 'text-2xl' : 'text-[36px]'}`}>Arapça kelime bul</h1>
+        <p className={`m-0 text-mute text-lg max-w-[680px] leading-relaxed ${tuck}`}>Arapça bir kelimeyi Latin harfleriyle, duyduğun gibi yaz: <i>ketebe</i>, <i>afvan</i>, <i>müderris</i>. Yazdığın harfler kelimede birebir aranır; harekeyi yanlış yazsan da (<i>efvan</i>, <i>katabe</i>), cezmi ya da şeddeyi atlasan da bulur. Arapça harflerle de yazabilir ya da mikrofona dokunup söyleyebilirsin.</p>
       </div>
 
       <form onSubmit={(e) => { e.preventDefault(); run(input); }} className="flex flex-col gap-3">
@@ -341,10 +343,10 @@ function Lookup({ words, slugs }: { words: DictWord[]; slugs: Record<string, str
           <input value={ctxInput} onChange={(e) => setCtxInput(e.target.value)} maxLength={CONTEXT_MAX} autoComplete="off" dir="auto" enterKeyHint="search"
             placeholder="Örneğin: teknoloji ünitesi, hastanede, lokantada ya da geçtiği cümle"
             className="h-12 px-4 rounded-xl bg-s2 border border-line2 text-ink outline-hidden focus:border-lineh placeholder:text-faint" />
-          <span className="text-xs text-faint">Yazarsan o konuya uyan anlam öne çıkar; kelimenin geçtiği cümleyi Arapça da yapıştırabilirsin.</span>
+          <span className={`text-xs text-faint ${tuck}`}>Yazarsan o konuya uyan anlam öne çıkar; kelimenin geçtiği cümleyi Arapça da yapıştırabilirsin.</span>
         </label>
         {err && <p role="alert" className="m-0 text-sm text-bad">{err}</p>}
-        <div className="flex flex-wrap items-center gap-2 text-sm">
+        <div className={`flex flex-wrap items-center gap-2 text-sm ${tuck}`}>
           <span className="text-faint">{recent.length ? 'Son aramaların:' : 'Dene:'}</span>
           {(recent.length ? recent : EXAMPLES).map((x) => (
             <button key={x} type="button" onClick={() => run(x)} className="px-3 h-8 rounded-full bg-s2 border border-line2 text-soft font-semibold hover:border-lineh hover:text-ink" dir="auto">{x}</button>

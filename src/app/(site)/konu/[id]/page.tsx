@@ -7,6 +7,8 @@ import { getTopics } from '@/lib/topics';
 import type { Topic } from '@/lib/types';
 import { I, Raw } from '@/components/icons';
 import { pageMeta } from '@/lib/seo';
+import { topicSeo } from '@/lib/topic-seo';
+import { guideBySlug } from '@/lib/guides';
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -25,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = (await getTopics()).find((x) => x.id === id);
   if (!t) return { title: 'Konu bulunamadı', robots: { index: false } };
   return {
-    ...pageMeta({ title: `${t.name}: Arapça konu anlatımı`, description: plain(t.long || t.desc), path: `/konu/${t.id}`, image: `/og?id=${t.id}`, imageAlt: t.name, type: 'article' }),
+    ...pageMeta({ title: topicSeo(t).title, description: plain(t.long || t.desc), path: `/konu/${t.id}`, image: `/og?id=${t.id}`, imageAlt: t.name, type: 'article' }),
     keywords: [`Arapça ${t.name.toLocaleLowerCase('tr')}`, ...(t.tags || '').split(/\s+/).filter(Boolean).slice(0, 12)]
   };
 }
@@ -76,10 +78,12 @@ export default async function TopicPage({ params }: Props) {
   if (!t) return <TopicNotFound />;
   const nav = (x?: { id: string; name: string }) => (x ? { id: x.id, name: x.name } : null);
   const narr = await getNarrationIds(t);
+  const seo = topicSeo(t);
+  const g = seo.guide ? guideBySlug(seo.guide) : null;
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(t)).replace(/</g, '\\u003c') }} />
-      <TopicView topic={t} prev={nav(all[idx - 1])} next={nav(all[idx + 1])} narr={narr} />
+      <TopicView topic={t} prev={nav(all[idx - 1])} next={nav(all[idx + 1])} narr={narr} h1={seo.h1} terms={seo.terms} guide={g && { href: `/rehber/${g.slug}`, label: g.short }} />
     </>
   );
 }

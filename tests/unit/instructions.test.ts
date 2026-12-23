@@ -18,6 +18,10 @@ describe('clip', () => {
   it('kelime ortasında kesmez ve 160 karakteri geçmez', () => {
     const s = clip('Arapça '.repeat(40));
     expect(s.length).toBeLessThanOrEqual(160);
-    expect(s.endsWith('Arapça.')).toBe(true);
+    expect(s.endsWith('Arapça…')).toBe(true);
+  });
+  it('cümle sonu yakındaysa orada keser, bağlaçta bırakmaz', () => {
+    expect(clip('Birinci cümle burada biter ve yeterince uzundur, bu yüzden kesim yeri burasıdır ve sonuç tam cümledir. ' + 'Sonraki uzun cümle '.repeat(8))).toMatch(/tam cümledir\.$/);
+    expect(clip('Harekeli yazılışı '.repeat(8) + 'kökü ve sesli telaffuzu burada')).not.toMatch(/ ve…$/);
   });
 });

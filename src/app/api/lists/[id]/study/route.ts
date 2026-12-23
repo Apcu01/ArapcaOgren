@@ -1,10 +1,11 @@
 import { z } from 'zod';
 import { getSessionUser } from '@/lib/auth';
 import { fail, ok, parse } from '@/lib/api';
-import { appendItem, recordAnswers, resetProgress, saveBest, setShare, setStar } from '@/lib/lists';
+import { appendItem, appendItems, recordAnswers, resetProgress, saveBest, setShare, setStar } from '@/lib/lists';
 import { markDay } from '@/lib/progress';
 import { dayKey } from '@/lib/text';
 import { XP } from '@/lib/league';
+import { SAVED_MAX } from '@/lib/study';
 import { addXp } from '@/lib/xp';
 import { ItemZ, listId } from '../../schema';
 
@@ -20,6 +21,8 @@ const Body = z.discriminatedUnion('action', [
   // Oyun sonucu: eşleştirme süresi (ms) ya da puan
   z.object({ action: z.literal('best'), game: z.enum(['match', 'blast', 'blocks', 'charms']), value: z.number().int().min(0).max(100_000_000), day }),
   z.object({ action: z.literal('add'), item: ItemZ }),
+  // Misafirken kaydedilen kelimeler (giriş yapınca aktarılır)
+  z.object({ action: z.literal('addMany'), items: z.array(ItemZ).min(1).max(SAVED_MAX) }),
   // Paylaşım bağlantısını aç / kapat / yenile
   z.object({ action: z.literal('share'), on: z.boolean(), renew: z.boolean().optional() })
 ]);
@@ -60,6 +63,10 @@ export async function POST(req: Request, { params }: Ctx) {
       if (r === 'missing') return missing();
       if (r === 'full') return fail('Bu liste dolu (en fazla 300 kelime).');
       return ok({ added: r === 'ok' });
+    }
+    case 'addMany': {
+      const added = await appendItems(user.id, id, b.items);
+      return added === null ? missing() : ok({ added });
     }
   }
 }

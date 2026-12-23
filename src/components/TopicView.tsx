@@ -15,7 +15,11 @@ import { ListenCard, NowPlaying, SectionListen, useLessonAudio, type LessonAudio
 
 type Nav = { id: string; name: string } | null;
 
-export default function TopicView({ topic: t, prev, next, narr }: { topic: Topic; prev: Nav; next: Nav; narr?: NarrIds }) {
+export default function TopicView({ topic: t, prev, next, narr, h1 = t.name, terms, guide }: {
+  topic: Topic; prev: Nav; next: Nav; narr?: NarrIds;
+  /** Sayfa başlığı, konunun geleneksel adı ve aynı konunun rehber yazısı (src/lib/topic-seo.ts) */
+  h1?: string; terms?: string; guide?: { href: string; label: string } | null;
+}) {
   usePreloadPlayer();
   const app = useApp();
   const { tx, topicStats, actState, setLast, setLesson, track } = app;
@@ -83,10 +87,12 @@ export default function TopicView({ topic: t, prev, next, narr }: { topic: Topic
       <section className="flex flex-wrap gap-8 items-center justify-between p-6 sm:p-9 rounded-3xl bg-s3 border border-track">
         <div className="flex-[999_1_480px] min-w-0 flex flex-col gap-3.5">
           <div className="flex flex-wrap items-baseline gap-x-[18px] gap-y-1">
-            <h1 className="m-0 text-[36px] sm:text-[46px] leading-[1.1] tracking-[-0.025em] font-bold">{t.name}</h1>
+            <h1 className="m-0 text-[36px] sm:text-[46px] leading-[1.1] tracking-[-0.025em] font-bold">{h1}</h1>
             <Raw html={tx.ar(t.ar, 'text-[36px] sm:text-[46px] leading-[1.1] text-acct')} />
           </div>
           <Raw as="p" className="m-0 max-w-[560px] text-[17px] leading-relaxed text-mute" html={tx.text(t.long || t.desc)} />
+          {terms && <p className="m-0 max-w-[560px] text-[15px] leading-relaxed text-mute2">Dil bilgisindeki adı: <span className="text-soft">{terms.split(/(\S*-\S*)/).map((x, i) => (i % 2 ? <span key={i} className="whitespace-nowrap">{x}</span> : x))}</span></p>}
+          {guide && <p className="m-0 max-w-[560px] text-[15px] leading-relaxed text-mute2">Yalnızca kuralı ve tabloyu görmek istersen: <Link href={guide.href} prefetch={false} className="font-semibold">{guide.label} rehberi</Link></p>}
           <div className="flex flex-wrap gap-2.5 mt-1">
             {[t.level, 'Ders ' + t.n, list.length + ' etkinlik', '~' + mins + ' dk'].map((c) => (
               <span key={c} className="px-3 py-1.5 rounded-full bg-s5 border border-line2 text-[13px] font-semibold text-soft">{c}</span>

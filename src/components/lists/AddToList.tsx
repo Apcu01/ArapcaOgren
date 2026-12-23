@@ -1,11 +1,12 @@
 'use client';
 
-/* "Listeye ekle": Kelime bul, sözlük ve kelime sayfalarından bir kelimeyi kişisel listeye ekler */
-import Link from 'next/link';
+/* "Listeye ekle": Kelime bul, sözlük ve kelime sayfalarından bir kelimeyi kişisel listeye ekler.
+   Misafirde pencere açılmaz: kelime bu tarayıcıya kaydedilir (src/lib/saved.ts), hesap açılınca listeye aktarılır. */
 import { useEffect, useRef, useState } from 'react';
 import { useApp } from '../AppProvider';
 import { I, Raw } from '../icons';
 import { jsonFetch } from './useList';
+import { removeSaved, saveWord, useIsSaved } from '@/lib/saved';
 import type { ListSummary } from '@/lib/study';
 
 type Word = { ar: string; tl?: string; tr: string };
@@ -25,7 +26,9 @@ const W = 270, EDGE = 12;
 
 /** big: kelime sayfasındaki ana düğme; compact: yalnızca + simgesi */
 export default function AddToList({ word, className = '', compact = false, big = false }: { word: Word; className?: string; compact?: boolean; big?: boolean }) {
-  const { user, toast } = useApp();
+  const { user, session, toast } = useApp();
+  const guest = session === 'ready' && !user;
+  const saved = useIsSaved(word.ar) && guest;
   const [open, setOpen] = useState(false);
   const [lists, setLists] = useState<ListSummary[] | null>(null);
   const [name, setName] = useState('');
@@ -34,6 +37,11 @@ export default function AddToList({ word, className = '', compact = false, big =
   const [left, setLeft] = useState(0);
   // Pencere düğmenin sağına hizalanır, ekranın dışında kalacaksa içeri kaydırılır (telefonda düğme çoğu sayfada solda)
   function toggle() {
+    if (guest) {
+      if (saved) { removeSaved(word.ar); toast('Kayıttan çıkarıldı.'); }
+      else toast(saveWord({ ar: word.ar, tl: word.tl || '', tr: word.tr }) ? 'Kaydedildi. Kelimelerin bu tarayıcıda, Listelerim sayfasında durur.' : 'Kaydedilemedi: bu tarayıcıda yer kalmadı. Hesap açarsan kelimelerin hesabında saklanır.');
+      return;
+    }
     const r = box.current?.getBoundingClientRect();
     if (r) setLeft(Math.max(EDGE, Math.min(r.right - W, document.documentElement.clientWidth - W - EDGE)) - r.left);
     setOpen(!open);
@@ -72,19 +80,17 @@ export default function AddToList({ word, className = '', compact = false, big =
 
   return (
     <span ref={box} className={`relative inline-flex ${className}`}>
-      <button type="button" onClick={toggle} aria-expanded={open} aria-label={compact ? `${word.tr}: listeye ekle` : undefined} title="Listeye ekle"
+      <button type="button" onClick={toggle} aria-expanded={guest ? undefined : open} aria-pressed={guest && compact ? saved : undefined}
+        aria-label={compact ? `${word.tr}: ${guest ? 'kaydet' : 'listeye ekle'}` : undefined} title={guest ? (saved ? 'Kayıtlı: çıkarmak için dokun' : 'Kaydet') : 'Listeye ekle'}
         className={compact
-          ? 'w-9 h-9 rounded-full text-faint hover:text-ink hover:bg-s5 flex items-center justify-center'
-          : `${big ? 'h-11 px-4 text-sm gap-2' : 'px-2.5 py-1 text-xs gap-1.5'} rounded-full bg-s2 border border-line3 text-soft font-semibold hover:text-ink hover:border-lineh inline-flex items-center`}>
-        <Raw html={I.plus(compact || big ? 17 : 13)} />{!compact && ' Listeye ekle'}
+          ? `w-9 h-9 rounded-full hover:text-ink hover:bg-s5 flex items-center justify-center ${saved ? 'text-acct' : 'text-faint'}`
+          : `${big ? 'h-12 w-full px-2 sm:px-5 rounded-xl text-[15px] gap-2 justify-center' : 'px-2.5 py-1 rounded-full text-xs gap-1.5'} border font-semibold inline-flex items-center ${saved ? 'bg-chip border-chipln text-acct' : 'bg-s2 border-line3 text-soft hover:text-ink hover:border-lineh'}`}>
+        <Raw html={(saved ? I.check : I.plus)(compact || big ? 17 : 13)} />{!compact && (saved ? ' Kayıtlı' : big || guest ? ' Kaydet' : ' Listeye ekle')}
       </button>
       {open && (
         <span style={{ left, width: W }} className="absolute z-40 top-full mt-2 p-2 rounded-2xl bg-s4 border border-line3 shadow-2xl flex flex-col gap-1 text-left">
           {!user ? (
-            <span className="p-3 flex flex-col gap-2 text-sm text-mute">
-              Kelimeyi kendi listene eklemek için giriş yap.
-              <Link href={'/giris?next=' + encodeURIComponent(location.pathname + location.search)} className="self-start h-9 px-4 rounded-lg bg-acc text-onacc font-bold inline-flex items-center hover:text-onacc">Giriş yap</Link>
-            </span>
+            <span className="px-3 py-2 text-sm text-mute">Yükleniyor</span>
           ) : (
             <>
               <span className="px-3 pt-1.5 pb-1 text-xs font-bold tracking-[.1em] uppercase text-lab">Listeye ekle</span>

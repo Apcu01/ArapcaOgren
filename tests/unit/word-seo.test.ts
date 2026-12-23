@@ -12,6 +12,9 @@ describe('kelime sayfası başlığı', () => {
   });
   it('açıklama nasıl yazıldığını ve okunduğunu söyler', () => {
     expect(wordDescription({ tl: 'verdî', tr: 'pembe', ar: 'وَرْدِيّ' })).toContain('Pembe Arapçada وَرْدِيّ diye yazılır, “verdî” diye okunur.');
+    // Kök yalnızca biliniyorsa vaat edilir
+    expect(wordDescription({ tl: 'verdî', tr: 'pembe', ar: 'وَرْدِيّ' })).not.toContain('kök');
+    expect(wordDescription({ tl: 'kitâb', tr: 'kitap', ar: 'كِتَاب', root: 'كتب' })).toContain('kökü');
   });
   it('ilk anlam', () => {
     expect(primaryMeaning('ki onlar (erkek)')).toBe('ki onlar');

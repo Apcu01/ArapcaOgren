@@ -3,4 +3,11 @@
 export const SITEMAP_SECTIONS = ['genel', 'dersler', 'rehber', 'okuma', 'listeler', 'kelime', 'yazilis', 'fiil'] as const;
 export type SitemapSection = (typeof SITEMAP_SECTIONS)[number];
 
+/* Bölümdeki sayfaların son değiştiği gün: içerik ya da sayfanın kendisi belirgin değişince elle güncellenir.
+   Her yayında bugünün tarihi basılmaz: tarih gerçeği göstermezse Google onu dikkate almayı bırakır. Derslerde veritabanındaki
+   düzenleme tarihi daha yeniyse o kullanılır; rehber yazılarının tarihi yazının kendisindedir (guides.ts, updated). */
+export const SECTION_UPDATED: Record<Exclude<SitemapSection, 'genel' | 'rehber'>, string> = {
+  dersler: '2026-12-23', kelime: '2026-12-23', okuma: '2026-12-22', listeler: '2026-12-22', yazilis: '2026-12-22', fiil: '2026-12-22'
+};
+
 export const sitemapSectionPath = (s: SitemapSection) => `/sitemaps/sitemap/${s}.xml`;

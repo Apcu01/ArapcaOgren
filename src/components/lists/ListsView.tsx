@@ -7,6 +7,7 @@ import { useApp } from '../AppProvider';
 import { I, Raw } from '../icons';
 import { jsonFetch } from './useList';
 import { Loading, LoginNeeded } from './parts';
+import SavedWords from './SavedWords';
 import type { ListSummary } from '@/lib/study';
 
 const ALL = '';
@@ -37,7 +38,7 @@ export default function ListsView() {
   }, [shown]);
 
   if (session === 'loading') return <Loading />;
-  if (!user) return <LoginNeeded />;
+  if (!user) return <SavedWords fallback={<LoginNeeded />} />;
 
   const chip = (on: boolean) => `h-9 px-3.5 rounded-full border text-sm font-semibold inline-flex items-center gap-1.5 ${on ? 'bg-acc text-onacc border-acc' : 'bg-s2 text-soft border-line2 hover:border-lineh hover:text-ink'}`;
   const grouped = folders.length > 0 && folder === ALL;

@@ -29,6 +29,7 @@ export const I = {
   logout: (s?: number) => svg('<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/>', s || 18),
   shield: (s?: number) => svg('<path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6z"/>', s || 18),
   plus: (s?: number) => svg('<path d="M12 5v14M5 12h14"/>', s || 18, 2.2),
+  copy: (s?: number) => svg('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V6a2 2 0 0 1 2-2h9v1"/>', s || 18),
   trash: (s?: number) => svg('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>', s || 18),
   up: (s?: number) => svg('<path d="m6 15 6-6 6 6"/>', s || 18, 2.2),
   down: (s?: number) => svg('<path d="m6 9 6 6 6-6"/>', s || 18, 2.2),

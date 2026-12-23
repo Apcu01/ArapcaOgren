@@ -51,6 +51,18 @@ test.describe.serial('kelime listeleri', () => {
     test.use({ storageState: state });
     let listUrl = '';
 
+    test('telefonda liste penceresi ekranın içinde açılır', async ({ page }) => {
+      await page.setViewportSize({ width: 360, height: 740 });
+      for (const [url, title] of [['/kelime/kitab', 'Listeye ekle'], ['/sozluk', 'Listeye ekle']] as const) {
+        await page.goto(url);
+        await expect(page.getByRole('button', { name: 'Hesap menüsü' })).toBeVisible();
+        await page.locator(`main button[title="${title}"]`).first().click();
+        const box = (await page.getByPlaceholder('Yeni liste adı').boundingBox())!;
+        expect(box.x).toBeGreaterThan(0);
+        expect(box.x + box.width).toBeLessThan(360);
+      }
+    });
+
     test('toplu ekleme ile liste oluşturur', async ({ page }) => {
       await page.goto('/listelerim');
       await page.getByRole('link', { name: 'Yeni liste' }).click();

@@ -6,12 +6,16 @@ import { getTopics } from './topics';
 import { wordSlug } from './slug';
 import { isInstruction } from './instructions';
 import type { SpellingRow } from './spelling-search';
+import { rootOf } from './roots';
+import { quizPool, type QuizWord } from './word-quiz';
 
 /* Kelime sayfaları (/kelime/[slug]): yerleşik sözlük ve ders kelimeleri tek listede */
 export type WordPage = {
   slug: string; ar: string; tl: string; tr: string; en: string; type: string;
   note?: string; muAr?: string; muTl?: string;
   topics: { id: string; name: string }[];
+  /** Sözlükteki bölümü ya da geçtiği ders (kısa denemede yakın kelimeler bulunsun) ve kökünün harfleri */
+  sec: string; root: string;
   /** Kendi sayfası var mı: kitap alıştırma yönergeleri ("boşluğa yaz", "resme bak") listelerde kalır, sayfası olmaz */
   page: boolean;
 };
@@ -21,7 +25,7 @@ export const getWordIndex = () => buildSafe(() => cached('words:index', async ()
   const [lex, topics] = await Promise.all([db.select().from(schema.lexicon), getTopics()]);
   const byAr = new Map<string, Omit<WordPage, 'slug'>>();
   for (const r of lex) {
-    byAr.set(r.ar, { ar: r.ar, tl: r.tl, tr: r.tr, en: r.en, type: TYPE_LABEL[r.type] || r.type, note: r.note ?? undefined, muAr: r.muAr ?? undefined, muTl: r.muTl ?? undefined, topics: [], page: !isInstruction(r.ar) });
+    byAr.set(r.ar, { ar: r.ar, tl: r.tl, tr: r.tr, en: r.en, type: TYPE_LABEL[r.type] || r.type, note: r.note ?? undefined, muAr: r.muAr ?? undefined, muTl: r.muTl ?? undefined, topics: [], sec: r.topic ?? '', root: rootOf(r.ar)?.letters ?? '', page: !isInstruction(r.ar) });
   }
   // Ders kelimeleri: sözlükte varsa derse bağlanır, yoksa eklenir
   for (const t of topics) for (const w of t.words || []) {
@@ -29,7 +33,7 @@ export const getWordIndex = () => buildSafe(() => cached('words:index', async ()
     const ref = { id: t.id, name: t.name };
     const hit = byAr.get(w.ar);
     if (hit) { if (!hit.topics.some((x) => x.id === t.id)) hit.topics.push(ref); }
-    else byAr.set(w.ar, { ar: w.ar, tl: w.tl, tr: w.tr, en: w.en || '', type: '', note: w.note, topics: [ref], page: !isInstruction(w.ar) });
+    else byAr.set(w.ar, { ar: w.ar, tl: w.tl, tr: w.tr, en: w.en || '', type: '', note: w.note, topics: [ref], sec: t.name, root: rootOf(w.ar)?.letters ?? '', page: !isInstruction(w.ar) });
   }
   // Adres: okunuştan; aynı okunuşlu kelimeler anlamıyla ayrılır (ma-su, ma-ne)
   const list = [...byAr.values()].sort((a, b) => a.tl.localeCompare(b.tl, 'tr'));
@@ -54,6 +58,10 @@ export const getWordIndex = () => buildSafe(() => cached('words:index', async ()
 
 /** Kendi sayfası olan kelimeler: /kelime dizini, kelime sayfaları ve site haritası */
 export const getWordPages = async () => (await getWordIndex()).filter((w) => w.page);
+
+/** Kelime sayfasındaki kısa denemenin kelimeleri */
+export const toQuizWord = (w: WordPage): QuizWord => ({ ar: w.ar, tl: w.tl, tr: w.tr, type: w.type, sec: w.sec, root: w.root });
+export const getQuizPool = () => cached('words:quiz', async () => quizPool((await getWordPages()).map(toQuizWord)));
 
 /** Kelime sayfaları, Türkçe anlamdan arama için kısa satırlar olarak */
 export const meaningRows = async (): Promise<SpellingRow[]> => (await getWordPages()).map((w) => [w.tr, w.ar, w.tl, `/kelime/${w.slug}`]);

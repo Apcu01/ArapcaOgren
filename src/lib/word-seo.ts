@@ -26,10 +26,11 @@ export function wordTitle(w: { tl: string; tr: string; ar: string }) {
   return m ? `${capTr(w.tl)} ne demek? Arapça ${m}: ${w.ar}` : `${capTr(w.tl)} ne demek? ${w.ar} Arapça anlamı`;
 }
 
-export function wordDescription(w: { tl: string; tr: string; ar: string; type?: string }) {
+/** root: kökü bilinen kelimede dolu; bilinmeyende açıklama kökten söz etmez */
+export function wordDescription(w: { tl: string; tr: string; ar: string; root?: string }) {
   const m = primaryMeaning(w.tr);
   const how = m ? ` ${capTr(m)} Arapçada ${w.ar} diye yazılır, “${w.tl}” diye okunur.` : '';
-  return `${capTr(w.tl)} (${w.ar}): ${w.tr}.${how} Harekeli yazılışı, ${w.type ? w.type + ' olarak kullanımı, ' : ''}kökü ve sesli telaffuzu.`;
+  return `${capTr(w.tl)} (${w.ar}): ${w.tr}.${how} Harekeli yazılışı, ${w.root ? 'kökü' : 'harf harf çözümü'} ve sesli telaffuzu.`;
 }
 
 /** Okunuşun aramalarda karşılaşılan başka yazılışları (en fazla 5, okunuşun kendisi hariç) */

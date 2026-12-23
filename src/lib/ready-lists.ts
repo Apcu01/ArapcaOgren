@@ -2,7 +2,10 @@
    Kelimeler Arapça yazımlarıyla verilir; okunuş ve anlam yerleşik sözlükten ve derslerden gelir, sesleri hazırdır.
    Kontrol: npx tsx scripts/ready-lists-check.ts (sözlükte bulunmayan kelime kalmasın) */
 
-export type ReadyList = { slug: string; title: string; description: string; group: string; words: string[] };
+/** grade: okul ünitesi listesi (5-8. sınıf) */
+export type ReadyList = { slug: string; title: string; description: string; group: string; words: string[]; grade?: number };
+/** Dil kursu kitabının ünite listeleri */
+export const UNIT_GROUP = 'Ünite kelimeleri';
 
 export const READY_LISTS: ReadyList[] = [
   // Ünite kelimeleri (sayfanın en üstünde; sınıfın ders kitabının ünite sırasıyla, kitap adı anılmadan). Her listede o ünitede geçen bütün kelimeler var,

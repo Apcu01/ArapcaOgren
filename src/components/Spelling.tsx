@@ -10,14 +10,14 @@ export function SpellingForms({ ar }: { ar: string }) {
   const bare = bareSpelling(ar);
   const rows: [string, string][] = bare === ar ? [['Yazılışı', ar]] : [['Harekeli', ar], ['Harekesiz', bare]];
   return (
-    <dl className="m-0 grid gap-3 sm:grid-cols-2">
+    <div className="grid gap-3 sm:grid-cols-2">
       {rows.map(([k, v]) => (
         <div key={k} className="p-4 rounded-xl bg-s2 border border-line flex items-center justify-between gap-3">
-          <div className="min-w-0"><dt className="text-xs font-bold tracking-[.08em] uppercase text-lab">{k}</dt><dd className="m-0 mt-1"><span className="font-ar text-[28px] leading-normal" lang="ar" dir="rtl">{v}</span></dd></div>
+          <div className="min-w-0 flex flex-col gap-1"><span className="text-xs font-bold tracking-[.08em] uppercase text-lab">{k}</span><span className="font-ar text-[28px] leading-normal text-left" lang="ar" dir="rtl">{v}</span></div>
           <CopyBtn text={v} what={k} />
         </div>
       ))}
-    </dl>
+    </div>
   );
 }
 

@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { I, Raw } from './icons';
 import { CONTACT_EMAIL, safeNext } from '@/lib/site';
+import { clearSaved, readSaved } from '@/lib/saved';
+import { SAVED_LIST } from '@/lib/study';
 
 const LS_KEY = 'arblearn:v1';
 const MISTAKES_KEY = 'arblearn:mistakes';
@@ -20,6 +22,16 @@ const GOOGLE_ERRORS: Record<string, string> = {
 
 // Misafirken biriken ilerlemeyi ve hataları hesaba aktar, sonra tarayıcıdaki kopyayı temizle
 export async function mergeGuestProgress() {
+  // Hesapsız kaydedilen kelimeler "Kaydettiğim kelimeler" listesine geçer; liste zaten varsa ona eklenir
+  try {
+    const items = readSaved().map((w) => ({ ...w, note: '' }));
+    if (items.length) {
+      const have = await fetch('/api/lists').then((r) => (r.ok ? r.json() : null)) as { lists: { id: number; title: string }[] } | null;
+      const l = have?.lists.find((x) => x.title === SAVED_LIST);
+      const r = await fetch(l ? `/api/lists/${l.id}/study` : '/api/lists', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(l ? { action: 'addMany', items } : { title: SAVED_LIST, description: 'Hesap açmadan önce kaydettiğin kelimeler.', items }) });
+      if (r.ok) clearSaved();
+    }
+  } catch { /* yok say */ }
   try {
     const list = JSON.parse(localStorage.getItem(MISTAKES_KEY) || '[]');
     if (Array.isArray(list) && list.length) {

@@ -104,6 +104,20 @@ export async function appendItem(userId: number, id: number, it: ItemInput) {
   return 'ok' as const;
 }
 
+/** Kelimeleri listenin sonuna ekler; listede olanlar ve sınırı aşanlar atlanır. Eklenen kelime sayısı; liste yoksa null */
+export async function appendItems(userId: number, id: number, items: ItemInput[]) {
+  const [l] = await db.select({ id: L.id }).from(L).where(and(eq(L.id, id), eq(L.userId, userId)));
+  if (!l) return null;
+  const rows = await db.select({ ar: I.ar, position: I.position }).from(I).where(eq(I.listId, id));
+  const have = new Set(rows.map((r) => r.ar));
+  const from = rows.reduce((m, r) => Math.max(m, r.position + 1), 0);
+  const fresh = items.filter((it) => !have.has(it.ar) && have.add(it.ar)).slice(0, Math.max(0, LIST_MAX_ITEMS - rows.length));
+  if (!fresh.length) return 0;
+  await db.insert(I).values(fresh.map((it, i) => ({ listId: id, position: from + i, ar: it.ar, tl: it.tl, tr: it.tr, note: it.note })));
+  await db.update(L).set({ updatedAt: new Date() }).where(eq(L.id, id));
+  return fresh.length;
+}
+
 async function own(userId: number, id: number) {
   const [l] = await db.select({ id: L.id, best: L.best }).from(L).where(and(eq(L.id, id), eq(L.userId, userId)));
   return l ?? null;
