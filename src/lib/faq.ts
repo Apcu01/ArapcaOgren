@@ -11,7 +11,7 @@ export const HOME_FAQ: Faq[] = [
   { q: 'Bir ders nasıl çalışılır?', a: 'Önce Türkçe konu anlatımını oku, örnek cümleleri Türkçe ve İngilizce karşılıklarıyla incele. Sonra kelime kartları, eşleştirme, boşluk doldurma ve dinleme etkinliklerini çöz. En sonda konu testinde yüzde 70 ve üstünü al; yanlış yaptığın sorular Hatalarım sayfasında toplanır.' },
   { q: 'Bir ders ne kadar sürer?', a: 'Her dersin sayfasında tahmini süresi yazar; okuma ve etkinliklerle birlikte çoğu ders 30 ile 60 dakika arasındadır. Bir dersi tek oturumda bitirmen gerekmez, kaldığın yer kaydedilir.' },
   { q: 'Telefonda ya da internetsiz kullanabilir miyim?', a: 'Evet. Site telefona uygundur ve ana ekrana uygulama gibi eklenebilir. Dersleri önceden indirirsen internet olmadan da açabilirsin.' },
-  { q: 'Öğretmenler sınıfıyla kullanabilir mi?', a: 'Evet. Öğretmen sınıf açıp öğrencilerine ödev verebilir ve kimin bitirdiğini görebilir. Canlı yarışmada öğrenciler telefonlarından PIN ile katılır, hesap açmaları gerekmez.', href: '/canli', link: 'Canlı yarışmaya bak' },
+  { q: 'Öğretmenler sınıfıyla kullanabilir mi?', a: 'Evet. 5-8. sınıf üniteleri için hazır PDF çalışma kâğıtları var. Canlı yarışmada öğrenciler telefonlarından PIN ile katılır, hesap açmaları gerekmez. Öğretmen sınıf açıp ödev de verebilir ve kimin bitirdiğini görebilir.', href: '/ogretmenler', link: 'Öğretmenler için sayfası' },
   { q: 'Bir derste hata görürsem ne yapmalıyım?', a: 'Ders sayfasındaki "Bu içerikte bir hata mı var?" düğmesiyle bildir. Bildirimler incelenir ve gerekirse ders düzeltilir.' }
 ];
 

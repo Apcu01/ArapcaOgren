@@ -4,7 +4,8 @@ import ReadyListBody from '@/components/lists/ReadyListBody';
 import { READY_LISTS, readyList, unitNewWords } from '@/lib/ready-lists';
 import { SITE_NAME, siteOrigin } from '@/lib/site';
 import { readyWords } from '@/lib/words';
-import { breadcrumbLd, jsonLd, pageMeta } from '@/lib/seo';
+import { breadcrumbLd, jsonLd, NOINDEX, pageMeta } from '@/lib/seo';
+import { gradeSlug } from '@/lib/school-units';
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -15,7 +16,8 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Params) {
   const l = readyList((await params).slug);
   if (!l) return { title: 'Liste bulunamadı', robots: { index: false } };
-  return pageMeta({ title: `${l.title}: Arapça kelime listesi`, description: `${l.description} ${l.words.length} kelime, okunuşu ve sesiyle.`, path: `/hazir-listeler/${l.slug}` });
+  // Okul ünitelerinin kelimeleri sınıf sayfasında da var: aramada o sayfa çıksın
+  return { ...pageMeta({ title: `${l.title}: Arapça kelime listesi`, description: `${l.description} ${l.words.length} kelime, okunuşu ve sesiyle.`, path: `/hazir-listeler/${l.slug}` }), ...(l.grade ? { robots: NOINDEX } : {}) };
 }
 
 export default async function ReadyListPage({ params }: Params) {
@@ -41,7 +43,10 @@ export default async function ReadyListPage({ params }: Params) {
           <span className="text-mute">{words.length} kelime · {l.description}</span>
         </div>
         <p className="m-0 text-soft leading-relaxed max-w-[640px]">Listeyi kendi listelerine kopyala; kartlarla, adım adım öğrenerek, testlerle ve oyunlarla çalış. Kopya senin olur, istediğin kelimeyi ekleyip çıkarabilirsin.</p>
-        <Link href={`/calisma-kagidi/${l.slug}`} prefetch={false} className="self-start font-semibold">Çalışma kâğıdı yazdır</Link>
+        <span className="flex flex-wrap gap-x-6 gap-y-1 font-semibold">
+          <Link href={`/calisma-kagidi/${l.slug}`} prefetch={false}>Çalışma kâğıdı yazdır</Link>
+          {l.grade && <Link href={`/calisma-kagidi/${gradeSlug(l.grade)}`} prefetch={false}>{l.grade}. sınıfın bütün üniteleri</Link>}
+        </span>
       </>} />
 
       {others.length > 0 && (

@@ -19,8 +19,8 @@ export const RULES: Record<AttemptKind, Rule> = {
   // Aynı ağdan aynı e-postaya 15 dakikada 5, aynı ağdan toplam 20 hatalı giriş. E-postanın genel sınırı daha geniştir:
   // dar olsaydı bir başkası beş yanlış denemeyle hesabın sahibini de dışarıda bırakabilirdi
   login: { windowMin: 15, perPair: 5, perEmail: 30, perIp: 20 },
-  // Aynı IP'den saatte 5 yeni hesap (başarılı kayıtlar da sayılır)
-  register: { windowMin: 60, perIp: 5, countOk: true },
+  // Aynı ağdan saatte 45 yeni hesap (başarılı kayıtlar da sayılır): okulda bütün sınıf aynı adresten çıkar, 40 kişi bir derste kayıt olabilmeli
+  register: { windowMin: 60, perIp: 45, countOk: true },
   // Şifre değiştirme / hesap silme: hesap başına 15 dakikada 5 hatalı şifre
   password: { windowMin: 15, perEmail: 5 },
   // Hata bildirimi: aynı IP'den saatte 20 bildirim

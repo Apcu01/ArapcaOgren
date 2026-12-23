@@ -2,16 +2,17 @@
 
 import { useState } from 'react';
 import { strip } from '@/lib/text';
-import { pickWords, seeded, SHEET_KINDS, type SheetKind, type SheetWord } from '@/lib/worksheet';
+import { PACK, packOf, pickWords, seeded, seedOf, SHEET_KINDS, type SheetKind, type SheetWord } from '@/lib/worksheet';
+import QrCode from './live/QrCode';
 
 const MATCH_SIZE = 10;
 
-function Paper({ title, sub, children, answers }: { title: string; sub: string; children: React.ReactNode; answers?: boolean }) {
+function Paper({ title, sub, children, answers, plain }: { title: string; sub: string; children: React.ReactNode; answers?: boolean; plain?: boolean }) {
   return (
     <article className="sheet">
       <header className="sheet-head">
         <div><h2>{title}</h2><p>{sub}</p></div>
-        {answers ? <strong>Cevap anahtarı</strong> : <p className="sheet-name"><span>Adı soyadı:</span><span>Sınıfı:</span><span>Tarih:</span></p>}
+        {answers ? <strong>Cevap anahtarı</strong> : !plain && <p className="sheet-name"><span>Adı soyadı:</span><span>Sınıfı:</span><span>Tarih:</span></p>}
       </header>
       {children}
       <footer className="sheet-foot">arapcaogren.com · ücretsiz Arapça dersleri</footer>
@@ -62,17 +63,59 @@ function Body({ kind, words, seed, answers, show }: { kind: SheetKind; words: Sh
   return <ul className="sheet-cards">{words.map((w, i) => <li key={i}><div>{ar(w.ar)}</div><div><strong>{w.tr}</strong><span>{w.tl}</span></div></li>)}</ul>;
 }
 
-/** Hazır listeden çalışma kâğıdı: tür ve kelime sayısı seçilir, tarayıcının yazdırma penceresiyle basılır ya da PDF kaydedilir */
-export default function Worksheet({ title, words }: { title: string; words: SheetWord[] }) {
-  const [kind, setKind] = useState<SheetKind>('anlam');
+/** Ünite takımı: tek dosyada kelime listesi, dört alıştırma ve tek sayfalık cevap anahtarı */
+function Pack({ title, groups, words, seed, answers, show, audio }: { title: string; groups: [string, SheetWord[]][]; words: SheetWord[]; seed: number; answers: boolean; show: (s: string) => string; audio: { url: string; label: string } }) {
+  const p = packOf(words, seed);
+  const ar = (s: string) => <span className="sheet-ar" lang="ar" dir="rtl">{show(s)}</span>;
+  // Eşleştirmenin cevabı: Body'nin sağ sütunu aynı tohumla karıştırılır
+  const pairs = Array.from({ length: Math.ceil(p.match.length / MATCH_SIZE) }, (_, k) => {
+    const g = p.match.slice(k * MATCH_SIZE, (k + 1) * MATCH_SIZE), right = seeded(g, seed + k + 7);
+    return g.map((w, i) => `${i + 1}${String.fromCharCode(97 + right.indexOf(w))}`).join('  ');
+  });
+  return (
+    <>
+      <Paper title={title} sub="Ünitenin kelimeleri" plain>
+        <div className="sheet-words">
+          {groups.map(([g, ws]) => (
+            <section key={g}><h3>{g}</h3><ul>{ws.map((w) => <li key={w.ar}><span><strong>{w.tr}</strong><em>{w.tl}</em></span>{ar(w.ar)}</li>)}</ul></section>
+          ))}
+        </div>
+        <div className="sheet-qr"><span className="qr"><QrCode text={audio.url} size={92} label="Kelimeleri dinleme sayfasının karekodu" /></span><p><strong>Kelimeleri dinle.</strong> Karekodu telefonla okut: her kelimenin okunuşu ve sesi, kartlar ve oyunlar. <span>{audio.label}</span></p></div>
+      </Paper>
+      <Paper title={title} sub="Eşleştir: kelimeyi anlamıyla birleştir"><Body kind="eslestir" words={p.match} seed={seed} show={show} /></Paper>
+      <Paper title={title} sub="Türkçe anlamını yaz"><Body kind="anlam" words={p.mean} seed={seed} show={show} /></Paper>
+      <Paper title={title} sub="Arapçasını yaz"><Body kind="arapca" words={p.write} seed={seed} show={show} /></Paper>
+      <Paper title={title} sub="Üstünden git, sonra yanına kendin yaz"><Body kind="cizgi" words={p.trace} seed={seed} show={show} /></Paper>
+      {answers && (
+        <Paper title={title} sub="Bütün alıştırmalar" answers>
+          <div className="sheet-key">
+            <h3>Eşleştir</h3>
+            {pairs.map((x, i) => <p key={i}>{i + 1}. bölüm: {x}</p>)}
+            <h3>Türkçe anlamını yaz</h3>
+            <ol>{p.mean.map((w, i) => <li key={i}>{w.tr}</li>)}</ol>
+            <h3>Arapçasını yaz</h3>
+            <ol>{p.write.map((w, i) => <li key={i}>{ar(w.ar)}</li>)}</ol>
+          </div>
+        </Paper>
+      )}
+    </>
+  );
+}
+
+/** Hazır listeden çalışma kâğıdı: tür ve kelime sayısı seçilir, tarayıcının yazdırma penceresiyle basılır ya da PDF kaydedilir.
+    groups verilirse (okul ünitesi) ilk tür ünite takımıdır */
+export default function Worksheet({ title, words, groups, audio }: { title: string; words: SheetWord[]; groups?: [string, SheetWord[]][]; audio?: { url: string; label: string } }) {
+  const kinds = groups && audio ? [PACK, ...SHEET_KINDS] : SHEET_KINDS;
+  const [kind, setKind] = useState<SheetKind | 'takim'>(groups && audio ? 'takim' : 'anlam');
+  const pack = kind === 'takim';
   const [count, setCount] = useState(20);
-  const [seed, setSeed] = useState(1);
+  const [seed, setSeed] = useState(() => (groups ? seedOf(title) : 1));
   const [vowels, setVowels] = useState(true);
   const [key, setKey] = useState(true);
   const list = pickWords(words, count, seed, kind === 'eslestir');
-  const k = SHEET_KINDS.find((x) => x.id === kind)!;
+  const k = kinds.find((x) => x.id === kind)!;
   const show = (s: string) => (vowels ? s : strip(s));
-  const hasKey = kind === 'anlam' || kind === 'arapca' || kind === 'eslestir';
+  const hasKey = pack || kind === 'anlam' || kind === 'arapca' || kind === 'eslestir';
   const btn = 'h-11 px-4 rounded-xl border font-semibold inline-flex items-center gap-2';
   const counts = [10, 20, 30].filter((n) => n < words.length);
   return (
@@ -81,16 +124,16 @@ export default function Worksheet({ title, words }: { title: string; words: Shee
         <fieldset className="m-0 p-0 border-0 flex flex-col gap-2">
           <legend className="p-0 mb-2 text-sm font-bold text-lab">Kâğıt türü</legend>
           <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Kâğıt türü">
-            {SHEET_KINDS.map((x) => <button key={x.id} type="button" role="radio" aria-checked={kind === x.id} onClick={() => setKind(x.id)} className={`${btn} ${kind === x.id ? 'bg-okbg border-okln text-okt' : 'bg-s2 border-line3 text-soft hover:text-ink hover:border-lineh'}`}>{x.label}</button>)}
+            {kinds.map((x) => <button key={x.id} type="button" role="radio" aria-checked={kind === x.id} onClick={() => setKind(x.id)} className={`${btn} ${kind === x.id ? 'bg-okbg border-okln text-okt' : 'bg-s2 border-line3 text-soft hover:text-ink hover:border-lineh'}`}>{x.label}</button>)}
           </div>
           <p className="m-0 text-sm text-mute">{k.desc}</p>
         </fieldset>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-          <label className="flex items-center gap-2 text-soft font-semibold">Kelime sayısı
+          {!pack && <label className="flex items-center gap-2 text-soft font-semibold">Kelime sayısı
             <select value={count} onChange={(e) => setCount(+e.target.value)} className="h-11 px-3 rounded-xl bg-s2 border border-line3 text-ink">
               {counts.map((n) => <option key={n} value={n}>{n}</option>)}<option value={counts.includes(count) ? 0 : count}>Hepsi ({words.length})</option>
             </select>
-          </label>
+          </label>}
           <label className="flex items-center gap-2 min-h-11 text-soft font-semibold cursor-pointer"><input type="checkbox" checked={vowels} onChange={(e) => setVowels(e.target.checked)} className="w-5 h-5" />Harekeli yaz</label>
           {hasKey && <label className="flex items-center gap-2 min-h-11 text-soft font-semibold cursor-pointer"><input type="checkbox" checked={key} onChange={(e) => setKey(e.target.checked)} className="w-5 h-5" />Cevap anahtarı ekle</label>}
         </div>
@@ -101,8 +144,12 @@ export default function Worksheet({ title, words }: { title: string; words: Shee
         <p className="m-0 text-sm text-mute2">PDF için açılan pencerede yazıcı olarak “PDF olarak kaydet”i seç.</p>
       </div>
       <div className="sheets">
-        <Paper title={title} sub={k.label}><Body kind={kind} words={list} seed={seed} show={show} /></Paper>
-        {hasKey && key && <Paper title={title} sub={k.label} answers><Body kind={kind} words={list} seed={seed} answers show={show} /></Paper>}
+        {pack
+          ? <Pack title={title} groups={groups!} words={words} seed={seed} answers={key} show={show} audio={audio!} />
+          : <>
+              <Paper title={title} sub={k.label}><Body kind={kind} words={list} seed={seed} show={show} /></Paper>
+              {hasKey && key && <Paper title={title} sub={k.label} answers><Body kind={kind} words={list} seed={seed} answers show={show} /></Paper>}
+            </>}
       </div>
     </div>
   );

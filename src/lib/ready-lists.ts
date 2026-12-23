@@ -2,12 +2,22 @@
    Kelimeler Arapça yazımlarıyla verilir; okunuş ve anlam yerleşik sözlükten ve derslerden gelir, sesleri hazırdır.
    Kontrol: npx tsx scripts/ready-lists-check.ts (sözlükte bulunmayan kelime kalmasın) */
 
-/** grade: okul ünitesi listesi (5-8. sınıf) */
-export type ReadyList = { slug: string; title: string; description: string; group: string; words: string[]; grade?: number };
+import { SCHOOL_UNITS, unitSlug, unitWords, type Grade } from './school-units';
+
+/** grade: okul ünitesi listesi (5-8. sınıf, src/lib/school-units.ts) */
+export type ReadyList = { slug: string; title: string; description: string; group: string; words: string[]; grade?: Grade };
 /** Dil kursu kitabının ünite listeleri */
 export const UNIT_GROUP = 'Ünite kelimeleri';
 
+/** Ortaokul ünitelerinin listeleri */
+export const SCHOOL_GROUP = 'Ortaokul üniteleri (5-8. sınıf)';
+const SCHOOL_LISTS: ReadyList[] = SCHOOL_UNITS.map((u) => ({
+  slug: unitSlug(u), group: SCHOOL_GROUP, grade: u.grade, title: `${u.grade}. sınıf ${u.n}. ünite: ${u.title}`,
+  description: `${u.grade}. sınıf Arapça dersinin ${u.n}. ünitesi: ${u.about}.`, words: unitWords(u)
+}));
+
 export const READY_LISTS: ReadyList[] = [
+  ...SCHOOL_LISTS,
   // Ünite kelimeleri (sayfanın en üstünde; sınıfın ders kitabının ünite sırasıyla, kitap adı anılmadan). Her listede o ünitede geçen bütün kelimeler var,
   // önceki ünitelerde geçenler de: önce dersin kelimeleri ve kalıpları, sonra metinlerdeki ve alıştırmalardaki kelimeler (geçiş sırasıyla),
   // sonra yönergelerdeki kelimeler, en sonda yönerge cümleleri. Kişi adları ve ses alıştırmalarındaki heceler alınmadı.

@@ -10,7 +10,7 @@ vi.mock('next/navigation', () => ({ usePathname: () => '/konu', useRouter: () =>
 
 // Ses eşlemesi artık sayfaya gömülmüyor: AppProvider /api/audio/map?v= adresinden bir kez indiriyor.
 // Anahtarlar harekesiz yazılış (audioKey); numaralar ses kaydının adresi (/api/audio/<numara>).
-const MAP = { 'كتاب': 5, 'باب': 9 };
+const MAP = { 'كتاب': 5, 'باب': 9, 'شعر': 7, 'v:شِعر': 0 };
 
 let played: string[];
 let spoken: string[];
@@ -68,6 +68,17 @@ describe('ses eşlemesi ayrı indirilir', () => {
 
     act(() => { app.speak('قَلَم'); });
     expect(spoken).toEqual(['قَلَم']);
+  });
+
+  it('kaydı başka bir kelimenin olan (eşlemede 0) kelimede kayıt çalınmaz, tarayıcı sesi okur', async () => {
+    mockFetch(false);
+    render(<AppProvider audioV="v1"><Probe /></AppProvider>);
+    await screen.findByText('hazır');
+    expect(app.hasAudio('شَعْر')).toBe(true);
+    expect(app.hasAudio('شِعْر')).toBe(false);
+    act(() => { app.speak('شِعْر'); });
+    expect(played).toEqual([]);
+    expect(spoken).toEqual(['شِعْر']);
   });
 
   it('sayfa açılırken istenmez; ekrana ilk dokununca bir kez indirilir', async () => {

@@ -5,6 +5,7 @@ import mysql from 'mysql2/promise';
 import { dbConfig } from '../../src/db/connection';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { addDays, trDay, weekStart } from '../../src/lib/league';
+import { RULES } from '../../src/lib/limits';
 
 // Güvenlik ve performans düzeltmelerinin API testleri: yönetim paneli sayfalarının verisi, başka siteden istek (CSRF),
 // şifre değişince diğer oturumların kapanması ve toplu yazılan kayıtlar (hatalar, ilerleme, liste, cevaplar, lig rozeti).
@@ -31,6 +32,9 @@ async function call(path: string, init: { method?: string; body?: unknown; cooki
   const m = r.headers.get('set-cookie')?.match(/arb_session=([^;]+)/);
   return { status: r.status, json: await r.json().catch(() => ({})), cookie: m && m[1] ? `arb_session=${m[1]}` : null };
 }
+
+/** Bir ağdan saatte açılabilen hesap */
+const REG = RULES.register.perIp!;
 
 /** Kullanıcı ve oturum doğrudan veritabanında (kayıt sınırına takılmadan) */
 async function makeUser(n: string, opts: { hidden?: boolean } = {}) {
@@ -256,16 +260,16 @@ describe('hız sınırları atlatılamaz', () => {
 
   it('IPv6 adresini her istekte değiştirmek kayıt sınırını aşmaz; aynı anda gelenler de sayılır', async () => {
     const reg = (i: number, ip: string) => call('/api/auth/register', { body: { name: 'Hız Testi', email: `apitest-${RUN}-hiz-${i}@example.com`, password: PASS }, headers: from(ip) });
-    const all = await Promise.all(Array.from({ length: 12 }, (_, i) => reg(i, `2001:db8:1:2::${(i + 1).toString(16)}`)));
-    expect([count(all, 200), count(all, 429)]).toEqual([5, 7]);
+    const all = await Promise.all(Array.from({ length: REG + 7 }, (_, i) => reg(i, `2001:db8:1:2::${(i + 1).toString(16)}`)));
+    expect([count(all, 200), count(all, 429)]).toEqual([REG, 7]);
     // Başka bir ev (başka /64 ağ) etkilenmez
     expect((await reg(99, '2001:db8:1:3::1')).status).toBe(200);
   });
 
   it('kayıtlı e-postaları art arda sormak da kayıt sınırına girer', async () => {
     const all: Res[] = [];
-    for (let i = 0; i < 7; i++) all.push(await call('/api/auth/register', { body: { name: 'Hız Testi', email: mail('kilit'), password: PASS }, headers: from('198.51.100.5') }));
-    expect([count(all, 409), count(all, 429)]).toEqual([5, 2]);
+    for (let i = 0; i < REG + 2; i++) all.push(await call('/api/auth/register', { body: { name: 'Hız Testi', email: mail('kilit'), password: PASS }, headers: from('198.51.100.5') }));
+    expect([count(all, 409), count(all, 429)]).toEqual([REG, 2]);
   });
 
   it('kitap kodu: aynı anda ve farklı adreslerle denenince de ağ başına 8', async () => {

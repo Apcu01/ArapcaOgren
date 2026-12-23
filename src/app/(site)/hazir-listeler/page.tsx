@@ -1,5 +1,6 @@
 import Link from '@/components/Link';
-import { READY_GROUPS, READY_LISTS } from '@/lib/ready-lists';
+import { READY_GROUPS, READY_LISTS, SCHOOL_GROUP } from '@/lib/ready-lists';
+import { GRADES, gradeUnits, unitSlug } from '@/lib/school-units';
 import { pageMeta } from '@/lib/seo';
 
 export const metadata = pageMeta({
@@ -16,7 +17,21 @@ export default function ReadyListsPage() {
         <h1 className="m-0 text-[34px] sm:text-[44px] leading-tight font-bold tracking-tight">Hazır Arapça kelime listeleri</h1>
         <p className="m-0 text-mute max-w-[680px] leading-relaxed">Konu konu derlenmiş Arapça kelime listeleri. Her kelimenin okunuşu, anlamı ve sesi var. Bir listeyi kendi listelerine kopyalayıp kartlarla, testlerle ve oyunlarla çalışabilir ya da sınıfınla canlı yarışma açabilirsin.</p>
       </div>
-      {READY_GROUPS.map((g) => (
+      <section className="flex flex-col gap-3" aria-labelledby="okul">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+          <h2 id="okul" className="m-0 text-[22px] font-bold">{SCHOOL_GROUP}</h2>
+          <Link href="/ogretmenler" className="font-semibold">Öğretmenler için</Link>
+        </div>
+        <ul className="m-0 p-0 list-none flex flex-col">
+          {GRADES.map((g) => (
+            <li key={g} className="py-3.5 border-t border-line first:border-t-0 flex flex-col sm:flex-row gap-x-5 gap-y-2">
+              <span className="sm:w-20 shrink-0 font-bold sm:leading-10">{g}. sınıf</span>
+              <span className="flex flex-wrap gap-2">{gradeUnits(g).map((u) => <Link key={u.n} href={`/hazir-listeler/${unitSlug(u)}`} className="px-4 min-h-10 py-1.5 rounded-[20px] bg-s2 border border-line3 text-soft font-semibold inline-flex items-center hover:text-ink hover:border-lineh">{u.n}. {u.title}</Link>)}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+      {READY_GROUPS.filter((g) => g !== SCHOOL_GROUP).map((g) => (
         <section key={g} className="flex flex-col gap-3" aria-labelledby={`g-${g}`}>
           <h2 id={`g-${g}`} className="m-0 text-[22px] font-bold">{g}</h2>
           <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">

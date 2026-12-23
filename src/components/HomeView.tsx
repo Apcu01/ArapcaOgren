@@ -93,6 +93,7 @@ export default function HomeView({ topics }: { topics: TopicSummary[] }) {
               <Link href="/alfabe" className="h-[52px] px-6 rounded-xl border border-line3 bg-s2 text-ink font-semibold inline-flex items-center gap-2 hover:border-lineh hover:text-ink">Alfabeden başla</Link>
             </div>
             {first && <span className="text-sm text-mute2">Harfleri biliyor musun? <Link href={`/konu/${first.id}`} className="text-acct font-semibold underline underline-offset-4 hover:text-ink">İlk derse geç: {first.name}</Link></span>}
+            <span className="text-sm text-mute2">Öğretmen misin? <Link href="/ogretmenler" className="text-acct font-semibold underline underline-offset-4 hover:text-ink">5-8. sınıf ünite kâğıtları, canlı yarışma ve ödev</Link></span>
           </div>
           <div className="flex-[1_1_360px] min-w-0 p-7 rounded-[22px] bg-s4 border border-line3 flex flex-col gap-4">
             <span className="text-[13px] font-semibold text-lab tracking-[.08em] uppercase">Bir ders nasıl çalışılır?</span>

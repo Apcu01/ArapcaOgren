@@ -2,12 +2,14 @@ import 'server-only';
 import { createHash } from 'node:crypto';
 import { cache } from 'react';
 import { db, schema } from '@/db';
+import { buildAudioMap } from './audio-map';
 import { buildSafe, cached } from './cache';
+import { getWordIndex } from './words';
 
-/** Yüklenmiş ses kayıtlarının eşlemesi: harekesiz metin anahtarı -> kayıt numarası */
+/** Yüklenmiş ses kayıtlarının eşlemesi: metin anahtarı -> kayıt numarası (0: bkz. audio-map.ts) */
 export const getAudioMap = cache((): Promise<Record<string, number>> => buildSafe(() => cached('audio:map', async () => {
-  const rows = await db.select({ id: schema.audio.id, k: schema.audio.textKey }).from(schema.audio);
-  return Object.fromEntries(rows.map((r) => [r.k, r.id]));
+  const [rows, words] = await Promise.all([db.select({ id: schema.audio.id, k: schema.audio.textKey, text: schema.audio.text }).from(schema.audio), getWordIndex()]);
+  return buildAudioMap(rows, words.flatMap((w) => (w.muAr ? [w.ar, w.muAr] : [w.ar])));
 }), {}));
 
 /* Eşleme sayfalara gömülmez (her sayfada ~160 KB'tı): tarayıcı /api/audio/map?v=SÜRÜM adresinden bir kez indirir.

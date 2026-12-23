@@ -38,7 +38,8 @@ const TOPIC_HINTS: Record<string, string> = {
   saglik: 'sağlık hastane doktor hasta ilaç',
   sayilar: 'sayı rakam matematik',
   gunlukkaliplar: 'günlük konuşma kalıp',
-  dahafazlasikfiil: 'fiil eylem'
+  dahafazlasikfiil: 'fiil eylem',
+  okuluniteleri: 'okul ortaokul imam hatip ünite sınıf 5 6 7 8'
 };
 export const topicHints = (topic?: string) => (topic ? TOPIC_HINTS[searchKey(topic)] || '' : '');
 

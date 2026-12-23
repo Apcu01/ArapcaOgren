@@ -57,9 +57,10 @@ describe('giriş denemesi sınırı', () => {
     expect(blockedFor('login', rows, 'yeni@x.com', '8.8.8.8', now)).toBe(0);
   });
 
-  it('kayıtta başarılı denemeler de sayılır (IP başına saatte 5)', () => {
-    const rows: AttemptRow[] = [5, 10, 20, 30, 40].map((m) => ({ email: null, ip: '3.3.3.3', ok: true, createdAt: ago(m) }));
+  it('kayıtta başarılı denemeler de sayılır (ağ başına saatte 45: bir sınıf birlikte kayıt olabilir)', () => {
+    const rows: AttemptRow[] = Array.from({ length: 45 }, (_, i) => ({ email: null, ip: '3.3.3.3', ok: true, createdAt: ago(1 + i) }));
     expect(blockedFor('register', rows, null, '3.3.3.3', now)).toBeGreaterThan(0);
+    expect(blockedFor('register', rows.slice(5), null, '3.3.3.3', now)).toBe(0);
   });
 
   it('bekleme mesajı dakikayı yukarı yuvarlar', () => {

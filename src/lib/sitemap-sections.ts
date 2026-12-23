@@ -10,4 +10,7 @@ export const SECTION_UPDATED: Record<Exclude<SitemapSection, 'genel' | 'rehber'>
   dersler: '2026-12-23', kelime: '2026-12-23', okuma: '2026-12-22', listeler: '2026-12-22', yazilis: '2026-12-22', fiil: '2026-12-22'
 };
 
+/** Öğretmen sayfası ve sınıfların çalışma kâğıtları (genel bölümünde) */
+export const SCHOOL_UPDATED = '2026-12-23';
+
 export const sitemapSectionPath = (s: SitemapSection) => `/sitemaps/sitemap/${s}.xml`;

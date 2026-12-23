@@ -6,10 +6,11 @@ import { getWordPages } from '@/lib/words';
 import { READY_LISTS } from '@/lib/ready-lists';
 import { getReadings } from '@/lib/reading-store';
 import { GUIDES } from '@/lib/guides';
+import { GRADES, gradeSlug } from '@/lib/school-units';
 import { NAMES } from '@/lib/names';
 import { SURAHS } from '@/lib/surahs';
 import { VERBS } from '@/lib/verbs';
-import { SECTION_UPDATED, SITEMAP_SECTIONS, type SitemapSection } from '@/lib/sitemap-sections';
+import { SCHOOL_UPDATED, SECTION_UPDATED, SITEMAP_SECTIONS, type SitemapSection } from '@/lib/sitemap-sections';
 
 export const dynamic = 'force-dynamic';
 
@@ -42,7 +43,7 @@ async function section(id: SitemapSection, base: string): Promise<MetadataRoute.
         { url: `${base}/gizlilik`, changeFrequency: 'yearly', priority: 0.2 },
         { url: `${base}/kullanim-kosullari`, changeFrequency: 'yearly', priority: 0.2 },
         { url: `${base}/kelime-bul`, changeFrequency: 'monthly', priority: 0.6 },
-        { url: `${base}/calisma-kagidi`, changeFrequency: 'monthly', priority: 0.7 },
+        ...['/ogretmenler', '/calisma-kagidi', ...GRADES.map((g) => `/calisma-kagidi/${gradeSlug(g)}`)].map((p) => ({ url: base + p, lastModified: new Date(SCHOOL_UPDATED), changeFrequency: 'monthly' as const, priority: 0.8 })),
         { url: `${base}/calisma-kagidi/harfler`, changeFrequency: 'yearly', priority: 0.6 },
         ...['', ...SURAHS.map((s) => `/${s.slug}`)].map((x) => ({ url: `${base}/kisa-sureler${x}`, changeFrequency: 'yearly' as const, priority: 0.7 })),
         { url: `${base}/canli`, changeFrequency: 'monthly', priority: 0.5 }
@@ -63,7 +64,7 @@ async function section(id: SitemapSection, base: string): Promise<MetadataRoute.
     case 'listeler':
       return [
         { url: `${base}/hazir-listeler`, lastModified: day, changeFrequency: 'monthly', priority: 0.6 },
-        ...READY_LISTS.map((l) => ({ url: `${base}/hazir-listeler/${l.slug}`, lastModified: day, changeFrequency: 'monthly' as const, priority: 0.5 }))
+        ...READY_LISTS.filter((l) => !l.grade).map((l) => ({ url: `${base}/hazir-listeler/${l.slug}`, lastModified: day, changeFrequency: 'monthly' as const, priority: 0.5 }))
       ];
     case 'yazilis':
       return ['', '/isimler', ...NAMES.map((n) => `/${n.slug}`)].map((p) => ({ url: `${base}/arapca-yazilisi${p}`, lastModified: day, changeFrequency: 'monthly' as const, priority: !p || p === '/isimler' ? 0.7 : 0.5 }));

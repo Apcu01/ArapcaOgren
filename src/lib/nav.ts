@@ -37,7 +37,8 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: '/hatalarim', label: 'Hatalarım', desc: 'Yanlış yaptığın soruları tekrar çöz', key: 'mistakes' },
       { href: '/canli', label: 'Canlı yarışma', desc: 'Sınıfınla ya da arkadaşlarınla yarış' },
       { href: '/lig', label: 'Haftalık lig', desc: 'Çalıştıkça puan topla' },
-      { href: '/siniflar', label: 'Sınıflar', desc: 'Öğretmen ve öğrenciler için sınıf sayfası' }
+      { href: '/siniflar', label: 'Sınıflar', desc: 'Öğretmen ve öğrenciler için sınıf sayfası' },
+      { href: '/ogretmenler', label: 'Öğretmenler için', desc: 'Ünite kâğıtları, canlı yarışma, ödev' }
     ]
   }
 ];

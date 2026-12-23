@@ -107,9 +107,28 @@
 .sheet-trace { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .sheet-trace li { break-inside: avoid; }
 .sheet-trace .tr { font-size: 13px; color: #444; }
-.sheet-trace em { font-style: normal; color: #777; }
+.sheet-trace em { font-style: normal; color: #666; }
 .sheet-trace div { display: flex; flex-wrap: wrap; gap: 0 34px; border-bottom: 1px solid #999; }
 .sheet-trace .sheet-ar { font-size: 36px; }
+/* Ünite takımı: iki sütunlu kelime listesi, dinleme karekodu ve tek sayfalık cevap anahtarı */
+.sheet h3 { margin: 0; font-weight: 700; font-size: 14px; color: #111; }
+.sheet-words { columns: 2; column-gap: 34px; }
+.sheet-words section { padding-bottom: 12px; }
+.sheet-words h3 { padding-bottom: 3px; border-bottom: 1.5px solid #222; break-after: avoid; }
+.sheet-words ul { list-style: none; margin: 0; padding: 0; }
+.sheet-words li { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 38px; border-bottom: 1px solid #ddd; break-inside: avoid; }
+.sheet-words li > span:first-child { min-width: 0; display: flex; flex-direction: column; font-size: 14px; line-height: 1.25; overflow-wrap: anywhere; }
+.sheet-words strong { font-weight: 600; }
+.sheet-words em { font-style: normal; font-size: 12px; color: #666; }
+.sheet-words .sheet-ar { font-size: 21px; line-height: 1.6; text-align: right; }
+.sheet-qr { display: flex; align-items: center; gap: 14px; padding: 6px 12px 6px 6px; border: 1px solid #bbb; border-radius: 10px; font-size: 13px; color: #333; break-inside: avoid; }
+.sheet-qr p > span { display: block; color: #666; }
+.sheet-key { display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.sheet-key h3 { margin-top: 8px; }
+.sheet-key p { letter-spacing: .02em; word-spacing: .5em; }
+.sheet-key ol { margin: 0; padding-left: 24px; columns: 2; column-gap: 34px; list-style: decimal; }
+.sheet-key li { break-inside: avoid; }
+.sheet-key .sheet-ar { font-size: 19px; line-height: 1.5; }
 .sheet-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; }
 .sheet-cards li { display: grid; grid-template-columns: 1fr 1fr; border: 1px dashed #888; margin: -1px 0 0 -1px; min-height: 90px; break-inside: avoid; }
 .sheet-cards li > div { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 8px; overflow-wrap: anywhere; }
@@ -125,7 +144,8 @@
 .sheet-letters .rows .sheet-ar { font-size: 30px; line-height: 1.6; }
 @media print {
   @page { size: A4; margin: 13mm; }
-  body:has(.sheet), body:has(.sheet) #app { background: #fff !important; }
+  /* html de beyaz: koyu temada sayfanın zemini kâğıdın kenar boşluklarını siyah basıyordu */
+  html:has(.sheet), body:has(.sheet), body:has(.sheet) #app { background: #fff !important; color-scheme: light; }
   body:has(.sheet) .no-print, body:has(.sheet) > header, body:has(.sheet) > footer, body:has(.sheet) nav,
   body:has(.sheet) [role='dialog'], body:has(.sheet) [role='status'] { display: none !important; }
   body:has(.sheet) .print-wrap { padding: 0 !important; max-width: none !important; gap: 0 !important; }
@@ -146,6 +166,10 @@
   .sheet-match ol { grid-auto-rows: auto; }
   .sheet-match li { min-height: 36px; }
   .sheet-match .sheet-ar { font-size: 20px; line-height: 1.45; }
+  .sheet-words li { min-height: 33px; }
+  .sheet-words .sheet-ar { line-height: 1.45; }
+  .sheet-words section { padding-bottom: 9px; }
+  .sheet-qr svg { width: 82px; height: 82px; }
   .sheet-trace { gap: 6px; }
   .sheet-trace .tr { line-height: 1.3; }
   .sheet-trace .sheet-ar { font-size: 34px; line-height: 1.5; }

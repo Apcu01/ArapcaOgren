@@ -7,6 +7,7 @@ import { wordSlug } from './slug';
 import { isInstruction } from './instructions';
 import type { SpellingRow } from './spelling-search';
 import { rootOf } from './roots';
+import { SCHOOL_TOPIC } from './school-units';
 import { quizPool, type QuizWord } from './word-quiz';
 
 /* Kelime sayfaları (/kelime/[slug]): yerleşik sözlük ve ders kelimeleri tek listede */
@@ -25,7 +26,7 @@ export const getWordIndex = () => buildSafe(() => cached('words:index', async ()
   const [lex, topics] = await Promise.all([db.select().from(schema.lexicon), getTopics()]);
   const byAr = new Map<string, Omit<WordPage, 'slug'>>();
   for (const r of lex) {
-    byAr.set(r.ar, { ar: r.ar, tl: r.tl, tr: r.tr, en: r.en, type: TYPE_LABEL[r.type] || r.type, note: r.note ?? undefined, muAr: r.muAr ?? undefined, muTl: r.muTl ?? undefined, topics: [], sec: r.topic ?? '', root: rootOf(r.ar)?.letters ?? '', page: !isInstruction(r.ar) });
+    byAr.set(r.ar, { ar: r.ar, tl: r.tl, tr: r.tr, en: r.en, type: TYPE_LABEL[r.type] || r.type, note: r.note ?? undefined, muAr: r.muAr ?? undefined, muTl: r.muTl ?? undefined, topics: [], sec: r.topic ?? '', root: rootOf(r.ar)?.letters ?? '', page: !isInstruction(r.ar) && r.topic !== SCHOOL_TOPIC });
   }
   // Ders kelimeleri: sözlükte varsa derse bağlanır, yoksa eklenir
   for (const t of topics) for (const w of t.words || []) {

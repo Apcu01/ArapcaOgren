@@ -2338,4 +2338,194 @@ export const LEXICON = `
 إِفْطَارًا شَهِيًّا ; iftâran şehiyyen ; afiyetli iftarlar ; enjoy your iftar ; k
 أَفْطَرَ ; aftara ; orucunu açtı, iftar etti ; he broke his fast ; f ; mu=يُفْطِرُ/yuftiru
 تَسَحَّرَ ; tesahhara ; sahur yaptı ; he had the pre-dawn meal ; f ; mu=يَتَسَحَّرُ/yetesahharu
+
+# Okul üniteleri
+مَرْحَبًا بِكَ ; merhaben bike ; hoş geldin, merhaba sana ; welcome ; k
+تَشَرَّفْتُ ; teşerraftu ; memnun oldum, şeref duydum ; pleased to meet you ; f
+مَا مِهْنَتُكَ ; mâ mihnetuke ; mesleğin ne ; what is your job ; k
+صَدِيقِي ; sadîkî ; arkadaşım ; my friend ; i
+صَدِيقَتِي ; sadîkatî ; arkadaşım (kız) ; my friend (f.) ; i
+مَقْعَد ; mak‘ad ; sıra, oturak ; desk, seat ; i
+مِمْحَاة ; mimhât ; silgi ; eraser ; i
+مِبْرَاة ; mibrât ; kalemtıraş ; pencil sharpener ; i
+مِنْقَلَة ; minkale ; açıölçer, iletki ; protractor ; i
+بَرْجَل ; bercel ; pergel ; compass (for drawing) ; i ; n=فِرْجَار (fircâr) de denir.
+لَاصِق ; lâsık ; yapıştırıcı ; glue ; i
+أَغْلِقْ ; ağlik ; kapat ; close ; f
+يُوجَدُ ; yûcedu ; var, bulunur ; there is ; f ; n=Yerle birlikte: يُوجَدُ فِي الصَّفِّ (sınıfta var). Dişili: تُوجَدُ (tûcedu).
+مُخْتَبَر ; muhteber ; laboratuvar ; laboratory ; i
+مَقْصِف ; maksıf ; kantin ; school canteen ; i
+فِنَاءُ الْمَدْرَسَةِ ; finâu'l-medrese ; okul bahçesi ; schoolyard ; i
+غُرْفَة الْمُدِيرِ ; ğurfetu'l-mudîr ; müdür odası ; principal's office ; i
+غُرْفَة الْمُعَلِّمِينَ ; ğurfetu'l-mu‘allimîn ; öğretmenler odası ; teachers' room ; i
+غُرْفَة الْأَطْفَالِ ; ğurfetu'l-atfâl ; çocuk odası ; children's room ; i
+خَرِيطَة ; harîta ; harita ; map ; i
+سَبُّورَة ذَكِيَّة ; sebbûra zekiyye ; akıllı tahta ; smart board ; i
+الثَّانِي ; es-sânî ; ikinci ; second ; s
+الرَّابِع ; er-râbi‘ ; dördüncü ; fourth ; s
+الْخَامِس ; el-hâmis ; beşinci ; fifth ; s
+السَّادِس ; es-sâdis ; altıncı ; sixth ; s
+الثَّامِن ; es-sâmin ; sekizinci ; eighth ; s
+التَّاسِع ; et-tâsi‘ ; dokuzuncu ; ninth ; s
+الطَّابَقُ الْأَوَّلُ ; et-tâbaku'l-evvel ; birinci kat ; first floor ; k
+الْمَدْرَسَةُ الْمُتَوَسِّطَةُ ; el-medresetu'l-mutevassıta ; ortaokul ; middle school ; i
+ثَانَوِيَّة ; sâneviyye ; lise ; high school ; i
+عَامِلَة ; ‘âmile ; işçi (kadın) ; worker (f.) ; i
+مُهَنْدِسَة ; muhendise ; mühendis (kadın) ; engineer (f.) ; i
+تَاجِرَة ; tâcira ; tüccar (kadın) ; merchant (f.) ; i
+مُتَقَاعِدَة ; mutekâ‘ide ; emekli (kadın) ; retired (f.) ; s
+كَبِيرَة ; kebîra ; büyük (dişil) ; big (f.) ; s
+صَغِيرَة ; sağîra ; küçük (dişil) ; small (f.) ; s
+جَدِيدَة ; cedîde ; yeni (dişil) ; new (f.) ; s
+نَظِيفَة ; nazîfe ; temiz (dişil) ; clean (f.) ; s
+جَمِيلَة ; cemîle ; güzel (dişil) ; beautiful (f.) ; s
+مَاهِرَة ; mâhira ; usta, becerikli (dişil) ; skilful (f.) ; s
+حَفِيدَة ; hafîde ; kız torun ; granddaughter ; i
+سَائِقَة ; sâika ; şoför, sürücü (kadın) ; driver (f.) ; i
+بَيْطَرِيَّة ; baytariyye ; veteriner (kadın) ; vet (f.) ; i
+فَلَّاحَة ; fellâha ; çiftçi (kadın) ; farmer (f.) ; i
+مُحَامِيَة ; muhâmiye ; avukat (kadın) ; lawyer (f.) ; i
+شُرْطِيَّة ; şurtiyye ; polis (kadın) ; police officer (f.) ; i
+ضَابِطَة ; dâbita ; subay (kadın) ; officer (f.) ; i
+مُمَثِّلَة ; mumessile ; oyuncu (kadın) ; actress ; i
+صَيْدَلَانِيَّة ; saydelâniyye ; eczacı (kadın) ; pharmacist (f.) ; i
+مُضِيفَة ; mudîfe ; hostes ; flight attendant ; i
+مُصَلِّح ; musallih ; tamirci ; repairman ; i
+أُمْنِيَّة ; umniyye ; dilek, hayal ; wish ; i ; n=أُمْنِيَّتِي (umniyyetî): hayalim, dileğim.
+حِسّ ; hiss ; duyu, his ; sense ; i
+قَلِقَة ; kalika ; endişeli (dişil) ; worried (f.) ; s
+مُتْعَبَة ; mut‘abe ; yorgun (dişil) ; tired (f.) ; s
+حَزِينَة ; hazîne ; üzgün (dişil) ; sad (f.) ; s
+سَعِيدَة ; se‘îde ; mutlu (dişil) ; happy (f.) ; s
+مُمِلّ ; mumill ; sıkıcı ; boring ; s
+مُتَهَيِّج ; mutehayyic ; heyecanlı ; excited ; s ; n=Aynı anlamda مُتَحَمِّس (mutehammis) daha yaygındır.
+شِبْشِب ; şibşib ; terlik ; slippers ; i
+وِشَاح ; vişâh ; atkı ; scarf ; i
+عَاصِفَة ; ‘âsıfe ; fırtına ; storm ; i
+ضَبَابِيّ ; dabâbî ; sisli ; foggy ; s
+مُرْتَفِع ; murtefi‘ ; yüksek ; high ; s
+مُنْخَفِض ; munhafid ; düşük, alçak ; low ; s
+رَجُل الثَّلْجِ ; raculu's-selc ; kardan adam ; snowman ; i
+تَزَلُّج ; tezelluc ; kayak, kayma ; skiing ; i
+عُطْلَة صَيْفِيَّة ; ‘utla sayfiyye ; yaz tatili ; summer holiday ; i
+كَيْفَ الْجَوُّ ; keyfe'l-cevv ; hava nasıl ; how is the weather ; k
+يَنْزِلُ الْمَطَرُ ; yenzilu'l-matar ; yağmur yağıyor ; it is raining ; k
+بَقَّال ; bakkâl ; bakkal ; grocer ; i
+بِقَالَة ; bikâle ; bakkal dükkânı ; grocery shop ; i
+قِرْطَاسِيَّة ; kırtâsiyye ; kırtasiye ; stationery ; i
+سُوق شَعْبِيّ ; sûk şa‘bî ; halk pazarı ; street market ; i
+عُلْبَة ; ‘ulbe ; kutu ; box ; i
+بَسْكَوِيت ; beskevît ; bisküvi ; biscuit ; i
+عِلْكَة ; ‘ilke ; sakız ; chewing gum ; i
+مِشْمِش ; mişmiş ; kayısı ; apricot ; i
+خَسّ ; hass ; marul ; lettuce ; i
+بَقْدُونِس ; bakdûnis ; maydanoz ; parsley ; i
+لَوْز ; levz ; badem ; almonds ; i
+عَلَم ; ‘alem ; bayrak ; flag ; i
+شَعْب ; şa‘b ; halk ; people, nation ; i
+قَصْر ; kasr ; saray ; palace ; i
+شَهِيد ; şehîd ; şehit ; martyr ; i
+جَيْش ; ceyş ; ordu ; army ; i
+قَائِد ; kâid ; komutan, lider ; commander, leader ; i
+سُلْطَان ; sultân ; sultan, padişah ; sultan ; i
+بَطَل ; batal ; kahraman, şampiyon ; hero, champion ; i
+حَرْب ; harb ; savaş ; war ; i
+نَصْر ; nasr ; zafer ; victory ; i
+حُرِّيَّة ; hurriyye ; özgürlük, hürriyet ; freedom ; i
+أُحَافِظُ ; uhâfizu ; koruyorum, özen gösteriyorum ; I look after ; f ; n=عَلَى ile kullanılır: أُحَافِظُ عَلَى الْبِيئَةِ, çevreyi koruyorum.
+عِبَادَة ; ‘ibâde ; ibadet ; worship ; i
+صَلَاةُ الْفَجْرِ ; salâtu'l-fecr ; sabah namazı ; dawn prayer ; k
+صَلَاةُ الظُّهْرِ ; salâtu'z-zuhr ; öğle namazı ; noon prayer ; k
+صَلَاةُ الْعَصْرِ ; salâtu'l-‘asr ; ikindi namazı ; afternoon prayer ; k
+صَلَاةُ الْمَغْرِبِ ; salâtu'l-mağrib ; akşam namazı ; sunset prayer ; k
+صَلَاةُ الْعِشَاءِ ; salâtu'l-‘işâ' ; yatsı namazı ; night prayer ; k
+وُضُوء ; vudû' ; abdest ; ablution ; i
+رُكُوع ; rukû‘ ; rükû ; bowing in prayer ; i
+سُجُود ; sucûd ; secde ; prostration ; i
+قِيَام ; kıyâm ; kıyam, ayakta durma ; standing ; i
+قِبْلَة ; kıble ; kıble ; qibla ; i
+حَجّ ; hacc ; hac ; hajj ; i
+عُمْرَة ; ‘umra ; umre ; umrah ; i
+أُضْحِيَة ; udhiye ; kurban ; sacrificial animal ; i
+أُصَلِّي ; usallî ; namaz kılıyorum ; I pray ; f
+أَصُومُ ; asûmu ; oruç tutuyorum ; I fast ; f
+أَتَوَضَّأُ ; etevadda'u ; abdest alıyorum ; I perform ablution ; f
+اِتِّصَال ; ittisâl ; bağlantı, telefon görüşmesi ; connection, call ; i
+تَوَاصُل ; tevâsul ; iletişim ; communication ; i
+هَاتِف جَوَّال ; hâtif cevvâl ; cep telefonu ; mobile phone ; i
+لَوْحَة الْمَفَاتِيحِ ; levhatu'l-mefâtîh ; klavye ; keyboard ; i
+فَأْرَة ; fe're ; fare ; mouse ; i
+رِسَالَة قَصِيرَة ; risâle kasîra ; kısa mesaj ; text message ; i
+ظَرْف ; zarf ; zarf ; envelope ; i
+طَابِع ; tâbi‘ ; pul ; stamp ; i
+مَوْقِع ; mevkı‘ ; site, konum ; website, location ; i
+أَخْبَار ; ahbâr ; haberler ; news ; i
+جَرِيدَة ; cerîde ; gazete ; newspaper ; i
+أُرْسِلُ ; ursilu ; gönderiyorum ; I send ; f
+أَنْشِطَة ; enşita ; etkinlikler ; activities ; i
+نَادٍ ; nâdin ; kulüp ; club ; i ; n=Belirli hâli: النَّادِي (en-nâdî). Çoğulu: أَنْدِيَة (endiye).
+رَسْم ; resm ; resim, çizim ; drawing ; i
+شِطْرَنْج ; şitranc ; satranç ; chess ; i
+تَصْوِير ; tasvîr ; fotoğraf çekme ; photography ; i
+جُمْهُور ; cumhûr ; seyirciler, halk ; audience ; i
+نِهَايَة ; nihâye ; son, bitiş ; end ; i
+جَوْلَة ; cevle ; gezi, tur ; tour ; i
+وَقْتُ الْفَرَاغِ ; vaktu'l-ferâğ ; boş zaman ; free time ; i
+أُشَارِكُ ; uşâriku ; katılıyorum ; I take part ; f ; n=فِي ile kullanılır: أُشَارِكُ فِي الْمَسْرَحِيَّةِ, tiyatro oyununa katılıyorum.
+أَخْتَارُ ; ahtâru ; seçiyorum ; I choose ; f
+ثَقَافَة ; sekâfe ; kültür ; culture ; i
+فَنّ ; fenn ; sanat ; art ; i
+أَدَب ; edeb ; edebiyat ; literature ; i
+شِعْر ; şi‘r ; şiir ; poetry ; i
+رِوَايَة ; rivâye ; roman ; novel ; i
+قَارِئ ; kâri' ; okuyucu ; reader ; i
+مَعْرِض ; ma‘rid ; sergi, fuar ; exhibition, fair ; i
+مَعْرِض الْكِتَابِ ; ma‘ridu'l-kitâb ; kitap fuarı ; book fair ; i
+دَار النَّشْرِ ; dâru'n-neşr ; yayınevi ; publishing house ; i
+خَطَّاط ; hattât ; hattat ; calligrapher ; i
+خَزَف ; hazef ; seramik, çini ; ceramics ; i
+نَسِيج ; nesîc ; dokuma, kumaş ; textile ; i
+تُرَاث ; turâs ; kültürel miras ; heritage ; i
+فُنُون يَدَوِيَّة ; funûn yedeviyye ; el sanatları ; handicrafts ; i
+أَصْنَعُ ; asna‘u ; yapıyorum, üretiyorum ; I make ; f
+قِيمَة ; kîme ; değer ; value ; i
+صَدَاقَة ; sadâka ; arkadaşlık, dostluk ; friendship ; i
+تَعَاوُن ; te‘âvun ; yardımlaşma, iş birliği ; cooperation ; i
+اِحْتِرَام ; ihtirâm ; saygı ; respect ; i
+مَحَبَّة ; mahabbe ; sevgi, muhabbet ; affection ; i
+صِدْق ; sıdk ; doğruluk ; honesty ; i
+أَمَانَة ; emâne ; emanet, güvenilirlik ; trust ; i
+أَمِين ; emîn ; güvenilir ; trustworthy ; s
+صَبْر ; sabr ; sabır ; patience ; i
+كَرَم ; kerem ; cömertlik ; generosity ; i
+عَدْل ; ‘adl ; adalet ; justice ; i
+شُكْر ; şukr ; teşekkür, şükür ; thanks ; i
+تَسَامُح ; tesâmuh ; hoşgörü ; tolerance ; i
+مَسْؤُولِيَّة ; mes'ûliyye ; sorumluluk ; responsibility ; i
+نَظَافَة ; nazâfe ; temizlik ; cleanliness ; i
+سَعَادَة ; se‘âde ; mutluluk ; happiness ; i
+تَلَوُّث ; televvus ; kirlilik ; pollution ; i
+نُفَايَات ; nufâyât ; atıklar, çöp ; waste ; i
+سَلَّة الْمُهْمَلَاتِ ; selletu'l-muhmelât ; çöp kutusu ; waste bin ; i
+زِلْزَال ; zilzâl ; deprem ; earthquake ; i
+فَيَضَان ; feyedân ; sel, su baskını ; flood ; i
+حَرِيق ; harîk ; yangın ; fire ; i
+كَارِثَة ; kârise ; felaket, afet ; disaster ; i ; n=Çoğulu: كَوَارِث (kevâris). كَوَارِث طَبِيعِيَّة: doğal afetler.
+خَطَر ; hatar ; tehlike ; danger ; i
+أَزْرَعُ ; ezra‘u ; ekiyorum, dikiyorum (bitki) ; I plant ; f
+أَحْمِي ; ahmî ; koruyorum ; I protect ; f
+الْكُرَةُ الطَّائِرَةُ ; el-kuratu't-tâira ; voleybol ; volleyball ; i
+كُرَةُ الطَّاوِلَةِ ; kuratu't-tâvile ; masa tenisi ; table tennis ; i
+تِنِس ; tinis ; tenis ; tennis ; i
+مَشْي ; meşy ; yürüyüş ; walking ; i
+تَسَلُّق ; teselluk ; tırmanma ; climbing ; i
+مُصَارَعَة ; musâra‘a ; güreş ; wrestling ; i
+رُكُوبُ الدَّرَّاجَةِ ; rukûbu'd-derrâce ; bisiklete binme ; cycling ; i
+فَوْز ; fevz ; galibiyet, kazanma ; win ; i
+أَلْعَبُ ; el‘abu ; oynuyorum ; I play ; f
+أَسْبَحُ ; esbahu ; yüzüyorum ; I swim ; f
+صَالَة الرِّيَاضَةِ ; sâletu'r-riyâda ; spor salonu ; gym ; i
+وَدَاع ; vedâ‘ ; veda ; farewell ; i
+شَهَادَة ; şehâde ; diploma, karne ; certificate ; i
+ذِكْرَى ; zikrâ ; hatıra, anı ; memory ; i
 `;

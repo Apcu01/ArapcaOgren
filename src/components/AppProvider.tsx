@@ -4,7 +4,8 @@ import { createContext, useCallback, useContext, useEffect, useLayoutEffect, use
 import { usePathname } from 'next/navigation';
 import type { ActRec, ProgressState, Question, SessionUser } from '@/lib/types';
 import { mistakeKey, type MistakeItem } from '@/lib/qkey';
-import { audioKey, vocKey, dayKey, esc, makeText, streakOf, type ActView, type TextFns } from '@/lib/text';
+import { recordOf } from '@/lib/audio-map';
+import { dayKey, esc, makeText, streakOf, type ActView, type TextFns } from '@/lib/text';
 import { I } from './icons';
 
 import type { Metric } from '@/lib/metrics';
@@ -442,7 +443,7 @@ export function AppProvider({ audioV, children }: {
     return off;
   }, [loadAudio]);
   // Kimliği değişmez: eşleme inince (çoğu zaman ilk dokunuşta) bağlamı kullanan bütün sayfa yeniden çizilmesin
-  const hasAudio = useCallback((text: string) => !!(audiosRef.current[vocKey(text)] || audiosRef.current[audioKey(text)]), []);
+  const hasAudio = useCallback((text: string) => !!recordOf(audiosRef.current, text), []);
   /* Seslendirme: biten ya da yerine yenisi başlayan sesin sözü tamamlanır (art arda okuma için) */
   const ended = useRef<(() => void) | null>(null);
   const stopSay = useCallback(() => {
@@ -484,14 +485,14 @@ export function AppProvider({ audioV, children }: {
       return true;
     };
     // Önce yönetim panelinden yüklenmiş gerçek ses kaydı: harfleri aynı başka bir kelimeyle karışmasın diye önce harekeli anahtar
-    const k = audioKey(text), vk = vocKey(text);
-    const rec = audiosRef.current[vk] || audiosRef.current[k];
+    const rec = recordOf(audiosRef.current, text);
     if (rec) { play(rec); return { ok: true, done }; }
     // Sayfa açılır açılmaz basıldıysa eşleme henüz gelmemiş olabilir: gelince karar verilir
     if (audiosRef.current === NO_AUDIO) {
       loadAudio().then((m) => {
         if (ended.current !== finish) return; // bu arada durduruldu ya da başka ses başladı
-        if (m[vk] || m[k]) play(m[vk] || m[k]); else tts();
+        const r = recordOf(m, text);
+        if (r) play(r); else tts();
       });
       return { ok: true, done };
     }
