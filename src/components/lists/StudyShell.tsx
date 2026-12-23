@@ -1,6 +1,7 @@
 'use client';
 
-/* Çalışma modu sayfası: listeyi yükler, ortak ayarları (yön, yıldızlılar) gösterir ve modu açar */
+/* Çalışma modu: ortak ayarları (yön, yıldızlılar) gösterir ve modu açar. Kendi listende /listelerim/[id]/[mod] sayfası, hazır ve
+   paylaşılan listede listenin kendi sayfasıdır (hesap istemez, bkz. OpenList) */
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
@@ -16,6 +17,8 @@ export type ModeProps = {
   items: ListItem[];
   opts: StudyOpts;
   study: ReturnType<typeof useStudy>;
+  /** Başka bir modun adresi */
+  href: (m: ModeKey) => string;
 };
 
 const Loader = () => <Loading />;
@@ -39,11 +42,16 @@ export default function StudyShell({ id, mode }: { id: number; mode: ModeKey }) 
   if (state.status === 'loading') return <Loading />;
   if (state.status === 'login') return <LoginNeeded />;
   if (state.status !== 'ready') return <Missing />;
-  return <Shell list={state.list} update={update} mode={mode} />;
+  return <OwnShell list={state.list} update={update} mode={mode} />;
 }
 
-function Shell({ list, update, mode }: { list: WordList; update: (fn: (l: WordList) => WordList) => void; mode: ModeKey }) {
+function OwnShell({ list, update, mode }: { list: WordList; update: (fn: (l: WordList) => WordList) => void; mode: ModeKey }) {
   const study = useStudy(list.id, update);
+  return <Shell list={list} study={study} mode={mode} back={`/listelerim/${list.id}`} href={(m) => `/listelerim/${list.id}/${m}`} />;
+}
+
+/** back: listenin sayfası */
+export function Shell({ list, study, mode, back, href }: Pick<ModeProps, 'list' | 'study' | 'href'> & { mode: ModeKey; back: string }) {
   const [opts, setOpts] = useState<StudyOpts>(DEFAULT_OPTS);
   const [ready, setReady] = useState(false);
   const [menu, setMenu] = useState(false);
@@ -79,7 +87,7 @@ function Shell({ list, update, mode }: { list: WordList; update: (fn: (l: WordLi
   return (
     <div className="max-w-[1000px] mx-auto px-4 sm:px-6 pt-6 pb-20 flex flex-col gap-6">
       <div className="flex items-center gap-3 flex-wrap">
-        <Link href={`/listelerim/${list.id}`} className="inline-flex items-center gap-2 text-sm text-mute hover:text-ink min-w-0"><Raw html={I.back()} /> <span className="truncate max-w-[40vw]">{list.title}</span></Link>
+        <Link href={back} scroll={false} className="min-h-11 inline-flex items-center gap-2 text-sm text-mute hover:text-ink min-w-0"><Raw html={I.back()} /> <span className="truncate max-w-[40vw]">{list.title}</span></Link>
         <span className="flex-1" />
         <div className="relative" ref={wrap}>
           <button type="button" onClick={() => setMenu(!menu)} aria-expanded={menu} className="h-10 px-4 rounded-xl border border-line3 bg-s2 text-soft text-sm font-semibold inline-flex items-center gap-2 hover:text-ink hover:border-lineh">
@@ -89,7 +97,7 @@ function Shell({ list, update, mode }: { list: WordList; update: (fn: (l: WordLi
             <div className="absolute right-0 top-12 z-50 w-[300px] p-4 rounded-2xl bg-s4 border border-line3 shadow-2xl flex flex-col gap-4">
               <nav aria-label="Modlar" className="grid grid-cols-2 gap-1">
                 {MODES.map((x) => (
-                  <Link key={x.key} href={`/listelerim/${list.id}/${x.key}`} aria-current={x.key === mode ? 'page' : undefined}
+                  <Link key={x.key} href={href(x.key)} onClick={() => setMenu(false)} aria-current={x.key === mode ? 'page' : undefined}
                     className={`flex items-center gap-2 px-3 h-10 rounded-lg text-sm font-semibold ${x.key === mode ? 'bg-s5 text-ink' : 'text-soft hover:text-ink hover:bg-s5'}`}>
                     <Raw html={I[x.icon](16)} /> {x.name}
                   </Link>
@@ -120,7 +128,7 @@ function Shell({ list, update, mode }: { list: WordList; update: (fn: (l: WordLi
         </div>
       </div>
       {!ready ? <Loading /> : enough
-        ? <View key={run} list={list} items={pool} opts={opts} study={study} />
+        ? <View key={mode + run} list={list} items={pool} opts={opts} study={study} href={href} />
         : <p className="text-mute">Bu mod için listede en az {MIN_ITEMS[mode]} kelime olmalı.</p>}
     </div>
   );

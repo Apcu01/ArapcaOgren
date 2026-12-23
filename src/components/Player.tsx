@@ -39,10 +39,13 @@ import { useApp, useAudioReady, SayBtn } from './AppProvider';
 import { qTypeOf, questionKey, questionLabel, type AnswerRec } from '@/lib/qkey';
 import { I, Raw } from './icons';
 import ReportButton from './ReportButton';
+import { useDialog } from '@/lib/use-dialog';
+import { smooth } from '@/lib/scroll';
 
 /** gen: sınırsız pratiğin kendi soru üreticisi (Yazı atölyesindeki "Doğru harfi seç" gibi derse bağlı olmayanlar) */
 export type PTopic = { id: string; name: string; words: Word[]; gen?: (() => EQ) | null };
-type Wrong = { prompt: string; right: string; given?: string; why?: string };
+/** q: sorunun kendisi (yalnızca yanlışları tekrar çözmek için) */
+type Wrong = { prompt: string; right: string; given?: string; why?: string; q?: Question };
 /** Sınırsız pratik sonucu; kinds: soru türüne göre özet; timed: 60 saniye meydan okuma (doğru sayısı ve rekor) */
 type Endless = { answered: number; correct: number; best: number; kinds?: { label: string; n: number; ok: number }[]; timed?: { correct: number; record: number; isNew: boolean } };
 type Finish = (score: number, done: boolean, wrong: Wrong[], endless?: Endless) => void;
@@ -80,19 +83,20 @@ export default function Player({ topic, act, list, onClose, onSwitch, preview = 
 
   useEffect(() => {
     document.body.style.overflow = 'hidden';
-    root.current?.focus({ preventScroll: true });
     return () => {
       document.body.style.overflow = '';
       try { speechSynthesis.cancel(); } catch { /* yok */ }
     };
   }, []);
 
+  useDialog(root);
+
   const save = useCallback((score: number, done: boolean) => {
     saved.current = true;
-    if (preview || practice) return;
+    if (preview || practice || act.redo) return;
     setAct(topic.id, act.id, score, done);
     track('activity', { topicId: topic.id, actKey: act.id, score, answers: answers.current.slice(0, 300) });
-  }, [setAct, track, topic.id, act.id, preview, practice]);
+  }, [setAct, track, topic.id, act.id, act.redo, preview, practice]);
 
   const finish = useCallback<Finish>((score, done, wrong, endless) => {
     save(score, done);
@@ -130,7 +134,7 @@ export default function Player({ topic, act, list, onClose, onSwitch, preview = 
 
   const props = { topic, act, finish, setHdr, toTop, endlessRef, close, log, miss, hit, preview, tally };
   return (
-    <div id="player" ref={root} tabIndex={-1} onKeyDown={onKey} className="fixed inset-0 z-80 bg-bg overflow-y-auto outline-hidden" role="dialog" aria-modal="true">
+    <div id="player" ref={root} tabIndex={-1} onKeyDown={onKey} className="fixed inset-0 z-80 bg-bg overflow-y-auto outline-hidden" role="dialog" aria-modal="true" aria-label={`${TYPE[act.type].label}: ${act.title}`}>
       <div className="min-h-full flex flex-col">
         <div className="sticky top-0 z-10 bg-head/95 backdrop-blur border-b border-line">
           <div className="max-w-[860px] mx-auto px-4 sm:px-6 py-3.5 flex items-center gap-4">
@@ -146,7 +150,7 @@ export default function Player({ topic, act, list, onClose, onSwitch, preview = 
         </div>
         <div className="flex-1 max-w-[860px] w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
           {result ? (
-            <Result {...result} act={act} list={list} onAgain={() => onSwitch(act)} onBack={close} onNext={onSwitch} />
+            <Result {...result} act={act} list={list} practice={practice} onAgain={() => onSwitch(act)} onBack={close} onNext={onSwitch} />
           ) : act.type === 'flash' ? <Flash {...props} />
             : act.type === 'match' ? <Match {...props} />
             : act.type === 'clock' ? <ClockPractice {...props} />
@@ -386,7 +390,7 @@ function Quiz({ topic, act, finish, setHdr, toTop, log, miss, hit, preview, tall
     if (q.t === 'listen') { const t = setTimeout(() => speak(q.ar || ''), 250); return () => clearTimeout(t); }
   }, [qid]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (res) { nextBtn.current?.focus({ preventScroll: true }); fb.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    if (res) { nextBtn.current?.focus({ preventScroll: true }); fb.current?.scrollIntoView({ behavior: smooth(), block: 'nearest' }); }
   }, [res]);
 
   if (!q || !view) return null;
@@ -410,7 +414,7 @@ function Quiz({ topic, act, finish, setHdr, toTop, log, miss, hit, preview, tall
     }
     if (ok && first) setFirstCorrect((n) => n + 1);
     if (!ok && first) {
-      wrong.current.push({ prompt: promptText(q), right: tx.auto(right, 'text-2xl'), given: tx.auto(given, 'text-2xl'), why: q.why ? T(q.why) : '' });
+      wrong.current.push({ prompt: promptText(q), right: tx.auto(right, 'text-2xl'), given: tx.auto(given, 'text-2xl'), why: q.why ? T(q.why) : '', q });
       setQueue((qs) => [...qs, { ...q, _retry: true }]);
     }
     setRes({ ok, right, given });
@@ -817,7 +821,7 @@ function ClockPractice({ act, finish, setHdr, toTop, endlessRef, close, log, mis
   }, [cur]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => clearTimeout(timer.current), []);
   useEffect(() => {
-    if (picked) { nextBtn.current?.focus({ preventScroll: true }); fb.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    if (picked) { nextBtn.current?.focus({ preventScroll: true }); fb.current?.scrollIntoView({ behavior: smooth(), block: 'nearest' }); }
   }, [picked]);
 
   const goNext = () => { clearTimeout(timer.current); setPicked(null); setCur(make(hmKey(t))); toTop(); };
@@ -928,7 +932,7 @@ function TileBuilder({ tiles, answer, picked, onDone }: { tiles: string[]; answe
     <div className="flex flex-col gap-4">
       <div dir="rtl" className={`min-h-[76px] px-4 py-3 rounded-2xl border-2 border-dashed flex flex-wrap items-center gap-2 ${picked ? (picked === answer ? 'border-okln bg-okbg' : 'border-badln bg-badbg') : 'border-line3 bg-s2'}`}>
         {shown.length ? shown.map((w, k) => (
-          <button key={k} type="button" disabled={!!picked} onClick={() => setUsed((u) => u.filter((_, x) => x !== k))} className="px-3 py-1.5 rounded-xl bg-s3 border border-line2" aria-label="Kelimeyi geri al">
+          <button key={k} type="button" disabled={!!picked} onClick={() => setUsed((u) => u.filter((_, x) => x !== k))} className="px-3 py-1.5 rounded-xl bg-s3 border border-line2">
             <Raw html={tx.ar(w, 'text-[26px]')} />
           </button>
         )) : <span dir="ltr" className="w-full text-center text-sm text-faint">Kelimelere dokun, cümle burada oluşur.</span>}
@@ -1020,7 +1024,7 @@ function EndlessPractice({ topic, act, finish, setHdr, toTop, endlessRef, close,
   }, [q, mode]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => clearTimeout(timer.current), []);
   useEffect(() => {
-    if (picked) { nextBtn.current?.focus({ preventScroll: true }); fb.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    if (picked) { nextBtn.current?.focus({ preventScroll: true }); fb.current?.scrollIntoView({ behavior: smooth(), block: 'nearest' }); }
   }, [picked]);
   // Süre: bitince sonuç ekranı
   useEffect(() => {
@@ -1187,7 +1191,8 @@ function EndlessPractice({ topic, act, finish, setHdr, toTop, endlessRef, close,
 }
 
 /* ================= Sonuç ================= */
-function Result({ score, done, wrong, endless, act, list, onAgain, onBack, onNext }: {
+function Result({ score, done, wrong, endless, act, list, practice, onAgain, onBack, onNext }: {
+  practice: boolean;
   score: number; done: boolean; wrong: Wrong[]; endless?: Endless; act: ActView; list: ActView[];
   onAgain: () => void; onBack: () => void; onNext: (a: ActView) => void;
 }) {
@@ -1196,9 +1201,13 @@ function Result({ score, done, wrong, endless, act, list, onAgain, onBack, onNex
   const idx = list.findIndex((a) => a.id === act.id);
   // Listede olmayan ek etkinlikte (dikte) sonraki etkinlik önerilmez
   const next = idx === -1 ? undefined : list[idx + 1];
-  const nextRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => { nextRef.current?.focus({ preventScroll: true }); }, []);
-  const msg = pct >= 90 ? ['Harika!', 'Bu etkinliği çok iyi kavradın.'] : pct >= 70 ? ['Tamamlandı', 'İyi iş. Yanlışlarını aşağıda gözden geçir.'] : ['Biraz daha pratik', 'Konu anlatımına göz atıp tekrar dene; %70 ve üstü tamamlanmış sayılır.'];
+  const mainRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => { mainRef.current?.focus({ preventScroll: true }); }, []);
+  // %70'in altında ana düğme sıradaki etkinlik değil, yanlışların tekrarıdır; tekrar bitince etkinlik baştan çözülür
+  const missed = wrong.flatMap((w) => (w.q ? [w.q] : []));
+  const main = act.redo ? { label: 'Etkinliği baştan çöz', go: () => onNext(act.redo!) }
+    : pct < 70 && missed.length && !practice ? { label: `Yanlışlarını tekrar çöz (${missed.length})`, go: () => onNext({ ...act, items: missed as ActView['items'], count: missed.length, redo: act }) } : null;
+  const msg = act.redo ? [pct === 100 ? 'Hepsini düzelttin' : 'Yanlışların tekrarı bitti', 'Bu tur skoruna sayılmaz. Etkinliği baştan çözersen sonucun kaydedilir.'] : pct >= 90 ? ['Harika!', 'Bu etkinliği çok iyi kavradın.'] : pct >= 70 ? ['Tamamlandı', 'İyi iş. Yanlışlarını aşağıda gözden geçir.'] : ['Biraz daha pratik', missed.length ? 'Önce yalnızca yanlış yaptığın soruları çöz; %70 ve üstü tamamlanmış sayılır.' : 'Konu anlatımına göz atıp tekrar dene; %70 ve üstü tamamlanmış sayılır.'];
   return (
     <div className="flex flex-col items-center gap-7 text-center pop">
       <Raw html={ring(pct, 150, 12)} />
@@ -1229,10 +1238,11 @@ function Result({ score, done, wrong, endless, act, list, onAgain, onBack, onNex
         </section>
       )}
       <div className="flex flex-wrap justify-center gap-3">
-        <button type="button" onClick={onAgain} className="h-12 px-6 rounded-xl border border-line3 bg-s2 text-soft font-semibold hover:border-lineh inline-flex items-center gap-2"><Raw html={I.refresh(17)} /> Tekrar dene</button>
+        {main && <button ref={mainRef} type="button" data-next onClick={main.go} className="h-12 px-6 rounded-xl bg-acc text-onacc font-bold inline-flex items-center gap-2"><Raw html={I.refresh(17)} /> {main.label}</button>}
+        {!act.redo && <button type="button" onClick={onAgain} className="h-12 px-6 rounded-xl border border-line3 bg-s2 text-soft font-semibold hover:border-lineh inline-flex items-center gap-2">{!main && <Raw html={I.refresh(17)} />} {main ? 'Baştan dene' : 'Tekrar dene'}</button>}
         {act.type === 'endless' && <button type="button" onClick={() => onNext({ ...act, blitz: true })} className="h-12 px-6 rounded-xl border border-line3 bg-s2 text-soft font-semibold hover:border-lineh inline-flex items-center gap-2"><Raw html={I.clock(17)} /> 60 saniye meydan okuma</button>}
         <button type="button" onClick={onBack} className="h-12 px-6 rounded-xl border border-line3 bg-s2 text-soft font-semibold hover:border-lineh">Etkinliklere dön</button>
-        {next && <button ref={nextRef} type="button" data-next onClick={() => onNext(next)} className="h-12 px-6 rounded-xl bg-acc text-onacc font-bold inline-flex items-center gap-2">Sıradaki: {next.title} <Raw html={I.arrow()} /></button>}
+        {next && <button ref={main ? undefined : mainRef} type="button" data-next={main ? undefined : ''} onClick={() => onNext(next)} className={`h-12 px-6 rounded-xl font-bold inline-flex items-center gap-2 ${main ? 'border border-line3 bg-s2 text-soft hover:border-lineh' : 'bg-acc text-onacc'}`}>Sıradaki: {next.title} <Raw html={I.arrow()} /></button>}
       </div>
       {wrong.length > 0 && (
         <section className="w-full flex flex-col gap-3">

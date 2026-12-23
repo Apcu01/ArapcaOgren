@@ -103,22 +103,15 @@ export default function Flashcards({ list, items, opts, study }: ModeProps) {
       </div>
       <div className="w-full h-1.5 rounded-full bg-track overflow-hidden"><div className="h-full bg-acc transition-all" style={{ width: (i / deck.length) * 100 + '%' }} /></div>
 
-      <div className={`flip w-full max-w-[760px] ${flipped ? 'is-flipped' : ''} transition-transform duration-200 ${anim === 'right' ? 'translate-x-10 opacity-0' : anim === 'left' ? '-translate-x-10 opacity-0' : ''}`}
+      <div className={`flip relative w-full max-w-[760px] ${flipped ? 'is-flipped' : ''} transition-transform duration-200 ${anim === 'right' ? 'translate-x-10 opacity-0' : anim === 'left' ? '-translate-x-10 opacity-0' : ''}`}
         onTouchStart={onStart} onTouchEnd={onEnd}>
         <div className="flip-inner">
           {(['front', 'back'] as const).map((f) => {
             const side = f === 'front' ? card.front : back;
             return (
-              <div key={f} role="button" tabIndex={f === 'front' ? 0 : -1} aria-label={flipped ? 'Kartı çevir: ön yüz' : 'Kartı çevir: arka yüz'}
-                onClick={(e) => { if (!(e.target as HTMLElement).closest('button')) setFlipped(!flipped); }}
-                onKeyDown={(e) => { if (e.key === 'Enter') setFlipped(!flipped); }}
-                className={`flip-face ${f === 'back' ? 'flip-back' : 'relative'} min-h-[320px] sm:min-h-[380px] p-8 rounded-[24px] bg-s4 border border-line3 shadow-xl flex items-center justify-center text-center cursor-pointer select-none`}>
+              <div key={f} aria-hidden={(f === 'back') !== flipped}
+                className={`flip-face ${f === 'back' ? 'flip-back' : 'relative'} min-h-[320px] sm:min-h-[380px] p-8 rounded-[24px] bg-s4 border border-line3 shadow-xl flex items-center justify-center text-center select-none`}>
                 <span className="absolute top-4 left-5 text-xs font-bold tracking-[.1em] uppercase text-lab">{side === 'ar' ? 'Arapça' : 'Türkçe'}</span>
-                <span className="absolute top-2.5 right-3 flex gap-1">
-                  <button type="button" onClick={() => speak(card.item.ar)} aria-label="Sesli dinle" className="w-10 h-10 rounded-full text-mute hover:text-ink flex items-center justify-center"><Raw html={I.speaker(18)} /></button>
-                  <button type="button" onClick={() => study.star(list.items.find((x) => x.id === card.item.id) ?? card.item)} aria-pressed={starred} aria-label={starred ? 'Yıldızı kaldır' : 'Yıldızla'}
-                    className={`w-10 h-10 rounded-full flex items-center justify-center ${starred ? 'text-acct' : 'text-mute hover:text-ink'}`}><Raw html={starred ? I.starFill(18) : I.star(18)} /></button>
-                </span>
                 <span className="flex flex-col items-center gap-3">
                   <Face item={card.item} side={side} size="lg" />
                   {side === 'tr' && card.item.note && <span className="text-sm text-mute">{card.item.note}</span>}
@@ -127,6 +120,13 @@ export default function Flashcards({ list, items, opts, study }: ModeProps) {
             );
           })}
         </div>
+        {/* Çevirme düğmesi kartın üstünü kaplar; dinle ve yıldız onun üstünde ayrı düğmelerdir (iç içe düğme olmaz) */}
+        <button type="button" onClick={() => setFlipped(!flipped)} aria-label={flipped ? 'Kartı çevir: ön yüz' : 'Kartı çevir: arka yüz'} className="absolute inset-0 z-1 rounded-[24px]" />
+        <span className="absolute z-2 top-2.5 right-3 flex gap-1">
+          <button type="button" onClick={() => speak(card.item.ar)} aria-label="Kelimeyi dinle" className="w-11 h-11 rounded-full text-mute hover:text-ink flex items-center justify-center"><Raw html={I.speaker(18)} /></button>
+          <button type="button" onClick={() => study.star(list.items.find((x) => x.id === card.item.id) ?? card.item)} aria-pressed={starred} aria-label={starred ? 'Yıldızı kaldır' : 'Yıldızla'}
+            className={`w-11 h-11 rounded-full flex items-center justify-center ${starred ? 'text-acct' : 'text-mute hover:text-ink'}`}><Raw html={starred ? I.starFill(18) : I.star(18)} /></button>
+        </span>
       </div>
       <p className="m-0 text-xs text-faint text-center">Çevirmek için karta dokun ya da boşluk tuşuna bas.{track ? ' Sağa kaydır: biliyorum, sola: öğreniyorum.' : ''}</p>
 

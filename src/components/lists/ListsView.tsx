@@ -47,7 +47,6 @@ export default function ListsView() {
     <div className="max-w-[1000px] mx-auto px-4 sm:px-6 pt-10 pb-20 flex flex-col gap-8">
       <div className="flex flex-wrap gap-4 items-end justify-between">
         <div className="flex flex-col gap-2">
-          <span className="text-[13px] font-semibold tracking-[.12em] uppercase text-lab">Kelime çalışması</span>
           <h1 className="m-0 text-[34px] sm:text-[42px] leading-tight font-bold tracking-tight">Listelerim</h1>
           <p className="m-0 text-mute max-w-[560px] leading-relaxed">Kendi kelime listeni oluştur; kartlarla, adım adım öğrenerek, testlerle ve oyunlarla çalış. Listelerini klasörlere ayırıp etiketleyebilirsin.</p>
         </div>

@@ -40,6 +40,7 @@ export default function VerbHubPage() {
         <p className="m-0 text-lg text-mute max-w-[680px] leading-relaxed">Fiili yaz; geçmiş, şimdiki zaman ve emir çekimlerini bütün kişilerde, harekeli ve okunuşlu gör. “Yektubûne” gibi çekimli bir biçim yazarsan hangi fiilin hangi kişisi olduğunu bulur.</p>
       </div>
       <VerbSearch rows={rows} />
+      <p className="-mt-5 m-0 text-[17px] text-soft">Bir fiilin 24 sigasını tek tabloda mı görmek istiyorsun? <Link href="/fiil-cekimi/emsile" className="font-semibold">Emsile tablosu</Link></p>
       <section aria-labelledby="sik" className="flex flex-col gap-4">
         <h2 id="sik" className="m-0 text-[24px] font-bold tracking-tight">En çok aranan fiiller</h2>
         <ul className={grid}>{POPULAR.flatMap((s) => verbBySlug(s) ?? []).map(item)}</ul>

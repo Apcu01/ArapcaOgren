@@ -7,6 +7,7 @@ import { useApp } from './AppProvider';
 import { I, Raw } from './icons';
 import { outboxSize } from '@/lib/outbox';
 import { preloadPlayer } from './LazyPlayer';
+import { useDialog } from '@/lib/use-dialog';
 
 export const OPEN_OFFLINE = 'arb:offline';
 type Plan = { pages: string[]; audio: { urls: string[]; bytes: number }; narration: { urls: string[]; bytes: number }; lists: { urls: string[]; count: number } };
@@ -68,15 +69,12 @@ export function OfflineDialog() {
   }, []);
   useEffect(() => {
     if (!open) return;
-    dlg.current?.focus();
     setSw(!!navigator.serviceWorker?.controller);
     try { setDoneAt(localStorage.getItem(DONE_KEY)); } catch { /* yok */ }
     measure();
     fetch('/api/offline-urls', { cache: 'no-store' }).then((r) => r.json()).then(setPlan).catch(() => setPlan(null));
-    const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && !prog) setOpen(false); };
-    document.addEventListener('keydown', k);
-    return () => document.removeEventListener('keydown', k);
   }, [open, measure, prog, user]);
+  useDialog(dlg, open, () => { if (!prog) setOpen(false); });
 
   async function download() {
     if (!plan) return;

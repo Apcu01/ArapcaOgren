@@ -1,6 +1,6 @@
 'use client';
 
-/* Blast: aşağıdaki kelimenin karşılığını taşıyan göktaşını, yere düşmeden vur.
+/* Göktaşı oyunu (adresi ve kaydı blast): aşağıdaki kelimenin karşılığını taşıyan göktaşını, yere düşmeden vur.
    Yanlış göktaşı ya da kaçırılan doğru göktaşı bir can götürür; her 5 doğruda hız artar */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Ar } from '../../AppProvider';
@@ -126,7 +126,7 @@ export default function Blast({ list, items, opts, study }: ModeProps) {
     return (
       <div className="pop flex flex-col items-center text-center gap-4 py-12">
         <span className="w-16 h-16 rounded-2xl bg-chip border border-line3 text-acct flex items-center justify-center"><Raw html={I.rocket(30)} /></span>
-        <h1 className="m-0 text-[30px] font-bold">Blast</h1>
+        <h1 className="m-0 text-[30px] font-bold">Göktaşı</h1>
         <p className="m-0 text-mute max-w-[460px] leading-relaxed">Aşağıda bir kelime görünür. Karşılığını taşıyan göktaşına dokunup vur, yere düşmesine izin verme. Yanlış göktaşı ya da kaçırılan doğru cevap bir can götürür. {LIVES} canın var.</p>
         {list.best.blast != null && <span className="text-sm text-soft">En iyi puanın: {list.best.blast}</span>}
         <button type="button" onClick={start} className="mt-2 h-12 px-7 rounded-xl bg-acc text-onacc font-bold">Oyunu başlat</button>

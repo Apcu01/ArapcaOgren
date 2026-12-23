@@ -9,7 +9,7 @@ import QrCode from './QrCode';
 import ReportView from './ReportView';
 import { music, sfx, unlock } from './sound';
 import type { LiveReport } from '@/lib/live-report';
-import { hostKeyOf, OPTS, OptText, post, Prompt, Ring, Shape, store, useCountdown, usePoll } from './shared';
+import { Bare, hostKeyOf, OPTS, OptText, post, Prompt, RIGHT_BG, Ring, Shape, store, useCountdown, usePoll } from './shared';
 
 type HostState = {
   v: number; code: string; title: string; round: number; phase: 'lobby' | 'question' | 'reveal' | 'board' | 'end'; q: number; total: number; seconds: number; remaining: number;
@@ -68,12 +68,15 @@ function Host({ code, hostKey }: { code: string; hostKey: string }) {
 
   const bar = (
     <div className="flex flex-wrap items-center justify-between gap-3">
+      {s.phase !== 'end' && <Bare />}
       <div className="flex flex-col min-w-0">
-        <span className="text-[13px] font-semibold tracking-[.12em] uppercase text-lab">Canlı yarışma · PIN {code}</span>
+        {/* Bekleme ekranında PIN zaten ortada büyük yazıyor */}
+        {s.phase !== 'lobby' && <span className="text-lg text-soft">PIN <b className="text-2xl text-ink tracking-[.06em] tabular-nums">{code.slice(0, 3)} {code.slice(3)}</b></span>}
         <span className="text-lg font-bold truncate">{s.title}</span>
       </div>
-      <div className="flex items-center gap-2">
-        <span className="text-sm text-mute">{s.players.length} kişi</span>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-lg font-semibold text-soft mr-1">{s.players.length} kişi</span>
+        <FullScreen />
         <button type="button" onClick={() => audio.set('sfx', !audio.sfx)} aria-pressed={audio.sfx} title="Ses efektleri" className={`h-10 px-3 rounded-xl border text-sm font-semibold inline-flex items-center gap-1.5 ${audio.sfx ? 'border-line3 bg-s2 text-soft hover:text-ink' : 'border-line3 text-faint line-through'}`}><Raw html={I.speaker(15)} /> Ses</button>
         <button type="button" onClick={() => audio.set('music', !audio.music)} aria-pressed={audio.music} title="Müzik" className={`h-10 px-3 rounded-xl border text-sm font-semibold ${audio.music ? 'border-line3 bg-s2 text-soft hover:text-ink' : 'border-line3 text-faint line-through'}`}>Müzik</button>
         {s.phase !== 'lobby' && s.phase !== 'end' && <button type="button" onClick={() => setQr(true)} className="h-10 px-4 rounded-xl border border-line3 bg-s2 text-soft text-sm font-semibold hover:text-ink">Katılma karekodu</button>}
@@ -191,33 +194,52 @@ function Host({ code, hostKey }: { code: string; hostKey: string }) {
       {bar}
       {qrDialog}
       <div className="flex items-center justify-between gap-4">
-        <span className="text-lg font-semibold text-soft">Soru {s.q + 1} / {s.total}</span>
-        {reveal ? <span className="text-lg font-semibold text-soft">{s.answered} / {s.players.length} cevap</span> : <Ring left={left} total={s.seconds} />}
+        <span className="text-xl sm:text-2xl font-bold text-soft">Soru {s.q + 1} / {s.total}</span>
+        {reveal ? <span className="text-xl sm:text-2xl font-bold text-soft">{s.answered} / {s.players.length} cevap</span> : <Ring left={left} total={s.seconds} size={104} />}
         {reveal
           ? <button type="button" disabled={busy} onClick={() => act('next')} className="h-12 px-6 rounded-xl bg-acc text-onacc font-bold">{s.q + 1 >= s.total ? 'Sonuçlar' : 'Sıralama'}</button>
-          : <span className="flex items-center gap-3"><span className="text-lg font-semibold">{s.answered} / {s.players.length}</span><button type="button" disabled={busy} onClick={() => act('skip')} className="h-11 px-4 rounded-xl border border-line3 bg-s2 text-soft text-sm font-semibold hover:text-ink">Süreyi bitir</button></span>}
+          : <span className="flex items-center gap-3"><span className="text-xl sm:text-2xl font-bold" aria-label={`${s.players.length} kişiden ${s.answered} cevap`}>{s.answered} / {s.players.length}</span><button type="button" disabled={busy} onClick={() => act('skip')} className="h-11 px-4 rounded-xl border border-line3 bg-s2 text-soft text-sm font-semibold hover:text-ink">Süreyi bitir</button></span>}
       </div>
       <section className="flex flex-col items-center gap-3 py-8 px-4 rounded-[28px] bg-s4 border border-line3 min-h-[200px] justify-center">
-        <span className="text-sm text-lab font-semibold">{q.side === 'ar' ? 'Anlamı ne?' : 'Arapçası hangisi?'}</span>
+        <span className="text-xl sm:text-2xl text-lab font-bold">{q.side === 'ar' ? 'Anlamı ne?' : 'Arapçası hangisi?'}</span>
         <span className="flex items-center gap-4">
           <Prompt text={q.prompt} tl={q.promptTl} side={q.side} />
-          {q.side === 'ar' && <button type="button" onClick={() => speak(q.say)} aria-label="Sesli dinle" className="w-12 h-12 rounded-full bg-chip border border-line3 text-acct flex items-center justify-center hover:text-ink"><Raw html={I.speaker(20)} /></button>}
+          {q.side === 'ar' && <button type="button" onClick={() => speak(q.say)} aria-label="Soruyu dinle" className="w-12 h-12 rounded-full bg-chip border border-line3 text-acct flex items-center justify-center hover:text-ink"><Raw html={I.speaker(20)} /></button>}
         </span>
       </section>
       <div className="grid gap-3 grid-cols-1 sm:grid-cols-2">
         {q.options.map((o, i) => {
           const right = reveal && q.correct === i;
           return (
-            <div key={i} className={`relative flex items-center gap-4 min-h-[88px] px-5 py-3 rounded-2xl text-white transition-opacity ${reveal && !right ? 'opacity-35' : ''}`} style={{ background: OPTS[i].bg }}>
-              <Shape i={i} size={30} />
-              <span className="flex-1"><OptText text={o} big /></span>
-              {reveal && <span className="flex items-center gap-2 text-lg font-bold">{right && <Raw html={I.check(22)} />}{s.counts?.[i] ?? 0}</span>}
-              {reveal && <span className="absolute left-0 bottom-0 h-1.5 rounded-bl-2xl bg-white/70" style={{ width: `${((s.counts?.[i] ?? 0) / max) * 100}%` }} />}
+            // Cevap açılınca doğru şık hep yeşil, ötekiler renksiz: şıkkın kendi rengi kırmızıysa doğru cevap yanlış gibi görünüyordu
+            <div key={i} className={`relative overflow-hidden flex items-center gap-4 min-h-[88px] px-5 py-3 rounded-2xl border-2 ${!reveal || right ? 'text-white border-transparent' : 'bg-s3 border-line2 text-mute'}`} style={!reveal || right ? { background: right ? RIGHT_BG : OPTS[i].bg } : undefined}>
+              {right ? <span className="w-[30px] shrink-0 flex justify-center"><Raw html={I.check(30)} /></span> : <Shape i={i} size={30} fill={reveal ? 'rgb(var(--c-faint))' : undefined} />}
+              <span className="flex-1 min-w-0"><OptText text={o} big />{right && <span className="sr-only"> (doğru cevap)</span>}</span>
+              {reveal && <span className="text-2xl font-bold tabular-nums" aria-label={`${s.counts?.[i] ?? 0} kişi seçti`}>{s.counts?.[i] ?? 0}</span>}
+              {reveal && <span className={`absolute left-0 bottom-0 h-2 ${right ? 'bg-white/80' : 'bg-line3'}`} style={{ width: `${((s.counts?.[i] ?? 0) / max) * 100}%` }} aria-hidden="true" />}
             </div>
           );
         })}
       </div>
     </div>
+  );
+}
+
+/** Tahtaya yansıtırken tarayıcı çubukları da gizlensin. Desteklemeyen tarayıcıda (iPhone) düğme çıkmaz */
+function FullScreen() {
+  const [can, setCan] = useState(false);
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    setCan(!!document.fullscreenEnabled);
+    const h = () => setOn(!!document.fullscreenElement);
+    h();
+    document.addEventListener('fullscreenchange', h);
+    return () => document.removeEventListener('fullscreenchange', h);
+  }, []);
+  if (!can) return null;
+  return (
+    <button type="button" onClick={() => { void (on ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => null); }}
+      className="h-10 px-3 rounded-xl border border-line3 bg-s2 text-soft text-sm font-semibold hover:text-ink">{on ? 'Tam ekrandan çık' : 'Tam ekran'}</button>
   );
 }
 

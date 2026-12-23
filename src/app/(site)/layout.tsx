@@ -1,6 +1,5 @@
-import Header, { Footer } from '@/components/Header';
+import Header, { Footer, Tabs } from '@/components/Header';
 import Shortcuts from '@/components/Shortcuts';
-import Tour from '@/components/Tour';
 import SignupNudge from '@/components/SignupNudge';
 import { BadgeWatcher } from '@/components/Badges';
 import { OfflineBanner, OfflineDialog } from '@/components/Offline';
@@ -15,10 +14,10 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <Header news={news} />
       <main id="app" className="flex-1">{children}</main>
       <Footer />
+      <Tabs news={news} />
       <Shortcuts />
       <BadgeWatcher />
       <OfflineDialog />
-      <Tour />
       <SignupNudge />
     </>
   );

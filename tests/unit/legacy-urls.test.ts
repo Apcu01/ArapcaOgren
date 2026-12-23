@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 import { describe, expect, it } from 'vitest';
-import { legacyTarget } from '@/lib/legacy-urls';
+import { GONE, legacyTarget } from '@/lib/legacy-urls';
 import { proxy } from '@/proxy';
 
 describe('eski sitenin adresleri', () => {
@@ -16,14 +16,14 @@ describe('eski sitenin adresleri', () => {
     expect(legacyTarget('/arapca-hikaye-ve-turkce-tercume.html')).toBe('/okuma');
   });
   it('Arapça harfli ve konusu bulunamayan adresler', () => {
-    expect(legacyTarget('/arap-alfabesi-%D8%A7%D9%84%D8%AD%D8%B1%D9%88%D9%81-%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9.html')).toBe('/rehber/arap-alfabesi');
-    expect(legacyTarget('/amerikalin-kizin-soyledigi-arapca-sarki.html')).toBe('/');
-    expect(legacyTarget('/%ZZ.html')).toBe('/');
+    expect(legacyTarget('/arap-alfabesi-%D8%A7%D9%84%D8%AD%D8%B1%D9%88%D9%81-%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9.html')).toBe('/alfabe');
+    expect(legacyTarget('/amerikalin-kizin-soyledigi-arapca-sarki.html')).toBe(GONE);
+    expect(legacyTarget('/%ZZ.html')).toBe(GONE);
   });
   it('eski bölümler', () => {
     expect(legacyTarget('/etiket/arapca-sayilar')).toBe('/rehber/arapca-sayilar');
-    expect(legacyTarget('/videolar')).toBe('/');
-    expect(legacyTarget('/kolay-arapca')).toBe('/');
+    expect(legacyTarget('/videolar')).toBe(GONE);
+    expect(legacyTarget('/kolay-arapca')).toBe(GONE);
   });
   it('arama motoru doğrulama dosyaları yönlenmez', () => {
     expect(legacyTarget('/yandex_fb151395a5b58fa8.html')).toBeNull();
@@ -36,6 +36,14 @@ describe('eski sitenin adresleri', () => {
     const res = proxy(new NextRequest('https://arapcaogren.com/arapca-dersi-9-ism-i-fail-arapca-ogreniyorum.html'));
     expect(res.status).toBe(301);
     expect(res.headers.get('location')).toBe('https://arapcaogren.com/konu/ism-i-fail');
+  });
+});
+
+describe('kaldırılan adresler', () => {
+  it('konusu tutmayan eski adres ve eski forum 410 döner, ana sayfaya yönlenmez', () => {
+    for (const p of ['/arabic', '/arabic/index.php', '/videolar/arapca-sarki', '/sayfalar/gizlilik-politikasi', '/2016/05/yazi', '/eski-yazi.html'])
+      expect(proxy(new NextRequest('https://arapcaogren.com' + p)).status, p).toBe(410);
+    for (const p of ['/', '/alfabe', '/alistir']) expect(proxy(new NextRequest('https://arapcaogren.com' + p)).status, p).toBe(200);
   });
 });
 

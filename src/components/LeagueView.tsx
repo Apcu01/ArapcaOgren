@@ -45,8 +45,7 @@ export default function LeagueView() {
   return (
     <div className="max-w-[900px] mx-auto px-4 sm:px-6 pt-10 pb-20 flex flex-col gap-8">
       <div className="flex flex-col gap-3">
-        <span className="text-[13px] font-semibold tracking-[.12em] uppercase text-lab">Haftalık lig</span>
-        <h1 className="m-0 text-[36px] sm:text-[44px] font-bold tracking-tight leading-tight inline-flex items-center gap-3"><Raw html={I.trophy(36)} /> Bu haftanın sıralaması</h1>
+        <h1 className="m-0 text-[36px] sm:text-[44px] font-bold tracking-tight leading-tight inline-flex items-center gap-3"><Raw html={I.trophy(36)} /> Haftalık lig</h1>
         <p className="m-0 text-mute text-lg max-w-[680px]">Ders okudukça, etkinlik bitirdikçe ve listelerini çalıştıkça puan kazanırsın. Lig her pazartesi sıfırlanır. Sınıfındaysan sınıf sayfasında yalnızca sınıf arkadaşlarınla olan sıralamayı da görürsün.</p>
       </div>
 

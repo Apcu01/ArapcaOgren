@@ -15,6 +15,7 @@ import { I, Raw } from './icons';
 import ArKeyboard from './ArKeyboard';
 import Player, { usePreloadPlayer } from './LazyPlayer';
 import type { PTopic } from './Player';
+import { smooth } from '@/lib/scroll';
 
 /* ---------- Sunucudan gelen biçimler ---------- */
 type Edit = { op: 'sub' | 'ins' | 'del'; at: number; typed: string; right: string; g: SpellGroupId };
@@ -215,7 +216,7 @@ export default function WritingView() {
     setSel(null);
     metric('writing_check');
     record(r.data.tokens.filter((t) => t.status === 'error'));
-    requestAnimationFrame(() => document.getElementById('yazim-sonuc')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    requestAnimationFrame(() => document.getElementById('yazim-sonuc')?.scrollIntoView({ behavior: smooth(), block: 'start' }));
   };
   /** Düzeltmeleri metne uygular: kontrol edilen metin değişmediyse yerlerinden, değiştiyse aynı yazılan kelimelerin hepsine */
   const applyFixes = (list: Tok[]) => {
@@ -249,7 +250,7 @@ export default function WritingView() {
     if (r.status === 401 && r.data.needLogin) { setReview({ status: 'login' }); return; }
     if (!r.ok) { setReview({ status: 'error', err: r.data.error || 'Değerlendirme alınamadı.' }); return; }
     setReview({ status: 'done', data: r.data.review, for: text });
-    requestAnimationFrame(() => document.getElementById('yazi-degerlendirme')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    requestAnimationFrame(() => document.getElementById('yazi-degerlendirme')?.scrollIntoView({ behavior: smooth(), block: 'start' }));
   };
 
   /* ---------- "Doğru harfi seç" alıştırması ---------- */
@@ -297,7 +298,7 @@ export default function WritingView() {
           if (t.start > pos) out.push(<span key={'s' + i}>{checked.text.slice(pos, t.start)}</span>);
           const live = (t.status === 'error' || t.status === 'maybe') && !dismissed.has(t.text);
           out.push(live
-            ? <button key={i} type="button" onClick={() => { setSel(t.text); document.getElementById('hata-' + i)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }} className={`ar bg-transparent p-0 border-0 ${statusCls[t.status]} ${sel === t.text ? 'bg-chip rounded-md' : ''}`}>{t.text}</button>
+            ? <button key={i} type="button" onClick={() => { setSel(t.text); document.getElementById('hata-' + i)?.scrollIntoView({ behavior: smooth(), block: 'center' }); }} className={`ar bg-transparent p-0 border-0 ${statusCls[t.status]} ${sel === t.text ? 'bg-chip rounded-md' : ''}`}>{t.text}</button>
             : <span key={i} className={t.status === 'unknown' ? statusCls.unknown : ''} title={t.status === 'unknown' ? 'Sözlükte yok, kontrol edilemedi' : undefined}>{t.text}</span>);
           pos = t.end;
         });
@@ -310,7 +311,6 @@ export default function WritingView() {
   return (
     <div className="max-w-[1100px] mx-auto px-4 sm:px-6 pt-10 pb-20 flex flex-col gap-8">
       <div className="flex flex-col gap-3 max-w-[780px]">
-        <span className="text-[13px] font-semibold tracking-[.12em] uppercase text-lab">Yazma çalışması</span>
         <h1 className="m-0 text-[34px] sm:text-[44px] font-bold tracking-tight leading-tight">Yazı atölyesi</h1>
         <p className="m-0 text-mute text-lg leading-relaxed">
           Bir konu seç ve sınavdaki gibi Arapça yaz. Yazım denetimi, Türkçede aynı okunan harfleri karıştırdığın yerleri bulur:
@@ -462,7 +462,7 @@ export default function WritingView() {
                         </div>
                         {f.word.tr && (
                           <div className="flex items-center gap-3 flex-wrap text-sm">
-                            <button type="button" onClick={() => speak(f.word.ar)} aria-label="Dinle" className="w-9 h-9 rounded-lg bg-s3 border border-line2 inline-flex items-center justify-center text-soft hover:text-ink"><Raw html={I.speaker(16)} /></button>
+                            <button type="button" onClick={() => speak(f.word.ar)} aria-label={`${f.word.tr}: dinle`} className="w-9 h-9 rounded-lg bg-s3 border border-line2 inline-flex items-center justify-center text-soft hover:text-ink"><Raw html={I.speaker(16)} /></button>
                             <Raw html={tx.ar(f.word.ar, 'text-[22px] text-ink')} />
                             <span className="text-soft">"{f.word.tr}"</span>
                           </div>

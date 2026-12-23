@@ -2,7 +2,7 @@ import 'server-only';
 import { randomInt } from 'node:crypto';
 import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import { db, schema } from '@/db';
-import { CLASS_LIMITS, CODE_CHARS, type ClassDetail, type ClassSummary, type ClassTask, type TaskKind, type TaskStatus } from './class-shared';
+import { CLASS_LIMITS, CODE_CHARS, type ClassDetail, type ClassSummary, type ClassTask, type OpenTasks, type TaskKind, type TaskStatus } from './class-shared';
 import { leagueName } from './league';
 import { countLists, createList, setShare } from './lists';
 import { readyList } from './ready-lists';
@@ -10,7 +10,7 @@ import { LISTS_MAX } from './study';
 import { readyWords } from './words';
 import { READING_TOPIC } from './readings';
 import { getReading } from './reading-store';
-import { actsOf } from './text';
+import { actsOf, dayKey } from './text';
 import { getTopics } from './topics';
 
 const C = schema.classes, M = schema.classMembers, T = schema.classTasks, P = schema.classPosts;
@@ -124,11 +124,27 @@ async function statuses(tasks: (typeof T.$inferSelect)[], users: number[], owner
         const total = Number(c?.total || 0), learned = Number(c?.learned || 0);
         st[u] = { pct: total ? Math.round((learned / total) * 100) : 0, done: total > 0 && learned === total, started: !!c && Number(c.tried) > 0 };
         const src = sources.find((x) => String(x.id) === t.ref);
-        hr[u] = c ? `/listelerim/${c.id}` : src?.token ? `/liste/${src.token}` : null;
+        hr[u] = c ? `/listelerim/${c.id}` : src?.token ? `/liste/${src.token}?odev=1` : null;
       }
     }
   }
   return { out, hrefs };
+}
+
+/** Öğrencinin bitirmediği ve süresi geçmemiş ödevler, sınıf sınıf (ana sayfada hatırlatılır) */
+export async function openTasks(userId: number): Promise<OpenTasks[]> {
+  const today = dayKey(new Date());
+  const rows = await db.select({ task: T, name: C.name, ownerId: C.ownerId }).from(M)
+    .innerJoin(C, eq(C.id, M.classId)).innerJoin(T, eq(T.classId, C.id)).where(eq(M.userId, userId));
+  const live = rows.filter((r) => !r.task.due || r.task.due >= today);
+  const out: OpenTasks[] = [];
+  for (const id of new Set(live.map((r) => r.task.classId))) {
+    const mine = live.filter((r) => r.task.classId === id);
+    const st = (await statuses(mine.map((r) => r.task), [userId], mine[0].ownerId)).out;
+    const open = mine.filter((r) => !st.get(r.task.id)?.[userId]?.done);
+    if (open.length) out.push({ id, name: mine[0].name, n: open.length, due: open.map((r) => r.task.due).filter((d): d is string => !!d).sort()[0] ?? null });
+  }
+  return out.sort((a, b) => (a.due ?? '9').localeCompare(b.due ?? '9')).slice(0, 3);
 }
 
 /** Hatırlatmalar için: verilen öğrenciler bu ödevi bitirdi mi */

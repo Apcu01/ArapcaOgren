@@ -78,7 +78,7 @@ export default function ClassView({ id, topics, readings, ready }: { id: number;
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="odevler" className="m-0 text-[24px] font-bold">Ödevler</h2>
           {c.isOwner && c.tasks.length > 0 && c.members.length > 0 && (
-            <button type="button" onClick={() => downloadReport(c)} className="h-10 px-4 rounded-xl border border-line3 bg-s2 text-soft text-sm font-semibold inline-flex items-center gap-2 hover:text-ink hover:border-lineh"><Raw html={I.down(15)} /> Ödev raporunu Excel'e indir</button>
+            <button type="button" onClick={() => downloadReport(c)} className="h-10 px-4 rounded-xl border border-line3 bg-s2 text-soft text-sm font-semibold inline-flex items-center gap-2 hover:text-ink hover:border-lineh"><Raw html={I.download(15)} /> Ödev raporunu Excel'e indir</button>
           )}
         </div>
         {c.isOwner && <NewTask topics={topics} readings={readings} ready={ready} onAdd={(body) => act({ action: 'task', ...body }, 'Ödev verildi.')} />}
@@ -287,7 +287,7 @@ function TaskCard({ t, c, onDelete }: { t: ClassTask; c: ClassDetail; onDelete: 
           <div className="flex flex-wrap items-center gap-3 text-sm">
             <span className="text-mute">Tamamlayan: <b className="text-okt">{sum.done}</b> / {c.members.length}</span>
             <span className="text-mute">Devam eden: <b className="text-prog">{sum.started}</b></span>
-            {c.members.length > 0 && <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="ml-auto text-sm font-semibold text-acct">{open ? 'Gizle' : 'Öğrenci öğrenci gör'}</button>}
+            {c.members.length > 0 && <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="ml-auto text-sm font-semibold text-acct">{open ? 'Gizle' : 'Kim bitirdi?'}</button>}
           </div>
           {open && (
             <ul className="m-0 p-0 list-none flex flex-col gap-1.5">

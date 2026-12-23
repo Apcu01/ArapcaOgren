@@ -8,6 +8,7 @@ import { useApp } from './AppProvider';
 import { I, Raw } from './icons';
 import { jsonFetch } from './lists/useList';
 import { bookByNo, unitLabel, type Book, type BookPage, type ShelfBook } from '@/lib/book-shared';
+import { useDialog } from '@/lib/use-dialog';
 
 // Görsel adresleri: küçük önizleme (360 px), telefon boyu (1200 px) ve tam boyut. Tarayıcı ekrana yeteni srcset'ten seçer.
 const src = (id: number, k?: 'kucuk' | 'orta') => `/api/kitap/sayfa/${id}${k ? '?k=' + k : ''}`;
@@ -69,7 +70,6 @@ export function BookShelf({ books }: { books: ShelfBook[] }) {
     <div className="max-w-[1100px] mx-auto px-4 sm:px-6 pt-8 pb-20 flex flex-col gap-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <span className="text-[13px] font-semibold tracking-[.12em] uppercase text-lab">Kitap</span>
           <h1 className="m-0 text-[28px] sm:text-[36px] leading-tight font-bold">Kitaplar</h1>
           <p className="m-0 text-mute">{books.length ? 'Okumak istediğin kitabı seç.' : 'Henüz sayfa yüklenmedi.'}</p>
         </div>
@@ -178,6 +178,8 @@ function Reader({ book, pages, at, setAt }: { book: Book; pages: BookPage[]; at:
   const p = pages[at];
   // Son sayfa çevirme yönü: yeni sayfa o yandan kayarak gelir
   const [from, setFrom] = useState(0);
+  const box = useRef<HTMLDivElement>(null);
+  useDialog(box);
   const go = useCallback((d: number) => {
     const n = at + d;
     if (n >= 0 && n < pages.length) { setFrom(d); setAt(n); }
@@ -208,7 +210,7 @@ function Reader({ book, pages, at, setAt }: { book: Book; pages: BookPage[]; at:
   const inUnit = pages.filter((x) => x.unit === p.unit);
   const btn = 'h-10 px-3 rounded-xl bg-white/10 text-white text-sm font-semibold inline-flex items-center gap-1.5 hover:bg-white/20 disabled:opacity-30';
   return (
-    <div role="dialog" aria-modal="true" aria-label="Kitap sayfası" className="fixed inset-0 z-50 bg-black/95 flex flex-col">
+    <div ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Kitap sayfası" className="fixed inset-0 z-50 bg-black/95 flex flex-col outline-hidden">
       <div className="flex items-center gap-2 px-3 py-2 text-white">
         {/* Ünite adı kesilmez: dar ekranda iki satıra iner */}
         <span className="flex-1 min-w-0 text-sm leading-tight">{unitLabel(book, p.unit)} <span className="whitespace-nowrap">· {inUnit.indexOf(p) + 1} / {inUnit.length}</span></span>

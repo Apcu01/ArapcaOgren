@@ -69,10 +69,10 @@
   --color-thumb: rgb(var(--c-thumb));
 }
 
-/* Tailwind 3 ile aynı varsayılanlar: renk verilmemiş çerçeveler ve yer tutucu yazılar eskisi gibi */
+/* Tailwind 3 ile aynı varsayılan: renk verilmemiş çerçeveler. Yer tutucu yazılar temanın soluk yazı rengiyle (hazır gri açık temada okunmuyordu) */
 @layer base {
   *, ::after, ::before, ::backdrop, ::file-selector-button { border-color: var(--color-gray-200, currentColor); }
-  input::placeholder, textarea::placeholder { color: var(--color-gray-400); }
+  input::placeholder, textarea::placeholder { color: rgb(var(--c-faint)); opacity: 1; }
 }
 
 /* ---------- Çalışma kâğıdı (/calisma-kagidi): ekranda da kâğıtta da beyaz A4 ---------- */

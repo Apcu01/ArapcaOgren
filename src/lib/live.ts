@@ -4,6 +4,7 @@ import { saveLiveResult } from './live-history';
 import { reviewOf, type LiveReport } from './live-report';
 import { mcQ, pickDir, type Dir, type ListItem } from './study';
 import { shuffle } from './text';
+import { badName } from './clean-name';
 
 /* Canlı yarışma: öğretmen bir ders ya da listeden yarışma açar, öğrenciler PIN ile (hesapsız) katılır.
    Oyunlar sunucu belleğinde tutulur (tek sunucu); sunucu yeniden başlarsa süren yarışmalar biter.
@@ -25,18 +26,21 @@ type Game = {
   round: number; pool: LivePool | null;
   /** Yarışma bir dersten açıldıysa dersin kimliği: öğrencinin yanlışları Hatalarım'da o dersin altında toplanır */
   topicId: string | null;
+  /** Öğretmenin ekranı durumu en son ne zaman sordu (sayfa kapatıldıysa boş yarışma yer tutmasın) */
+  hostAt: number;
 };
 export type LivePool = { words: { ar: string; tl: string; tr: string }[]; count: number; dir: Dir };
 
 // Soru sayısının pratik bir sınırı yok (listedeki kelime sayısı kadar); süre öğretmenin seçimi
-export const LIVE = { maxPlayers: 80, maxGames: 500, idleMs: 3 * 3600_000, nameMax: 20, maxQuestions: 1000, minSeconds: 5, maxSeconds: 300 };
+export const LIVE = { maxPlayers: 80, maxGames: 500, idleMs: 3 * 3600_000, emptyMs: 10 * 60_000, nameMax: 20, maxQuestions: 1000, minSeconds: 5, maxSeconds: 300 };
 
 const g = globalThis as unknown as { __arbLive?: Map<string, Game> };
 const games = (g.__arbLive ??= new Map<string, Game>());
 
 function sweep() {
   const now = Date.now();
-  for (const [code, x] of games) if (now - x.touchedAt > LIVE.idleMs) games.delete(code);
+  // Kimse katılmamış ve öğretmenin sayfası kapanmış yarışma 10 dakika sonra kapanır: boş yarışmalar açılıp bütün yer doldurulamasın
+  for (const [code, x] of games) if (now - x.touchedAt > LIVE.idleMs || (!x.players.size && now - Math.max(x.touchedAt, x.hostAt) > LIVE.emptyMs)) games.delete(code);
 }
 const token = () => randomBytes(12).toString('base64url');
 const bump = (x: Game) => { x.v++; x.touchedAt = Date.now(); };
@@ -60,7 +64,7 @@ export function createGame(title: string, questions: LiveQuestion[], seconds: nu
   let code = '';
   do code = String(randomInt(100000, 1000000)); while (games.has(code));
   const now = Date.now();
-  const game: Game = { code, hostKey: token(), title, seconds, questions, phase: 'lobby', q: -1, startedAt: 0, endsAt: 0, players: new Map(), kicked: new Set(), v: 1, createdAt: now, touchedAt: now, hostUserId, firstAt: 0, endedAt: 0, saved: false, round: 1, pool, topicId };
+  const game: Game = { code, hostKey: token(), title, seconds, questions, phase: 'lobby', q: -1, startedAt: 0, endsAt: 0, players: new Map(), kicked: new Set(), v: 1, createdAt: now, touchedAt: now, hostUserId, firstAt: 0, endedAt: 0, saved: false, round: 1, pool, topicId, hostAt: now };
   games.set(code, game);
   return { code, hostKey: game.hostKey };
 }
@@ -97,6 +101,7 @@ export function join(code: string, rawName: string) {
   if (x.players.size >= LIVE.maxPlayers) return { error: 'Yarışma dolu.' };
   let name = rawName.replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, LIVE.nameMax);
   if (!name) return { error: 'Bir ad yaz.' };
+  if (badName(name)) return { error: 'Bu ad kullanılamaz. Kendi adını yaz.' };
   // Aynı ad varsa sonuna sayı eklenir
   const taken = new Set([...x.players.values()].map((p) => p.name.toLocaleLowerCase('tr')));
   if (taken.has(name.toLocaleLowerCase('tr'))) { let i = 2; while (taken.has(`${name} ${i}`.toLocaleLowerCase('tr'))) i++; name = `${name} ${i}`; }
@@ -207,6 +212,7 @@ const remaining = (x: Game) => (x.phase === 'question' ? Math.max(0, x.endsAt - 
 export function hostView(code: string, key: string) {
   const x = get(code);
   if (!x || x.hostKey !== key) return null;
+  x.hostAt = Date.now();
   const qq = x.questions[x.q];
   const showAnswer = x.phase === 'reveal';
   const rank = ranking(x);

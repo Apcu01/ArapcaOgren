@@ -61,8 +61,7 @@ export default function MistakesView({ topics }: { topics: { id: string; name: s
     <div className="max-w-[1100px] mx-auto px-4 sm:px-6 pt-10 pb-20 flex flex-col gap-8">
       <div className="flex flex-wrap items-end justify-between gap-5">
         <div className="flex flex-col gap-3 max-w-[680px]">
-          <span className="text-[13px] font-semibold tracking-[.12em] uppercase text-lab">Hatalarım</span>
-          <h1 className="m-0 text-[36px] sm:text-[44px] font-bold tracking-tight leading-tight">Yanlışlarından öğren</h1>
+          <h1 className="m-0 text-[36px] sm:text-[44px] font-bold tracking-tight leading-tight">Hatalarım</h1>
           <p className="m-0 text-mute text-lg leading-relaxed">
             Etkinliklerde yanlış yaptığın sorular burada toplanır. Çalışırken doğru cevapladığın soru listeden kendiliğinden düşer.
             {!user && <> İlerlemen gibi bu liste de bu tarayıcıda saklanır; <Link href="/kayit">hesap açarsan</Link> her cihazda seninle olur.</>}

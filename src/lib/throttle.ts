@@ -12,7 +12,7 @@ const store = (g.__arbThrottle ??= new Map());
 export const LIMITS = {
   metrics: { max: 300, windowMs: 60_000 },
   presence: { max: 400, windowMs: 60_000 },
-  events: { max: 1500, windowMs: 60_000 },
+  events: { max: 600, windowMs: 60_000 },
   lookup: { max: 300, windowMs: 60_000 },
   // Yazı atölyesi: yazım denetimi, kelime bankası ve alıştırma kelimeleri
   writing: { max: 200, windowMs: 60_000 },

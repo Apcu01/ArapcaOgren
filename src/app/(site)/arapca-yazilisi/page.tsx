@@ -53,6 +53,11 @@ export default async function SpellingHubPage() {
         </ul>
       </section>
 
+      <Link href="/arapca-yazilisi/dini-ifadeler" className="cat p-5 rounded-2xl bg-s5 border border-transparent text-ink hover:text-ink flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+        <span className="flex-[1_1_260px] flex flex-col gap-1"><b className="text-lg">Dinî ifadelerin Arapça yazılışı</b><span className="text-mute">Maşallah, inşallah, hayırlı cumalar, Allah razı olsun: yazılışı, anlamı ve cevabı</span></span>
+        <span className="font-ar text-[28px] text-acct" lang="ar" dir="rtl">مَا شَاءَ اللّٰهُ</span>
+      </Link>
+
       {groups.map((g) => (
         <section key={g.id} aria-labelledby={g.id} className="gec flex flex-col gap-4">
           <h2 id={g.id} className="m-0 text-[24px] font-bold tracking-tight">{g.title}</h2>
@@ -68,7 +73,7 @@ export default async function SpellingHubPage() {
           <li>Yazı sağdan sola gider ve harfler birbirine bitişir. Yalnızca <span className="ar" lang="ar" dir="rtl">ا د ذ ر ز و</span> harfleri kendinden sonrakine bağlanmaz.</li>
           <li>Kısa ünlüler (e, i, u) harf olarak yazılmaz, <Link href="/rehber/harekeler">harekelerle</Link> gösterilir. Uzun ünlüler ise elif, ye ve vav ile yazılır.</li>
           <li>Arapçada p, ç ve j sesleri yoktur; büyük harf de yoktur.</li>
-          <li>Harfleri tek tek tanımak için <Link href="/rehber/arap-alfabesi">Arap alfabesi</Link> yazısına, bilgisayarda yazmak için <Link href="/alfabe/klavye">Arapça klavye</Link> alıştırmasına bak.</li>
+          <li>Harfleri tek tek tanımak için <Link href="/alfabe">Arap alfabesi</Link> sayfasına, bilgisayarda yazmak için <Link href="/alfabe/klavye">Arapça klavye</Link> alıştırmasına bak.</li>
         </ul>
       </section>
       <FaqList items={FAQ} />

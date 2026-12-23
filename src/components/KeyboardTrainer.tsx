@@ -102,8 +102,7 @@ export default function KeyboardTrainer() {
     <div className="max-w-[1100px] mx-auto px-4 sm:px-6 pt-10 pb-20 flex flex-col gap-8">
       <div className="flex flex-col gap-3 max-w-[760px]">
         <Link href="/alfabe" className="self-start inline-flex items-center gap-2 text-sm text-mute hover:text-ink"><Raw html={I.back()} /> Alfabe</Link>
-        <span className="text-[13px] font-semibold tracking-[.12em] uppercase text-lab">Arapça klavye</span>
-        <h1 className="m-0 text-[34px] sm:text-[42px] font-bold tracking-tight leading-tight">Arapça yazmayı öğren</h1>
+        <h1 className="m-0 text-[34px] sm:text-[42px] font-bold tracking-tight leading-tight">Arapça klavye: yazmayı öğren</h1>
         <p className="m-0 text-mute text-lg leading-relaxed">Standart Arapça (101) klavye düzeninde harflerin yerini adım adım çalış. Bilgisayarına Arapça klavye eklemesen de çalışır: tuşlara Türkçe klavyendeki yerlerinden basarsın. Telefonda tuşlara dokunarak çalışabilirsin.</p>
       </div>
 

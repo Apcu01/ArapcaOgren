@@ -11,7 +11,9 @@ import { I, Raw } from './icons';
 import Player, { usePreloadPlayer } from './LazyPlayer';
 import ShareCard from './ShareCard';
 import ReportButton from './ReportButton';
+import SectionCheck from './SectionCheck';
 import { ListenCard, NowPlaying, SectionListen, useLessonAudio, type LessonAudio, type NarrIds } from './LessonAudio';
+import { smooth } from '@/lib/scroll';
 
 type Nav = { id: string; name: string } | null;
 
@@ -58,7 +60,8 @@ export default function TopicView({ topic: t, prev, next, narr, h1 = t.name, ter
   const tried = list.map((a) => actState(t.id, a.id)).filter((x): x is NonNullable<typeof x> => !!x);
   const avgScore = tried.length ? tried.reduce((n, x) => n + x.best, 0) / tried.length : 0;
   const nextAct = list.find((a) => !actState(t.id, a.id)?.done) || null;
-  const mins = list.reduce((n, a) => n + a.mins, 0) + (t.readMins || 10);
+  // Toplam süre (ortanca 40 dk) göz korkutuyor ve bir oturuşta bitirmek gerekmiyor: bölüm başına süre yazılır
+  const perPart = Math.max(2, Math.round((t.readMins || 10) / Math.max(1, t.lesson.length)));
 
   function changeTab(v: 'lesson' | 'acts') {
     setTab(v);
@@ -70,10 +73,10 @@ export default function TopicView({ topic: t, prev, next, narr, h1 = t.name, ter
     if (!st.lesson) track('lesson', { topicId: t.id });
     setLesson(t.id);
     changeTab('acts');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: smooth() });
   }
   function goNext() {
-    if (!st.lesson) { changeTab('lesson'); setTimeout(() => document.getElementById('pane')?.scrollIntoView({ behavior: 'smooth' }), 0); return; }
+    if (!st.lesson) { changeTab('lesson'); setTimeout(() => document.getElementById('pane')?.scrollIntoView({ behavior: smooth() }), 0); return; }
     openAct(nextAct || list[list.length - 1]);
   }
 
@@ -94,7 +97,7 @@ export default function TopicView({ topic: t, prev, next, narr, h1 = t.name, ter
           {terms && <p className="m-0 max-w-[560px] text-[15px] leading-relaxed text-mute2">Dil bilgisindeki adı: <span className="text-soft">{terms.split(/(\S*-\S*)/).map((x, i) => (i % 2 ? <span key={i} className="whitespace-nowrap">{x}</span> : x))}</span></p>}
           {guide && <p className="m-0 max-w-[560px] text-[15px] leading-relaxed text-mute2">Yalnızca kuralı ve tabloyu görmek istersen: <Link href={guide.href} prefetch={false} className="font-semibold">{guide.label} rehberi</Link></p>}
           <div className="flex flex-wrap gap-2.5 mt-1">
-            {[t.level, 'Ders ' + t.n, list.length + ' etkinlik', '~' + mins + ' dk'].map((c) => (
+            {[t.level, 'Ders ' + t.n, `${t.lesson.length} bölüm, bölüm başına ~${perPart} dk`, list.length + ' etkinlik'].map((c) => (
               <span key={c} className="px-3 py-1.5 rounded-full bg-s5 border border-line2 text-[13px] font-semibold text-soft">{c}</span>
             ))}
           </div>
@@ -116,10 +119,10 @@ export default function TopicView({ topic: t, prev, next, narr, h1 = t.name, ter
       <div className="flex flex-wrap gap-7 items-start">
         <section className="flex-[999_1_600px] min-w-0 flex flex-col gap-6">
           <div role="tablist" aria-label="Bölüm" className="grid grid-cols-2 sm:flex gap-1 p-1 rounded-2xl bg-s1 border border-line sm:self-start">
-            <button type="button" role="tab" aria-selected={tab === 'lesson'} onClick={() => changeTab('lesson')} className={`h-11 px-2 sm:px-5 rounded-xl font-bold text-[14px] sm:text-[15px] whitespace-nowrap inline-flex items-center justify-center gap-1.5 sm:gap-2 ${tab === 'lesson' ? 'bg-chip text-ink border border-line3' : 'text-mute hover:text-ink border border-transparent'}`}><Raw html={I.book(17)} /> Konu anlatımı</button>
-            <button type="button" role="tab" aria-selected={tab === 'acts'} onClick={() => changeTab('acts')} className={`h-11 px-2 sm:px-5 rounded-xl font-bold text-[14px] sm:text-[15px] whitespace-nowrap inline-flex items-center justify-center gap-1.5 sm:gap-2 ${tab === 'acts' ? 'bg-chip text-ink border border-line3' : 'text-mute hover:text-ink border border-transparent'}`}>Etkinlikler <span className="text-xs px-2 py-0.5 rounded-full bg-s5 border border-line2 text-soft">{list.length}</span></button>
+            <button type="button" role="tab" id="sekme-konu" aria-controls="pane" aria-selected={tab === 'lesson'} onClick={() => changeTab('lesson')} className={`h-11 px-2 sm:px-5 rounded-xl font-bold text-[14px] sm:text-[15px] whitespace-nowrap inline-flex items-center justify-center gap-1.5 sm:gap-2 ${tab === 'lesson' ? 'bg-chip text-ink border border-line3' : 'text-mute hover:text-ink border border-transparent'}`}><Raw html={I.book(17)} /> Konu anlatımı</button>
+            <button type="button" role="tab" id="sekme-etkinlik" aria-controls="pane" aria-selected={tab === 'acts'} onClick={() => changeTab('acts')} className={`h-11 px-2 sm:px-5 rounded-xl font-bold text-[14px] sm:text-[15px] whitespace-nowrap inline-flex items-center justify-center gap-1.5 sm:gap-2 ${tab === 'acts' ? 'bg-chip text-ink border border-line3' : 'text-mute hover:text-ink border border-transparent'}`}>Etkinlikler <span className="text-xs px-2 py-0.5 rounded-full bg-s5 border border-line2 text-soft">{list.length}</span></button>
           </div>
-          <div id="pane">
+          <div id="pane" role="tabpanel" aria-labelledby={tab === 'lesson' ? 'sekme-konu' : 'sekme-etkinlik'}>
             {tab === 'lesson'
               ? <Lesson t={t} tx={tx} lessonRead={st.lesson} onDone={readDone} la={la} />
               : <Activities t={t} list={list} kind={kind} setKind={setKind} nextId={nextAct?.id} onOpen={openAct} extras={extras} />}
@@ -156,10 +159,11 @@ export default function TopicView({ topic: t, prev, next, narr, h1 = t.name, ter
 /* ---------- Anlatım ---------- */
 function Lesson({ t, tx, lessonRead, onDone, la }: { t: Topic; tx: TextFns; lessonRead: boolean; onDone: () => void; la: LessonAudio }) {
   const rich = (h: string) => tx.rich(h);
+  const pool = useMemo(() => t.lesson.flatMap((s) => s.ex || []), [t.lesson]);
   const example = (e: Example, i: number) => (
     <div key={i} className="flex flex-col gap-2 p-4 sm:p-5 rounded-2xl bg-s1 border border-line">
       <div className="flex items-center justify-between gap-3">
-        <SayBtn text={e.ar} />
+        <SayBtn text={e.ar} name={e.tr} />
         <Raw html={tx.ar(e.ar, 'text-[28px] sm:text-[30px] text-ink text-right flex-1')} />
       </div>
       {e.tl && <div className="tl text-sm text-faint text-right">{e.tl}</div>}
@@ -172,11 +176,11 @@ function Lesson({ t, tx, lessonRead, onDone, la }: { t: Topic; tx: TextFns; less
   );
   const cell = (c: string) => {
     if (c.includes('{{') || /[A-Za-zÇĞİÖŞÜçğıöşü0-9]/.test(c)) return rich(c);
-    if (isAr(c)) return `<span class="inline-flex items-center gap-2">${tx.ar(c)}<button type="button" data-say="${esc(c)}" aria-label="Dinle" class="text-faint hover:text-acct">${I.speaker(15)}</button></span>`;
+    if (isAr(c)) return `<span class="inline-flex items-center gap-2">${tx.ar(c)}<button type="button" data-say="${esc(c)}" aria-label="${esc(c)}: dinle" class="w-9 h-9 -my-1.5 shrink-0 inline-flex items-center justify-center rounded-full text-mute2 hover:text-acct">${I.speaker(16)}</button></span>`;
     return c;
   };
   const table = (tb: NonNullable<Section['table']>) => (
-    <div className="overflow-x-auto rounded-2xl border border-line2 bg-s1">
+    <div tabIndex={0} role="region" aria-label={`Tablo: ${tb.cols.map((c) => c.replace(/<[^>]*>|[{}]/g, '')).filter(Boolean).join(', ')}`} className="focus-ring overflow-x-auto rounded-2xl border border-line2 bg-s1">
       <table className="lt">
         <thead><tr>{tb.cols.map((c, i) => <th key={i} dangerouslySetInnerHTML={{ __html: tx.text(c) }} />)}</tr></thead>
         <tbody>{tb.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j} dangerouslySetInnerHTML={{ __html: cell(c) }} />)}</tr>)}</tbody>
@@ -218,6 +222,7 @@ function Lesson({ t, tx, lessonRead, onDone, la }: { t: Topic; tx: TextFns; less
             {s.ex && s.ex.length > 0 && <div className="grid gap-3 grid-cols-1 md:grid-cols-2">{s.ex.map(example)}</div>}
             {s.cmp && (s.cmp.tr || s.cmp.en) && compare(s.cmp)}
             {(s.tips || []).map(tip)}
+            {s.ex && s.ex.length > 0 && <SectionCheck id={`${t.id}:${i}`} ex={s.ex} pool={pool} no={i + 1} total={t.lesson.length} />}
             <div className="flex justify-end"><ReportButton topicId={t.id} kind="section" label="Bu bölümde hata mı var?" context={{ label: (i + 1) + '. ' + s.h, section: s.h }} /></div>
           </section>
         </div>
@@ -332,7 +337,7 @@ function Words({ t, extras, onOpen }: { t: Topic; extras: ActView[]; onOpen: (a:
             <span className="flex flex-col min-w-0"><span className="text-[15px] text-soft">{w.tr}</span>{w.tl && <span className="tl text-xs text-faint">{w.tl}</span>}</span>
             <span className="flex items-center gap-2">
               <Raw html={tx.ar(w.ar, 'text-[22px] text-ink')} />
-              <button type="button" data-say={w.ar} aria-label={`${w.tr}: dinle`} className="w-8 h-8 inline-flex items-center justify-center rounded-full text-faint hover:text-acct" dangerouslySetInnerHTML={{ __html: I.speaker(15) }} />
+              <button type="button" data-say={w.ar} aria-label={`${w.tr}: dinle`} className="w-10 h-10 -my-1 inline-flex items-center justify-center rounded-full text-mute2 hover:text-acct" dangerouslySetInnerHTML={{ __html: I.speaker(15) }} />
             </span>
           </div>
         ))}

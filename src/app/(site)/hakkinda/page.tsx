@@ -18,7 +18,6 @@ export default async function AboutPage() {
   return (
     <article className="max-w-[760px] mx-auto px-4 sm:px-6 pt-10 pb-20 flex flex-col gap-8">
       <header className="flex flex-col gap-2">
-        <span className="text-[13px] font-semibold tracking-[.12em] uppercase text-lab">Hakkında</span>
         <h1 className="m-0 text-[34px] sm:text-[44px] leading-tight font-bold tracking-tight">{SITE_NAME} nedir?</h1>
         <p className="m-0 text-lg text-mute leading-relaxed">{SITE_NAME}, Türkçe konuşanların Arapçayı Türkçe anlatımla, adım adım ve ücretsiz öğrenmesi için hazırlanmış bir sitedir. Harflerden başlayıp metin okumaya kadar giden bir yol sunar.</p>
       </header>

@@ -1,5 +1,10 @@
 import type { NextConfig } from 'next';
 
+/* Betikler yalnızca siteden, ziyaretçi istatistiğinden (stats.minefox.net) ve Cloudflare ölçümünden yüklenir. 'unsafe-inline' gerekli: sayfalar
+   önceden hazırlanıp önbellekten verildiği için her yanıta özel nonce kullanılamıyor. Geliştirmede React yenilemesi eval ister. */
+const CSP = ["frame-ancestors 'self'", "base-uri 'self'", "object-src 'none'", "form-action 'self' https://accounts.google.com",
+  `script-src 'self' 'unsafe-inline' https://stats.minefox.net https://static.cloudflareinsights.com${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''}`].join('; ');
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Ziyaret edilen sayfalar tarayıcıda 30 sn tutulur: geri dönüşler ve gidip gelmeler sunucuyu beklemez.
@@ -14,7 +19,7 @@ const nextConfig: NextConfig = {
         source: '/:path*',
         headers: [
           { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
-          { key: 'Content-Security-Policy', value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'" },
+          { key: 'Content-Security-Policy', value: CSP },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'Permissions-Policy', value: 'camera=(), geolocation=(), microphone=(self), payment=(), usb=(), browsing-topics=()' },
           { key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups' },
@@ -30,10 +35,8 @@ const nextConfig: NextConfig = {
       { source: '/:page(konu|sozluk|ilerleme|alfabe).html', destination: '/:page', permanent: true },
       // Ünite listelerinin eski adresleri (kitap adı adreslerden çıkarıldı)
       { source: '/hazir-listeler/silsiletul-lisan-:b(1|2)-unite-:u(\\d+)', destination: '/hazir-listeler/seviye-:b-unite-:u', permanent: true },
-      // Alan adının önceki sahibinden kalan ve hâlâ ziyaret alan adresler (Cloudflare kayıtlarında 404 veriyordu)
-      { source: '/arabic', destination: '/', permanent: true },
-      { source: '/arabic/:path*', destination: '/', permanent: true },
-      { source: '/sayfalar/gizlilik-politikasi', destination: '/gizlilik', permanent: true }
+      // Alfabe yazısı alfabe sayfasıyla birleşti
+      { source: '/rehber/arap-alfabesi', destination: '/alfabe', permanent: true }
     ];
   }
 };

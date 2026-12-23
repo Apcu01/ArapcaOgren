@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useApp } from './AppProvider';
 import { I, Raw } from './icons';
+import { useDialog } from '@/lib/use-dialog';
 
 export const GO: [string, string, string][] = [
   ['a', '/', 'Ana sayfa'],
@@ -25,7 +26,7 @@ export const GO: [string, string, string][] = [
 
 const GENERAL: [string, string][] = [
   ['?', 'Bu pencereyi aç'],
-  ['/', 'Sayfadaki arama kutusuna geç'],
+  ['/', 'Arama kutusuna geç'],
   ['h', 'Harekeleri göster / gizle'],
   ['o', 'Okunuşu göster / gizle'],
   ['Esc', 'Pencereyi ya da menüyü kapat']
@@ -65,7 +66,7 @@ export default function Shortcuts() {
       if (e.key === '?') { e.preventDefault(); setOpen((o) => !o); return; }
       if (k === 'g') { pending.current = Date.now(); return; }
       if (e.key === '/') {
-        const box = document.querySelector<HTMLInputElement>('#app input[type="search"], #app input[data-search]');
+        const box = document.querySelector<HTMLInputElement>('#app input[data-search], header input[data-search], #app input[type="search"]');
         if (box) { e.preventDefault(); box.focus(); box.select(); }
         return;
       }
@@ -76,14 +77,7 @@ export default function Shortcuts() {
     return () => { document.removeEventListener('keydown', h); window.removeEventListener(OPEN_SHORTCUTS, show); };
   }, [router, setSetting, toast]);
 
-  useEffect(() => {
-    if (!open) return;
-    const prev = document.activeElement as HTMLElement | null;
-    dlg.current?.focus();
-    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
-    document.addEventListener('keydown', k);
-    return () => { document.removeEventListener('keydown', k); prev?.focus?.(); };
-  }, [open]);
+  useDialog(dlg, open, () => setOpen(false));
 
   if (!open) return null;
   const Row = ({ k, l }: { k: string; l: string }) => (

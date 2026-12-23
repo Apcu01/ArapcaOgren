@@ -25,7 +25,7 @@ export default function ReportView({ report: r }: { report: LiveReport }) {
           <p className="m-0 text-sm text-mute">{new Date(r.startedAt).toLocaleString('tr-TR', { dateStyle: 'long', timeStyle: 'short' })} · {n} öğrenci · {r.questions.length} soru · soru başına {r.seconds} sn</p>
         </div>
         <button type="button" onClick={() => downloadCsv(r)} className="h-11 px-4 rounded-xl border border-line3 bg-s2 text-soft font-semibold inline-flex items-center gap-2 hover:text-ink hover:border-lineh">
-          <Raw html={I.down(16)} /> Excel'e indir
+          <Raw html={I.download(16)} /> Excel'e indir
         </button>
       </div>
 

@@ -7,9 +7,20 @@ import { useApp } from './AppProvider';
 import StudyCalendar from './StudyCalendar';
 import BadgeGrid from './Badges';
 import { I, Raw } from './icons';
+import { OPEN_SETTINGS } from './Header';
+import { InstallCard } from './InstallApp';
+
+const ME: { href: string; icon: keyof typeof I; name: string; desc: string }[] = [
+  { href: '/hesap', icon: 'user', name: 'Hesabım', desc: 'Ad, şifre ve bildirimler' },
+  { href: '/siniflar', icon: 'users', name: 'Sınıflarım', desc: 'Ödevlerin ve sınıf arkadaşların' },
+  { href: '/lig', icon: 'trophy', name: 'Haftalık lig', desc: 'Çalıştıkça puan kazan' },
+  { href: '/hatalarim', icon: 'refresh', name: 'Hatalarım', desc: 'Yanlış yaptığın sorular' },
+  { href: '/listelerim', icon: 'list', name: 'Listelerim', desc: 'Kaydettiğin kelimeler' },
+  { href: '/yenilikler', icon: 'sparkle', name: 'Yenilikler', desc: 'Siteye yeni eklenenler' }
+];
 
 export default function ProgressView({ topics }: { topics: TopicSummary[] }) {
-  const { topicStats, actState, streak, reset, toast, user, state } = useApp();
+  const { topicStats, actState, streak, reset, toast, user, state, mistakes } = useApp();
 
   let doneActs = 0, totalActs = 0, sum = 0, tried = 0, doneTopics = 0;
   topics.forEach((t) => {
@@ -37,8 +48,7 @@ export default function ProgressView({ topics }: { topics: TopicSummary[] }) {
   return (
     <div className="max-w-[1100px] mx-auto px-4 sm:px-6 pt-10 pb-20 flex flex-col gap-8">
       <div className="flex flex-col gap-3">
-        <span className="text-[13px] font-semibold tracking-[.12em] uppercase text-lab">İlerlemem</span>
-        <h1 className="m-0 text-[36px] sm:text-[44px] font-bold tracking-tight leading-tight">Ne kadar yol aldın?</h1>
+        <h1 className="m-0 text-[36px] sm:text-[44px] font-bold tracking-tight leading-tight">İlerlemem</h1>
         <p className="m-0 text-mute text-lg max-w-[640px]">
           {user
             ? 'İlerlemen hesabına kaydediliyor; hangi cihazdan girersen gir kaldığın yerden devam edersin.'
@@ -46,15 +56,24 @@ export default function ProgressView({ topics }: { topics: TopicSummary[] }) {
           {' '}Bir etkinlik %70 ve üstü başarıyla tamamlanmış sayılır; en iyi skorun görünür.
         </p>
       </div>
+      {/* Telefonda bu sayfa "Ben" sekmesidir: kişisel sayfalara buradan gidilir */}
+      <nav aria-label="Kişisel sayfalar" className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-10">
+        {(user ? ME : [{ href: '/giris', icon: 'user' as const, name: 'Giriş yap ya da hesap aç', desc: 'İlerlemen her cihazda seninle olsun' }, ...ME.filter((x) => x.href !== '/hesap')]).map((x) => (
+          <Link key={x.href} href={x.href} className="min-h-[64px] py-2 flex items-center gap-3.5 border-t border-line2 text-ink hover:text-acct">
+            <span className="text-acct shrink-0"><Raw html={I[x.icon](20)} /></span>
+            <span className="flex flex-col min-w-0"><span className="font-bold">{x.name}</span><span className="text-sm text-mute">{x.href === '/hatalarim' && mistakes.length ? `${mistakes.length} soruyu tekrar çöz` : x.desc}</span></span>
+          </Link>
+        ))}
+        <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_SETTINGS))} className="min-h-[64px] py-2 flex items-center gap-3.5 border-t border-line2 text-left text-ink hover:text-acct">
+          <span className="text-acct shrink-0"><Raw html={I.gear(20)} /></span>
+          <span className="flex flex-col"><span className="font-bold">Görünüm ayarları</span><span className="text-sm text-mute">Tema, yazı boyutu, harekeler, ses hızı</span></span>
+        </button>
+      </nav>
       <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
         {cards.map(([l, v]) => <div key={l} className="p-5 rounded-2xl bg-s3 border border-line2 flex flex-col gap-1"><span className="text-sm text-mute2">{l}</span><span className="text-[28px] font-bold">{v}</span></div>)}
       </div>
+      <InstallCard />
       <StudyCalendar days={state.days} counts={state.counts} />
-      <Link href="/lig" className="flex flex-wrap items-center gap-4 p-5 rounded-2xl bg-s4 border border-line3 text-ink hover:text-ink hover:border-lineh">
-        <span className="w-12 h-12 rounded-xl bg-chip border border-chipln text-acct inline-flex items-center justify-center"><Raw html={I.trophy(24)} /></span>
-        <span className="flex-1 min-w-[200px] flex flex-col"><span className="font-bold text-lg">Haftalık lig</span><span className="text-sm text-mute2">Çalıştıkça puan kazan, haftanın sıralamasında yerini gör.</span></span>
-        <Raw html={I.arrow()} />
-      </Link>
       <BadgeGrid />
       <div className="gec-list flex flex-col gap-3 [--h:230px]">
         {topics.map((t) => {

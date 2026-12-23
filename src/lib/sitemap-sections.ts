@@ -7,8 +7,11 @@ export type SitemapSection = (typeof SITEMAP_SECTIONS)[number];
    Her yayında bugünün tarihi basılmaz: tarih gerçeği göstermezse Google onu dikkate almayı bırakır. Derslerde veritabanındaki
    düzenleme tarihi daha yeniyse o kullanılır; rehber yazılarının tarihi yazının kendisindedir (guides.ts, updated). */
 export const SECTION_UPDATED: Record<Exclude<SitemapSection, 'genel' | 'rehber'>, string> = {
-  dersler: '2026-12-23', kelime: '2026-12-23', okuma: '2026-12-22', listeler: '2026-12-22', yazilis: '2026-12-22', fiil: '2026-12-22'
+  dersler: '2026-12-23', kelime: '2026-12-23', okuma: '2026-12-22', listeler: '2026-12-23', yazilis: '2026-12-23', fiil: '2026-12-23'
 };
+
+/** Genel bölümünde baştan düzenlenen sayfalar: ana sayfa, alfabe, sözlük, kelime bul, alıştırmalar */
+export const PAGES_UPDATED = '2026-12-23';
 
 /** Öğretmen sayfası ve sınıfların çalışma kâğıtları (genel bölümünde) */
 export const SCHOOL_UPDATED = '2026-12-23';

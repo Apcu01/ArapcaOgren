@@ -280,3 +280,23 @@ describe('correctChoice (admin kısayolu)', () => {
     expect(view(g.code, a).score).toBeGreaterThan(0);
   });
 });
+
+describe('ad süzgeci ve boş yarışmalar', () => {
+  it('küfürlü adla katılınamaz, gerçek adlar takılmaz', () => {
+    const { code } = game();
+    for (const n of ['amk', 'A.M.K', 'Orospu', '0r0spu', 'siiiktir', 's i k', 'oç', 'Göt', 'yarrrak', 'Piç Ali']) expect(join(code, n), n).toEqual({ error: 'Bu ad kullanılamaz. Kendi adını yaz.' });
+    for (const n of ['Amina', 'Emine', 'Sıtkı', 'Âmine', 'Götürk', 'Sikender', 'Topçu', 'Canan', 'Hanani', 'Asiye', 'Ocak', 'Doğan', 'Picasso', 'Yaren', '8-A Ali', 'Musa 2', 'محمد']) expect(join(code, n), n).toHaveProperty('pid');
+  });
+
+  it('kimsenin katılmadığı ve öğretmenin sayfasını kapattığı yarışma 10 dakika sonra kapanır', () => {
+    const open = game(), left = game(), joined = game();
+    players(joined.code, 1);
+    vi.advanceTimersByTime(9 * 60_000);
+    hostView(open.code, open.hostKey);
+    vi.advanceTimersByTime(2 * 60_000);
+    game();
+    expect(peek(open.code)).not.toBeNull();
+    expect(peek(joined.code)).not.toBeNull();
+    expect(peek(left.code)).toBeNull();
+  });
+});

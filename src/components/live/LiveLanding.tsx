@@ -94,7 +94,6 @@ export default function LiveLanding({ topics, shared, ready }: { topics: LiveTop
   return (
     <div className="max-w-[1100px] mx-auto px-4 sm:px-6 pt-10 pb-20 flex flex-col gap-8">
       <div className="flex flex-col gap-2">
-        <span className="text-[13px] font-semibold tracking-[.12em] uppercase text-lab">Sınıfça yarış</span>
         <h1 className="m-0 text-[34px] sm:text-[44px] leading-tight font-bold tracking-tight">Canlı yarışma</h1>
         <p className="m-0 text-mute max-w-[640px] leading-relaxed">Öğretmen yarışmayı açıp tahtaya yansıtır; öğrenciler telefonlarından PIN ile katılır. Sorular herkese aynı anda gelir, hızlı ve doğru cevap daha çok puan getirir. Kimsenin hesap açması gerekmez.</p>
         <p className="m-0 text-sm text-faint">Öğrencilerine ödev verip kimin bitirdiğini takip etmek istersen <Link href="/siniflar">sınıf aç</Link>.</p>

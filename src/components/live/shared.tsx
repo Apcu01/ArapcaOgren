@@ -3,16 +3,21 @@
 /* Canlı yarışma: ortak parçalar */
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-/** Seçenek renkleri ve şekilleri (renk körlüğüne karşı şekil de farklı) */
+/** Seçenek renkleri ve şekilleri (renk körlüğüne karşı şekil de farklı). Beyaz yazı hepsinde en az 4,5:1 */
 export const OPTS = [
-  { bg: '#d65a4f', shape: 'M12 4 21 20H3z', name: 'üçgen' },
-  { bg: '#3d7fc4', shape: 'M12 2 22 12 12 22 2 12z', name: 'elmas' },
-  { bg: '#c98f22', shape: 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18z', name: 'daire' },
-  { bg: '#3f9a5c', shape: 'M4 4h16v16H4z', name: 'kare' }
+  { bg: '#c0453a', shape: 'M12 4 21 20H3z', name: 'üçgen' },
+  { bg: '#2f6db0', shape: 'M12 2 22 12 12 22 2 12z', name: 'elmas' },
+  { bg: '#97660c', shape: 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18z', name: 'daire' },
+  { bg: '#2c7c47', shape: 'M4 4h16v16H4z', name: 'kare' }
 ];
-export function Shape({ i, size = 26 }: { i: number; size?: number }) {
-  return <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" className="shrink-0"><path d={OPTS[i].shape} fill="#fff" /></svg>;
+/** Cevap açılınca doğru şıkkın zemini: hangi renkte sorulduysa sorulsun yeşil */
+export const RIGHT_BG = '#2c7c47';
+export function Shape({ i, size = 26, fill = '#fff' }: { i: number; size?: number; fill?: string }) {
+  return <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" className="shrink-0"><path d={OPTS[i].shape} style={{ fill }} /></svg>;
 }
+
+/** Yarışma ekranında sitenin üst menüsü, alt bilgisi ve alt sekmeleri gizlenir (site.css: [data-bare]) */
+export const Bare = () => <span hidden data-bare="" />;
 
 export const hostKeyOf = (code: string) => `arblearn:live-host:${code}`;
 export const playerKeyOf = (code: string) => `arblearn:live-player:${code}`;

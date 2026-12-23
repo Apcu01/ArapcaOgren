@@ -4,7 +4,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { I, Raw } from '../icons';
-import { OPTS, OptText, playerKeyOf, post, Prompt, save, Shape, store, useCountdown, usePoll } from './shared';
+import { Bare, OPTS, OptText, playerKeyOf, post, Prompt, RIGHT_BG, save, Shape, store, useCountdown, usePoll } from './shared';
 import LiveReview from './LiveReview';
 import type { ReviewItem } from '@/lib/live-report';
 
@@ -126,6 +126,7 @@ function Play({ code, creds, onLeave }: { code: string; creds: Creds; onLeave: (
 
   const head = (
     <div className="w-full flex items-center justify-between gap-3 text-sm">
+      {s.phase !== 'end' && <Bare />}
       <span className="font-bold text-ink truncate">{s.name}</span>
       <span className="text-mute whitespace-nowrap">{s.phase !== 'lobby' ? `${s.place}. sıra · ` : ''}<b className="text-ink tabular-nums">{s.score}</b> puan</span>
     </div>
@@ -139,6 +140,7 @@ function Play({ code, creds, onLeave }: { code: string; creds: Creds; onLeave: (
         <h1 className="m-0 text-[28px] font-bold">{s.round > 1 ? `${s.round}. tur başlıyor` : 'Hazırsın!'}</h1>
         <p className="m-0 text-mute">{s.round > 1 ? 'Puanlar sıfırlandı, sorular yeniden karıştırıldı. Öğretmen başlatınca sorular burada çıkacak.' : 'Adın tahtada görünüyor. Öğretmen başlatınca sorular burada çıkacak.'}</p>
         <span className="text-sm text-faint">{s.players} kişi katıldı</span>
+        <Link href="/canli" className="h-11 px-4 inline-flex items-center font-semibold text-soft">Yarışmadan çık</Link>
       </Center>
     );
   }
@@ -157,8 +159,11 @@ function Play({ code, creds, onLeave }: { code: string; creds: Creds; onLeave: (
             {ok && s.streak >= 2 && <span className="text-sm text-prog font-semibold">{s.streak} doğru üst üste</span>}
           </div>
           {!ok && q.correct != null && (
-            <div className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-white" style={{ background: OPTS[q.correct].bg }}>
-              <Shape i={q.correct} /><span className="flex-1 text-left"><OptText text={q.options[q.correct]} /></span>
+            <div className="w-full flex flex-col gap-1.5 text-left">
+              <span className="font-bold text-soft">Doğrusu:</span>
+              <div className="flex items-center gap-3 px-4 py-3 rounded-2xl text-white" style={{ background: RIGHT_BG }}>
+                <Raw html={I.check(24)} /><span className="flex-1 min-w-0"><OptText text={q.options[q.correct]} /></span>
+              </div>
             </div>
           )}
           <p className="m-0 text-mute">{s.place}. sıradasın · {s.players} kişi</p>
@@ -170,7 +175,7 @@ function Play({ code, creds, onLeave }: { code: string; creds: Creds; onLeave: (
         {head}
         <div className="h-2 rounded-full bg-track overflow-hidden"><div className="h-full bg-acc transition-[width] duration-100" style={{ width: `${(left / s.seconds) * 100}%` }} /></div>
         <div className="flex flex-col items-center gap-1 py-3">
-          <span className="text-xs text-lab font-semibold">Soru {s.q + 1} / {s.total} · {q.side === 'ar' ? 'Anlamı ne?' : 'Arapçası hangisi?'}</span>
+          <span className="text-sm text-lab font-semibold">Soru {s.q + 1} / {s.total} · {q.side === 'ar' ? 'Anlamı ne?' : 'Arapçası hangisi?'}</span>
           <div onPointerDown={press} onPointerUp={release} onPointerLeave={release} onPointerCancel={release} onContextMenu={(e) => e.preventDefault()}
             className="select-none" style={{ WebkitTouchCallout: 'none' }}>
             <Prompt text={q.prompt} tl={q.promptTl} side={q.side} size="md" />

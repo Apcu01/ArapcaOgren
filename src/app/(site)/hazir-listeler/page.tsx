@@ -13,9 +13,8 @@ export default function ReadyListsPage() {
   return (
     <div className="max-w-[1100px] mx-auto px-4 sm:px-6 pt-10 pb-20 flex flex-col gap-10">
       <div className="flex flex-col gap-2">
-        <span className="text-[13px] font-semibold tracking-[.12em] uppercase text-lab">Kelime listeleri</span>
         <h1 className="m-0 text-[34px] sm:text-[44px] leading-tight font-bold tracking-tight">Hazır Arapça kelime listeleri</h1>
-        <p className="m-0 text-mute max-w-[680px] leading-relaxed">Konu konu derlenmiş Arapça kelime listeleri. Her kelimenin okunuşu, anlamı ve sesi var. Bir listeyi kendi listelerine kopyalayıp kartlarla, testlerle ve oyunlarla çalışabilir ya da sınıfınla canlı yarışma açabilirsin.</p>
+        <p className="m-0 text-mute max-w-[680px] leading-relaxed">Konu konu derlenmiş Arapça kelime listeleri. Her kelimenin okunuşu, anlamı ve sesi var. Listeyi aç, kartlarla hemen başla; test ve oyunlar da üyeliksiz. Sınıfınla canlı yarışma açabilir, kâğıdını yazdırabilirsin.</p>
       </div>
       <section className="flex flex-col gap-3" aria-labelledby="okul">
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">

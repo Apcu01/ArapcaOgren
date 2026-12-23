@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useApp } from './AppProvider';
 import { I, Raw } from './icons';
+import { useDialog } from '@/lib/use-dialog';
 
 type PromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }> };
 export type InstallMode = 'prompt' | 'ios' | 'none';
@@ -97,11 +98,7 @@ export function InstallCard() {
 
 function IosHelp({ onClose }: { onClose: () => void }) {
   const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const prev = document.activeElement as HTMLElement | null;
-    box.current?.querySelector<HTMLElement>('button')?.focus();
-    return () => prev?.focus();
-  }, []);
+  useDialog(box);
   const steps: [string, string, string][] = [
     ['1', I.share(18), 'Tarayıcının alt ya da üst çubuğundaki Paylaş düğmesine dokun.'],
     ['2', I.addBox(18), '"Ana Ekrana Ekle" seçeneğine dokun. Görünmüyorsa listeyi aşağı kaydır.'],

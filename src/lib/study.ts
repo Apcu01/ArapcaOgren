@@ -44,7 +44,7 @@ export const MODES = [
   { key: 'dikte', name: 'Dikte', desc: 'Dinle, duyduğunu Arapça ya da okunuşla yaz', icon: 'pen' },
   { key: 'hareke', name: 'Hareke koy', desc: 'Harekesiz kelimeye doğru harekeleri koy', icon: 'pen' },
   { key: 'eslestir', name: 'Eşleştir', desc: 'Çiftleri en kısa sürede bul', icon: 'pairs' },
-  { key: 'blast', name: 'Blast', desc: 'Doğru cevabı taşıyan göktaşını vur', icon: 'rocket' },
+  { key: 'blast', name: 'Göktaşı', desc: 'Doğru cevabı taşıyan göktaşını vur', icon: 'rocket' },
   { key: 'bloklar', name: 'Bloklar', desc: 'Doğru cevapla blok kazan, satırları doldur', icon: 'blocks' },
   { key: 'tilsim', name: 'Tılsım', desc: 'Tılsımları diz, sorularla hamle kazan', icon: 'gem' }
 ] as const;

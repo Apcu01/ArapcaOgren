@@ -6,6 +6,7 @@ import type { ReportContext } from '@/lib/types';
 import { KIND_LABEL, REASONS_FOR, REPORT_REASONS, type ReportKind, type ReportReason } from '@/lib/report';
 import { anonId, useApp } from './AppProvider';
 import { I, Raw } from './icons';
+import { useDialog } from '@/lib/use-dialog';
 
 export default function ReportButton({ topicId, kind, context, label = 'Hata bildir', className = '' }: {
   topicId: string;
@@ -35,11 +36,7 @@ function ReportDialog({ topicId, kind, context, onClose }: { topicId: string; ki
   const [err, setErr] = useState('');
   const box = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const prev = document.activeElement as HTMLElement | null;
-    box.current?.querySelector<HTMLElement>('input,button')?.focus();
-    return () => prev?.focus();
-  }, []);
+  useDialog(box);
 
   async function send() {
     if (!reason) { setErr('Bir neden seç.'); return; }

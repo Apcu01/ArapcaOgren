@@ -479,7 +479,7 @@ export const MORE_GUIDES: Guide[] = [
     ],
     study: [
       { href: '/konu/mazi-cekimi', label: 'Geçmiş Zaman Çekimi', desc: 'Çekimi dinle ve alıştırma yap' },
-      { href: '/konu/fiiller', label: 'Fiiller', desc: 'Sık kullanılan fiiller' },
+      { href: '/fiil-cekimi/emsile', label: 'Emsile', desc: 'Bir fiilin 24 sigası tek tabloda' },
       { href: '/rehber/arapca-simdiki-zaman', label: 'Şimdiki zaman çekimi', desc: 'Muzari fiil tablosu' },
       { href: '/okuma/gecen-hafta-sonu', label: 'Geçen hafta sonu', desc: 'Geçmiş zamanla yazılmış okuma metni' }
     ]
@@ -796,7 +796,7 @@ export const MORE_GUIDES: Guide[] = [
     study: [
       { href: '/hazir-listeler/ramazan', label: 'Ramazan kelimeleri', desc: 'Kartlar, testler ve oyunlarla çalış' },
       { href: '/kisa-sureler', label: 'Kısa sureler', desc: 'Kelime kelime anlam ve okunuş' },
-      { href: '/hazir-listeler/dini-ifadeler', label: 'Günlük dinî ifadeler', desc: 'Dua ve tebrik kalıpları' },
+      { href: '/arapca-yazilisi/dini-ifadeler', label: 'Dinî ifadelerin yazılışı', desc: 'Hayırlı cumalar, maşallah: yazılışı ve cevabı' },
       { href: '/rehber/arapca-selamlasma', label: 'Arapça selamlaşma', desc: 'Selam, tanışma ve vedalaşma' }
     ]
   }

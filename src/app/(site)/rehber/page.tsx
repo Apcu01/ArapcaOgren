@@ -20,7 +20,6 @@ export default function GuidesPage() {
     <div className="max-w-[1000px] mx-auto px-4 sm:px-6 pt-10 pb-20 flex flex-col gap-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
       <header className="flex flex-col gap-2 max-w-[720px]">
-        <span className="text-[13px] font-semibold tracking-[.12em] uppercase text-lab">Rehber</span>
         <h1 className="m-0 text-[34px] sm:text-[44px] leading-tight font-bold tracking-tight">Arapça öğrenme rehberi</h1>
         <p className="m-0 text-lg text-mute leading-relaxed">Arapçaya başlarken en çok sorulan sorular: nereden başlanır, harfler nasıl okunur, hangi Arapça öğrenilir ve ne kadar sürer. Yazılardaki her Arapça kelimeyi dinleyebilir, konuyu ilgili derste alıştırmalarla çalışabilirsin.</p>
       </header>

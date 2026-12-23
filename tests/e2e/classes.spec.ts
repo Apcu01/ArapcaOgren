@@ -78,6 +78,10 @@ test.describe.serial('sınıflar, okuma ve lig', () => {
     await page.locator('select').selectOption('aile');
     await page.getByRole('button', { name: 'Ödev ver' }).click();
     await expect(page.locator('article', { hasText: 'Aile' }).filter({ hasText: 'Ders' })).toBeVisible();
+    await page.getByRole('radio', { name: 'Kelime listesi' }).click();
+    await page.locator('select').selectOption({ label: 'Mutfak ve sofra (20 kelime)' }).catch(() => page.locator('select').selectOption({ index: 1 }));
+    await page.getByRole('button', { name: 'Ödev ver' }).click();
+    await expect(page.locator('article').filter({ hasText: 'Kelime listesi' })).toBeVisible();
     // Aynı ödev ikinci kez verilemez
     await page.getByRole('radio', { name: 'Ders' }).click();
     await page.locator('select').selectOption('aile');
@@ -112,6 +116,21 @@ test.describe.serial('sınıflar, okuma ve lig', () => {
     await expect(league.getByText('E2E Ö.')).toBeVisible();
     await expect(league.getByText(/\d+ puan/)).toBeVisible();
 
+    // Ana sayfa bitmemiş ödevleri hatırlatır; liste ödevinde önce liste alınır (öğretmen kopyadaki çalışmayı görür)
+    await page.goto('/');
+    await expect(page.getByRole('link', { name: 'E2E Sınıf: 2 ödev' })).toHaveAttribute('href', classUrl);
+    await page.goto(classUrl);
+    const listTask = page.locator('article').filter({ hasText: 'Kelime listesi' });
+    await listTask.getByRole('link', { name: 'Listeyi kopyala' }).click();
+    await expect(page).toHaveURL(/\/liste\/[\w-]+\?odev=1$/);
+    await page.getByRole('button', { name: 'Biliyorum' }).click();
+    await page.getByRole('button', { name: 'Listeyi al ve çalış' }).click();
+    await expect(page).toHaveURL(/\/listelerim\/\d+$/);
+    // Sayfada hesapsız gibi çalışılan kelime kopyaya taşındı
+    await expect(page.getByRole('button', { name: /Öğrenmeye devam edilenler/ })).toContainText('1');
+    await page.goto(classUrl);
+    await expect(listTask.getByText('Başlanmadı')).toHaveCount(0);
+
     // Genel lig: kendi sırası görünür
     await page.goto('/lig');
     await expect(page.locator('li', { hasText: 'Sen' }).getByText(/puan/)).toBeVisible();
@@ -128,7 +147,7 @@ test.describe.serial('sınıflar, okuma ve lig', () => {
     await page.goto(classUrl);
     const task = page.locator('article', { hasText: 'Ailem' });
     await expect(task.getByText(/Tamamlayan:\s*1\s*\/\s*1/)).toBeVisible();
-    await task.getByRole('button', { name: 'Öğrenci öğrenci gör' }).click();
+    await task.getByRole('button', { name: 'Kim bitirdi?' }).click();
     await expect(task.locator('li', { hasText: 'E2E Öğrenci' }).getByText('Tamamlandı')).toBeVisible();
     await page.getByRole('button', { name: 'E2E Öğrenci: sınıftan çıkar' }).click();
     await expect(page.getByText('Henüz katılan yok.')).toBeVisible();

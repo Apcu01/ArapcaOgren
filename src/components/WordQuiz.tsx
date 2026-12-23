@@ -60,7 +60,7 @@ export default function WordQuiz({ items, next }: { items: QuizItem[]; next: { h
           <div aria-live="polite" className="flex flex-wrap items-center justify-between gap-3 min-h-11">
             {picked === null
               ? <span className="text-sm text-mute2">{left > 0 ? `${left} soru daha var, 1 dakika sürer.` : 'Son soru.'}</span>
-              : <span className="text-[15px] text-soft flex items-center gap-2 min-w-0"><SayBtn text={q.ar} cls="w-9 h-9" size={16} /><span className="min-w-0"><strong className={picked === q.answer ? 'text-okt' : 'text-bad'}>{picked === q.answer ? 'Doğru.' : 'Yanlış.'}</strong> <span lang="ar" dir="rtl" className="font-ar text-[19px]">{q.ar}</span> ({q.tl}): {q.tr}</span></span>}
+              : <span className="text-[15px] text-soft flex items-center gap-2 min-w-0"><SayBtn text={q.ar} name={q.tr} cls="w-9 h-9" size={16} /><span className="min-w-0"><strong className={picked === q.answer ? 'text-okt' : 'text-bad'}>{picked === q.answer ? 'Doğru.' : 'Yanlış.'}</strong> <span lang="ar" dir="rtl" className="font-ar text-[19px]">{q.ar}</span> ({q.tl}): {q.tr}</span></span>}
             {picked !== null && <button type="button" onClick={go} className="h-11 px-5 rounded-xl bg-acc text-onacc font-bold inline-flex items-center gap-2 shrink-0">{left > 0 ? 'Devam et' : 'Bitir'} <Raw html={I.arrow(16)} /></button>}
           </div>
         </>

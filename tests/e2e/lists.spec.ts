@@ -41,10 +41,10 @@ test.describe.serial('kelime listeleri', () => {
   test('misafir giriş yapması gerektiğini görür', async ({ page }) => {
     await page.goto('/listelerim');
     await expect(page.getByRole('heading', { name: 'Kelime listeleri için giriş yap' })).toBeVisible();
-    // Hazır listeler hesapsız görülebilir, kopyalamak için giriş istenir
+    // Hazır listeler hesapsız çalışılır, yalnızca kopyalamak için giriş istenir
     await page.getByRole('link', { name: /hazır kelime listeleri/ }).click();
     await page.locator('main a[href="/hazir-listeler/hayvanlar"]').click();
-    await expect(page.getByRole('link', { name: 'Giriş yap ve kopyala' })).toHaveAttribute('href', /next=%2Fhazir-listeler%2Fhayvanlar/);
+    await expect(page.getByRole('link', { name: 'giriş yapıp kopyala' })).toHaveAttribute('href', /next=%2Fhazir-listeler%2Fhayvanlar/);
   });
 
   test.describe('üye', () => {
@@ -138,8 +138,8 @@ test.describe.serial('kelime listeleri', () => {
       const guest = await (await browser.newContext({ storageState: { cookies: [], origins: [] } })).newPage();
       await guest.goto(link);
       await expect(guest.getByRole('heading', { name: 'E2E listesi' })).toBeVisible();
-      await expect(guest.getByText('E2E paylaştı · 4 kelime')).toBeVisible();
-      await expect(guest.getByRole('link', { name: 'Giriş yap ve kopyala' })).toHaveAttribute('href', /next=%2Fliste%2F/);
+      await expect(guest.getByText('E2E paylaştı. 4 kelime.')).toBeVisible();
+      await expect(guest.getByRole('link', { name: 'giriş yapıp kopyala' })).toHaveAttribute('href', /next=%2Fliste%2F/);
       // Üye kopyalar: yeni liste açılır
       await page.goto(link);
       await page.getByRole('button', { name: 'Listelerime kopyala' }).click();
@@ -158,8 +158,8 @@ test.describe.serial('kelime listeleri', () => {
     test('hazır liste kopyalanır', async ({ page }) => {
       await page.goto('/hazir-listeler');
       await page.getByRole('link', { name: /Selamlaşma ve nezaket/ }).click();
-      await expect(page.getByRole('heading', { name: 'Selamlaşma ve nezaket' })).toBeVisible();
-      await expect(page.getByText('مَرْحَبًا')).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Arapça selamlaşma ve nezaket kelimeleri' })).toBeVisible();
+      await expect(page.getByRole('list').getByText('مَرْحَبًا')).toBeVisible();
       await page.getByRole('button', { name: 'Listelerime kopyala' }).click();
       await page.waitForURL(/\/listelerim\/\d+$/);
       await expect(page.getByRole('heading', { name: 'Selamlaşma ve nezaket' })).toBeVisible();

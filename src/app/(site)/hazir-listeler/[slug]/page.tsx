@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import ReadyListBody from '@/components/lists/ReadyListBody';
+import OpenList from '@/components/lists/OpenList';
 import { READY_LISTS, readyList, unitNewWords } from '@/lib/ready-lists';
+import { listSeo, unitList } from '@/lib/list-seo';
 import { SITE_NAME, siteOrigin } from '@/lib/site';
 import { readyWords } from '@/lib/words';
 import { breadcrumbLd, jsonLd, NOINDEX, pageMeta } from '@/lib/seo';
@@ -16,8 +17,8 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Params) {
   const l = readyList((await params).slug);
   if (!l) return { title: 'Liste bulunamadı', robots: { index: false } };
-  // Okul ünitelerinin kelimeleri sınıf sayfasında da var: aramada o sayfa çıksın
-  return { ...pageMeta({ title: `${l.title}: Arapça kelime listesi`, description: `${l.description} ${l.words.length} kelime, okunuşu ve sesiyle.`, path: `/hazir-listeler/${l.slug}` }), ...(l.grade ? { robots: NOINDEX } : {}) };
+  // Okul ünitelerinin kelimeleri sınıf sayfasında da var: aramada o sayfa çıksın. Kurs kitabının ünite listelerini kimse adıyla aramaz
+  return { ...pageMeta({ title: listSeo(l).title, description: `${l.description} ${l.words.length} kelime, okunuşu ve sesiyle; kartlar, test ve oyunlarla üyeliksiz çalış.`, path: `/hazir-listeler/${l.slug}` }), ...(l.grade || unitList(l) ? { robots: NOINDEX } : {}) };
 }
 
 export default async function ReadyListPage({ params }: Params) {
@@ -28,35 +29,33 @@ export default async function ReadyListPage({ params }: Params) {
   const fresh = new Set(unitNewWords(l) ?? []);
   const others = READY_LISTS.filter((x) => x.group === l.group && x.slug !== l.slug);
   return (
-    <div className="max-w-[1000px] mx-auto px-4 sm:px-6 pt-8 pb-20 flex flex-col gap-8">
+    <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(breadcrumbLd(siteOrigin(), [[SITE_NAME, '/'], ['Hazır listeler', '/hazir-listeler'], [l.title, `/hazir-listeler/${l.slug}`]]))} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
         '@context': 'https://schema.org', '@type': 'DefinedTermSet', name: `${l.title} (Arapça)`, description: l.description,
         hasDefinedTerm: words.map((w) => ({ '@type': 'DefinedTerm', name: w.ar, description: w.tr, alternateName: w.tl })),
         publisher: { '@type': 'Organization', name: SITE_NAME }
       }).replace(/</g, '\\u003c') }} />
-      <Link href="/hazir-listeler" className="self-start text-sm text-mute hover:text-ink">← Hazır listeler</Link>
-      <ReadyListBody slug={l.slug} words={words.map((w) => (fresh.has(w.ar) ? { ...w, fresh: true as const } : w))} intro={<>
-        <span className="text-[13px] font-semibold tracking-[.12em] uppercase text-lab">Hazır liste · {l.group}</span>
-        <div className="flex flex-col gap-1.5">
-          <h1 className="m-0 text-[30px] sm:text-[38px] leading-tight font-bold tracking-tight">{l.title}</h1>
-          <span className="text-mute">{words.length} kelime · {l.description}</span>
-        </div>
-        <p className="m-0 text-soft leading-relaxed max-w-[640px]">Listeyi kendi listelerine kopyala; kartlarla, adım adım öğrenerek, testlerle ve oyunlarla çalış. Kopya senin olur, istediğin kelimeyi ekleyip çıkarabilirsin.</p>
-        <span className="flex flex-wrap gap-x-6 gap-y-1 font-semibold">
-          <Link href={`/calisma-kagidi/${l.slug}`} prefetch={false}>Çalışma kâğıdı yazdır</Link>
-          {l.grade && <Link href={`/calisma-kagidi/${gradeSlug(l.grade)}`} prefetch={false}>{l.grade}. sınıfın bütün üniteleri</Link>}
-        </span>
-      </>} />
-
-      {others.length > 0 && (
-        <section className="flex flex-col gap-3">
-          <h2 className="m-0 text-[20px] font-bold">Aynı gruptaki diğer listeler</h2>
-          <div className="flex flex-wrap gap-2">
-            {others.map((o) => <Link key={o.slug} href={`/hazir-listeler/${o.slug}`} className="px-4 min-h-10 py-1.5 rounded-[20px] bg-s2 border border-line3 text-soft font-semibold inline-flex items-center hover:text-ink hover:border-lineh">{o.title}</Link>)}
+      <OpenList store={l.slug} page={`/hazir-listeler/${l.slug}`} title={l.title} words={words.map((w) => (fresh.has(w.ar) ? { ...w, fresh: true as const } : w))}
+        copyUrl={`/api/ready/${l.slug}/copy`} live={`/canli?hazir=${l.slug}`} sheet={`/calisma-kagidi/${l.slug}`}
+        intro={<>
+          <nav aria-label="Sayfa yolu" className="text-[15px] text-mute flex flex-wrap gap-x-2"><Link href="/hazir-listeler" prefetch={false} className="text-mute hover:text-ink">Hazır listeler</Link><span aria-hidden="true">/</span><span className="text-soft">{l.title}</span></nav>
+          <div className="flex flex-col gap-2">
+            <h1 className="m-0 text-[32px] sm:text-[46px] leading-[1.12] font-bold tracking-tight">{listSeo(l).h1}</h1>
+            <p className="m-0 text-[17px] text-mute leading-relaxed max-w-[720px]">{words.length} kelime, hepsi sesli. {l.description}</p>
           </div>
-        </section>
-      )}
-    </div>
+        </>}
+        after={<>
+          {l.grade && <p className="m-0"><Link href={`/calisma-kagidi/${gradeSlug(l.grade)}`} prefetch={false} className="font-semibold">{l.grade}. sınıfın bütün üniteleri ve çalışma kâğıtları</Link></p>}
+          {others.length > 0 && (
+            <section className="flex flex-col gap-3">
+              <h2 className="m-0 text-[20px] font-bold">Aynı gruptaki diğer listeler</h2>
+              <div className="flex flex-wrap gap-2">
+                {others.map((o) => <Link key={o.slug} href={`/hazir-listeler/${o.slug}`} prefetch={false} className="px-4 min-h-11 py-1.5 rounded-[20px] bg-s2 border border-line3 text-soft font-semibold inline-flex items-center hover:text-ink hover:border-lineh">{o.title}</Link>)}
+              </div>
+            </section>
+          )}
+        </>} />
+    </>
   );
 }

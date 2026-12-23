@@ -62,7 +62,7 @@ export default function StudyCalendar({ days, counts }: { days: string[]; counts
           {stats.map(([l, v]) => <div key={l} className="flex flex-col"><span className="text-xs text-mute2">{l}</span><span className="text-lg font-bold">{v}</span></div>)}
         </div>
       </div>
-      <div ref={scroller} className="overflow-x-auto pb-1">
+      <div ref={scroller} tabIndex={0} role="region" aria-label="Çalışma takvimi: yana kaydır" className="focus-ring overflow-x-auto pb-1">
         <div className="inline-flex gap-1.5" role="img" aria-label={`Son bir yılda ${data.activeDays} gün çalıştın, toplam ${data.total} çalışma.`}>
           <div className="grid gap-[3px] grid-rows-[14px_repeat(7,12px)]">
             <span />

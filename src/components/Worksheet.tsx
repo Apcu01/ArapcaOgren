@@ -124,7 +124,7 @@ export default function Worksheet({ title, words, groups, audio }: { title: stri
         <fieldset className="m-0 p-0 border-0 flex flex-col gap-2">
           <legend className="p-0 mb-2 text-sm font-bold text-lab">Kâğıt türü</legend>
           <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Kâğıt türü">
-            {kinds.map((x) => <button key={x.id} type="button" role="radio" aria-checked={kind === x.id} onClick={() => setKind(x.id)} className={`${btn} ${kind === x.id ? 'bg-okbg border-okln text-okt' : 'bg-s2 border-line3 text-soft hover:text-ink hover:border-lineh'}`}>{x.label}</button>)}
+            {kinds.map((x) => <button key={x.id} type="button" role="radio" aria-checked={kind === x.id} onClick={() => setKind(x.id)} className={`${btn} ${kind === x.id ? 'bg-acc border-acc text-onacc' : 'bg-s2 border-line3 text-soft hover:text-ink hover:border-lineh'}`}>{x.label}</button>)}
           </div>
           <p className="m-0 text-sm text-mute">{k.desc}</p>
         </fieldset>
@@ -134,8 +134,8 @@ export default function Worksheet({ title, words, groups, audio }: { title: stri
               {counts.map((n) => <option key={n} value={n}>{n}</option>)}<option value={counts.includes(count) ? 0 : count}>Hepsi ({words.length})</option>
             </select>
           </label>}
-          <label className="flex items-center gap-2 min-h-11 text-soft font-semibold cursor-pointer"><input type="checkbox" checked={vowels} onChange={(e) => setVowels(e.target.checked)} className="w-5 h-5" />Harekeli yaz</label>
-          {hasKey && <label className="flex items-center gap-2 min-h-11 text-soft font-semibold cursor-pointer"><input type="checkbox" checked={key} onChange={(e) => setKey(e.target.checked)} className="w-5 h-5" />Cevap anahtarı ekle</label>}
+          <label className="flex items-center gap-2 min-h-11 text-soft font-semibold cursor-pointer"><input type="checkbox" checked={vowels} onChange={(e) => setVowels(e.target.checked)} className="w-5 h-5 accent-acc" />Harekeli yaz</label>
+          {hasKey && <label className="flex items-center gap-2 min-h-11 text-soft font-semibold cursor-pointer"><input type="checkbox" checked={key} onChange={(e) => setKey(e.target.checked)} className="w-5 h-5 accent-acc" />Cevap anahtarı ekle</label>}
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={() => window.print()} className={`${btn} bg-acc border-acc text-onacc`}>Yazdır ya da PDF kaydet</button>

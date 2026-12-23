@@ -9,12 +9,14 @@ import type { Meaning } from '@/lib/spelling-search';
 import { isAr, normAr, normTr, searchKey, strip } from '@/lib/text';
 import { LOOKUP_RE } from '@/lib/translit';
 import { arabicSeq, hasConsonant, latinSeq, soundMatch, type Seq } from '@/lib/soundmatch';
-import { recognizer, type SR } from '@/lib/speech';
+import { useVoice } from '@/lib/use-voice';
+import { loadSearch, searchPages, useSearchData } from '@/lib/site-search';
 import { rootOf, spaced } from '@/lib/roots';
 import { SayBtn, useApp, anonId } from './AppProvider';
 import { I, Raw } from './icons';
 import { CONTEXT_MAX, contextFit, contextTerms, rankByContext, type ContextTerms } from '@/lib/context';
 import AddToList from './lists/AddToList';
+import { NAV_GROUPS } from '@/lib/nav';
 
 export type DictWord = { ar: string; tr: string; tl: string; en: string; topics: { id: string; name: string; tags?: string }[] };
 type Card = { ar: string; tl: string; tr: string; en?: string; type?: string; root?: string; note?: string; example?: { ar: string; tr: string }; topics?: DictWord['topics']; slug?: string; fit?: boolean; near?: boolean };
@@ -183,37 +185,10 @@ function Lookup({ words, slugs }: { words: DictWord[]; slugs: Record<string, str
     } else void askAi(s, false, c);
   }, [words, askAi, metric, ctxInput]);
 
-  // Adres çubuğundaki ?q= ile gelindiyse hemen ara
-  /* ---------- Söyleyerek ara: tarayıcının Arapça konuşma tanıması ---------- */
-  const [canVoice, setCanVoice] = useState(false);
-  const [listening, setListening] = useState(false);
-  const rec = useRef<SR | null>(null);
-  useEffect(() => { setCanVoice(!!recognizer()); return () => { try { rec.current?.abort(); } catch { /* yok */ } }; }, []);
-  function voice() {
-    if (listening) { try { rec.current?.stop(); } catch { /* yok */ } return; }
-    const Rec = recognizer();
-    if (!Rec) return;
-    try { speechSynthesis.cancel(); } catch { /* yok */ }
-    const r = new Rec();
-    r.lang = 'ar-SA';
-    r.interimResults = false;
-    r.maxAlternatives = 1;
-    r.continuous = false;
-    r.onresult = (e) => {
-      const said = (e.results[0]?.[0]?.transcript || '').replace(/[.؟?!،,]/g, ' ').trim().slice(0, 40);
-      if (said) { setInput(said); run(said); }
-    };
-    r.onerror = (e) => {
-      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast('Mikrofon izni verilmedi. Tarayıcının adres çubuğundan izin verebilirsin.');
-      else if (e.error === 'no-speech') toast('Ses duyulmadı. Mikrofona yakın konuşup tekrar dene.');
-      else if (e.error === 'network') toast('Sesle arama için internet bağlantısı gerekiyor.');
-    };
-    r.onend = () => { setListening(false); rec.current = null; };
-    rec.current = r;
-    try { r.start(); setListening(true); } catch { setListening(false); }
-  }
+  // Söyleyerek ara
+  const voice = useVoice((said) => { setInput(said); run(said); }, toast);
 
-  // Geliştirme modunda etkiler iki kez çalışır: ilk arama yalnızca bir kez yapılsın (ve bir kez sayılsın)
+  // Adres çubuğundaki ?q= ile gelindiyse hemen ara. Geliştirme modunda etkiler iki kez çalışır: ilk arama yalnızca bir kez yapılsın (ve bir kez sayılsın)
   const started = useRef(false);
   useEffect(() => {
     const u = new URLSearchParams(location.search);
@@ -318,9 +293,8 @@ function Lookup({ words, slugs }: { words: DictWord[]; slugs: Record<string, str
   return (
     <div className={`max-w-[900px] mx-auto px-4 sm:px-6 pb-20 flex flex-col gap-7 ${q ? 'pt-6 sm:pt-10' : 'pt-10'}`}>
       <div className="flex flex-col gap-3">
-        <span className={`text-[13px] font-semibold tracking-[.12em] uppercase text-lab ${tuck}`}>Duyduğun kelimeyi yaz</span>
         <h1 className={`m-0 sm:text-[44px] font-bold tracking-tight leading-tight ${q ? 'text-2xl' : 'text-[36px]'}`}>Arapça kelime bul</h1>
-        <p className={`m-0 text-mute text-lg max-w-[680px] leading-relaxed ${tuck}`}>Arapça bir kelimeyi Latin harfleriyle, duyduğun gibi yaz: <i>ketebe</i>, <i>afvan</i>, <i>müderris</i>. Yazdığın harfler kelimede birebir aranır; harekeyi yanlış yazsan da (<i>efvan</i>, <i>katabe</i>), cezmi ya da şeddeyi atlasan da bulur. Arapça harflerle de yazabilir ya da mikrofona dokunup söyleyebilirsin.</p>
+<p className={`m-0 text-mute text-[17px] max-w-[680px] leading-relaxed ${tuck}`}>Kelimeyi Türkçesiyle (<i>elma</i>), duyduğun gibi (<i>ketebe</i>, <i>afvan</i>) ya da Arapça harflerle yaz. Harekeyi yanlış yazsan da bulur.</p>
       </div>
 
       <form onSubmit={(e) => { e.preventDefault(); run(input); }} className="flex flex-col gap-3">
@@ -328,10 +302,10 @@ function Lookup({ words, slugs }: { words: DictWord[]; slugs: Record<string, str
           <label className="flex-1 min-w-0 flex items-center gap-3 px-4 sm:px-[18px] h-[58px] rounded-[14px] bg-s2 border border-line2 text-faint focus-within:border-lineh">
             <Raw html={I.search()} /><span className="sr-only">Kelime</span>
             <input ref={inputRef} data-search value={input} onChange={(e) => setInput(e.target.value)} maxLength={40} autoComplete="off" autoCapitalize="none" spellCheck={false} enterKeyHint="search"
-              placeholder="Örnek: ketebe, afvan, müderris" className="flex-1 min-w-0 bg-transparent border-0 outline-hidden text-ink font-semibold text-lg placeholder:text-faint placeholder:font-medium" />
-            {canVoice && (
-              <button type="button" onClick={voice} aria-label={listening ? 'Dinleniyor, durdurmak için dokun' : 'Söyleyerek ara'} title="Söyleyerek ara"
-                className={`w-10 h-10 -mr-2 shrink-0 rounded-full inline-flex items-center justify-center ${listening ? 'bg-bad text-onacc animate-pulse' : 'text-acct hover:bg-chip'}`}>
+              placeholder="elma, ketebe, كتب" className="flex-1 min-w-0 bg-transparent border-0 outline-hidden text-ink font-semibold text-lg placeholder:text-faint placeholder:font-medium" />
+            {voice.can && (
+              <button type="button" onClick={voice.toggle} aria-label={voice.listening ? 'Dinleniyor, durdurmak için dokun' : 'Söyleyerek ara'} title="Söyleyerek ara"
+                className={`w-10 h-10 -mr-2 shrink-0 rounded-full inline-flex items-center justify-center ${voice.listening ? 'bg-bad text-onacc animate-pulse' : 'text-acct hover:bg-chip'}`}>
                 <Raw html={I.mic(20)} />
               </button>
             )}
@@ -355,7 +329,37 @@ function Lookup({ words, slugs }: { words: DictWord[]; slugs: Record<string, str
       </form>
 
       {results}
+      {q && <Pages q={q} />}
+      {!q && (
+        <nav aria-label="Kelime sayfaları" className="grid sm:grid-cols-2 gap-x-10">
+          {NAV_GROUPS.find((g) => g.id === 'words')!.links.filter((l) => l.href !== '/kelime-bul').map((l) => (
+            <Link key={l.href} href={l.href} prefetch={false} className="min-h-[68px] py-2.5 flex items-center gap-4 border-t border-line2 text-ink hover:text-acct">
+              <span className="flex-1 min-w-0 flex flex-col"><span className="font-bold">{l.label}</span><span className="text-[15px] text-mute">{l.desc}</span></span>
+              <span className="text-mute2"><Raw html={I.arrow(17)} /></span>
+            </Link>
+          ))}
+        </nav>
+      )}
     </div>
+  );
+}
+
+/** Aranan sözcükle ilgili dersler, rehber yazıları ve listeler ("saat", "zamir") */
+function Pages({ q }: { q: string }) {
+  const data = useSearchData();
+  useEffect(() => { loadSearch(); }, []);
+  const list = useMemo(() => (data ? searchPages(data.pages, q, 5) : []), [data, q]);
+  if (!list.length) return null;
+  return (
+    <Group title="İlgili sayfalar">
+      <ul className="m-0 p-0 list-none">
+        {list.map(([title, kind, href]) => (
+          <li key={href} className="border-t border-line2">
+            <Link href={href} prefetch={false} className="min-h-14 py-2 flex items-center gap-4 text-ink hover:text-acct"><span className="flex-1 font-bold">{title}</span><span className="text-sm text-mute">{kind}</span></Link>
+          </li>
+        ))}
+      </ul>
+    </Group>
   );
 }
 
@@ -400,13 +404,13 @@ function ResultCard({ c }: { c: Card }) {
         </div>
         <div className="flex items-center gap-3">
           <Raw html={tx.ar(c.ar, 'text-[40px] leading-tight text-ink')} />
-          <SayBtn text={c.ar} cls="w-11 h-11" />
+          <SayBtn text={c.ar} name={c.tr} cls="w-11 h-11" />
         </div>
       </div>
       {c.note && <p className="m-0 flex gap-2 text-[15px] text-prose leading-relaxed"><span className="text-acct shrink-0 mt-0.5"><Raw html={I.bulb(16)} /></span><Raw html={tx.text(c.note)} /></p>}
       {c.example?.ar && (
         <div className="flex items-center gap-3 flex-wrap p-3 rounded-xl bg-s1 border border-line">
-          <SayBtn text={c.example.ar} cls="w-9 h-9" size={16} />
+          <SayBtn text={c.example.ar} name={c.example.tr} cls="w-9 h-9" size={16} />
           <Raw html={tx.ar(c.example.ar, 'text-[22px] text-ink')} />
           <span className="text-[15px] text-soft">{c.example.tr}</span>
         </div>
@@ -420,7 +424,7 @@ function ResultCard({ c }: { c: Card }) {
         {known && known.tr.length > 0 && <span className="text-mute2">Türkçede: {known.tr.slice(0, 5).join(', ')}</span>}
         <AddToList word={c} />
         {c.slug && <Link href={`/kelime/${c.slug}`} className="px-2.5 py-1 rounded-full bg-s2 border border-line3 text-soft text-xs font-semibold hover:text-ink hover:border-lineh">Kelime sayfası</Link>}
-        {c.topics?.map((t) => <Link key={t.id} href={`/konu/${t.id}`} className="px-2.5 py-1 rounded-full bg-okbg border border-okln text-okt text-xs font-semibold hover:text-ink">Derste: {t.name}</Link>)}
+        {c.topics?.map((t) => <Link key={t.id} href={`/konu/${t.id}`} className="px-2.5 py-1 rounded-full bg-chip border border-chipln text-acct text-xs font-semibold hover:text-ink">Derste: {t.name}</Link>)}
       </div>
     </article>
   );

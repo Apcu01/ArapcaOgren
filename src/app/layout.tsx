@@ -49,7 +49,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // Ses eşlemesinin yalnızca sürümü gömülür; eşlemenin kendisini tarayıcı bir kez indirip saklar
   const audioV = await getAudioVersion();
   return (
-    <html lang="tr" data-theme="dark" className={`${sans.variable} ${arabic.variable}`} suppressHydrationWarning>
+    <html lang="tr" data-theme="system" className={`${sans.variable} ${arabic.variable}`} suppressHydrationWarning>
       <head>
         {/* Ziyaretçi istatistikleri (stats.minefox.net) — çerezsiz; /admin sayfaları sayılmaz */}
         <script defer src="https://stats.minefox.net/script.js" data-site="4v8cc95jeg" data-exclude="/admin" />

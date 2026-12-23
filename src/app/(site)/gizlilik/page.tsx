@@ -67,6 +67,7 @@ export default function PrivacyPage() {
         <ul>
           <li>Hesap bilgilerin ve öğrenme kayıtların, hesabını silene kadar.</li>
           <li>Oturumlar en fazla 30 gün; güvenlik kayıtları (IP adresi ve deneme kayıtları) 1 gün.</li>
+          <li>Site kullanım kayıtları: sayfa açılışları en fazla 6 ay, ders, alıştırma ve kelime arama kayıtları en fazla 1 yıl.</li>
           <li>Hesabını sildiğinde hesap bilgilerin, ilerlemen, listelerin, sınıf üyeliklerin ve bildirim aboneliğin hemen silinir. Site kullanım kayıtları ve hata bildirimleri adından ve e-posta adresinden ayrılmış olarak istatistik için kalabilir.</li>
         </ul>
       </Sec>

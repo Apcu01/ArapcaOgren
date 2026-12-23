@@ -10,6 +10,7 @@ import AddToList from '../lists/AddToList';
 import { bareWord, READING_TOPIC, sentenceAr, type Reading } from '@/lib/readings';
 import { shuffle } from '@/lib/text';
 import { hash53 } from '@/lib/qkey';
+import { smooth } from '@/lib/scroll';
 
 type Nav = { slug: string; title: string } | null;
 
@@ -30,7 +31,7 @@ export default function ReadingView({ reading: r, lesson, next, preview = false 
     for (let i = from; i < r.sentences.length; i++) {
       if (run.current !== me) return;
       setReading(i);
-      document.getElementById('c' + i)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      document.getElementById('c' + i)?.scrollIntoView({ behavior: smooth(), block: 'nearest' });
       await playUntilEnd(sentenceAr(r.sentences[i]));
       if (run.current !== me) return;
       await new Promise((ok) => setTimeout(ok, 350));
@@ -64,7 +65,7 @@ export default function ReadingView({ reading: r, lesson, next, preview = false 
         <button type="button" aria-pressed={allTr} onClick={() => setAllTr(!allTr)} className={`h-11 px-4 rounded-xl border font-semibold text-sm ${allTr ? 'border-acc bg-chip text-acct' : 'border-line3 bg-s2 text-soft hover:text-ink'}`}>
           {allTr ? 'Çevirileri gizle' : 'Çevirileri göster'}
         </button>
-        <span className="text-xs text-faint ml-auto hidden sm:inline">Bir kelimeye dokun: anlamı ve sesi</span>
+        <span className="text-[13px] text-mute2 sm:ml-auto max-sm:w-full">Bir kelimeye dokun: anlamı ve sesi</span>
       </div>
 
       <article className="flex flex-col gap-3" aria-label="Metin">
@@ -78,23 +79,23 @@ export default function ReadingView({ reading: r, lesson, next, preview = false 
                     const on = sel?.s === i && sel?.w === j;
                     return (
                       <button key={j} type="button" onClick={() => { setSel(on ? null : { s: i, w: j }); if (!on) speak(bareWord(t[0])); }}
-                        aria-label={`${bareWord(t[0])}: ${t[1]}`} aria-expanded={on}
+                        aria-expanded={on}
                         className={`ar text-[28px] sm:text-[32px] leading-[1.7] px-1 rounded-lg ${on ? 'bg-chip text-acct ring-1 ring-acc' : 'text-ink hover:bg-s3'}`}>
-                        {tx.showAr(t[0])}
+                        {tx.showAr(t[0])}<span className="sr-only" lang="tr" dir="ltr">: {t[1]}</span>
                       </button>
                     );
                   })}
                 </div>
                 <div className="flex flex-col gap-1.5 shrink-0">
                   <button type="button" onClick={() => one(i)} aria-label={`${i + 1}. cümleyi dinle`} className="w-10 h-10 rounded-full border border-line3 bg-chip text-acct inline-flex items-center justify-center hover:border-lineh"><Raw html={I.speaker(17)} /></button>
-                  {!allTr && <button type="button" onClick={() => toggleTr(i)} aria-pressed={open} aria-label="Çeviriyi göster" title="Çeviri" className={`w-10 h-10 rounded-full border text-xs font-bold ${open ? 'border-acc text-acct bg-chip' : 'border-line3 bg-s2 text-soft'}`}>TR</button>}
+                  {!allTr && <button type="button" onClick={() => toggleTr(i)} aria-pressed={open} aria-label={`TR: ${i + 1}. cümlenin çevirisi`} title="Çeviri" className={`w-10 h-10 rounded-full border text-xs font-bold ${open ? 'border-acc text-acct bg-chip' : 'border-line3 bg-s2 text-soft'}`}>TR</button>}
                 </div>
               </div>
               {sel?.s === i && picked && (
                 <div className="pop flex flex-wrap items-center gap-3 p-3 rounded-xl bg-s3 border border-line3" role="status">
                   <span className="ar text-[30px] text-ink" lang="ar" dir="rtl">{tx.showAr(bareWord(picked[0]))}</span>
                   <span className="flex-1 min-w-[120px] text-[17px] font-semibold text-soft">{picked[1]}</span>
-                  <button type="button" data-say={bareWord(picked[0])} aria-label="Kelimeyi dinle" className="w-10 h-10 rounded-full border border-line3 bg-chip text-acct inline-flex items-center justify-center"><Raw html={I.speaker(16)} /></button>
+                  <button type="button" data-say={bareWord(picked[0])} aria-label={`${picked[1]}: dinle`} className="w-10 h-10 rounded-full border border-line3 bg-chip text-acct inline-flex items-center justify-center"><Raw html={I.speaker(16)} /></button>
                   <AddToList word={{ ar: bareWord(picked[0]), tr: picked[1] }} compact />
                 </div>
               )}
@@ -133,7 +134,7 @@ function Questions({ r, preview }: { r: Reading; preview: boolean }) {
       // Soru bazında istatistik (yönetim panelindeki okuma istatistikleri)
       track('activity', { topicId: READING_TOPIC, actKey: r.slug, score, answers: r.questions.map((q, i) => ({ qk: 'q' + hash53(q.q), label: q.q.slice(0, 255), ok: ans[i] === q.a })) });
     }
-    document.getElementById('sorular')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('sorular')?.scrollIntoView({ behavior: smooth(), block: 'start' });
   }
   function again() { setAns({}); setChecked(false); setOrder(r.questions.map((q) => shuffle(q.options))); }
 

@@ -5,6 +5,7 @@ import { SITE_NAME } from '@/lib/site';
 import { useApp } from './AppProvider';
 import { arabic, sans } from '@/lib/fonts';
 import { I, Raw } from './icons';
+import { useDialog } from '@/lib/use-dialog';
 
 type Props = { topicName: string; topicAr: string; topicId: string; score: number; acts: number; congrats?: boolean; onClose: () => void };
 
@@ -60,6 +61,8 @@ async function draw(canvas: HTMLCanvasElement, p: Props, name: string | null, ha
 export default function ShareCard(p: Props) {
   const { user, tx } = useApp();
   const ref = useRef<HTMLCanvasElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  useDialog(box, true, p.onClose);
   const [url, setUrl] = useState<string | null>(null);
   const [canShare, setCanShare] = useState(false);
   const file = `arapcaogren-${p.topicId}.png`;
@@ -83,7 +86,7 @@ export default function ShareCard(p: Props) {
   }
 
   return (
-    <div className="fixed inset-0 z-85 bg-bg/90 backdrop-blur flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Paylaşım kartı" onClick={p.onClose}>
+    <div ref={box} tabIndex={-1} className="fixed inset-0 z-85 bg-bg/90 backdrop-blur flex items-center justify-center p-4 outline-hidden" role="dialog" aria-modal="true" aria-label="Paylaşım kartı" onClick={p.onClose}>
       <div className="w-full max-w-[760px] p-5 sm:p-6 rounded-[22px] bg-s4 border border-line3 flex flex-col gap-5" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-1">

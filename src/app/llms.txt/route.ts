@@ -53,6 +53,8 @@ export async function GET() {
   L.push(`- [Arapça kelimeler](${base}/kelime): ${words.length} kelimenin her biri için ayrı sayfa (harekeli yazım, okunuş, anlam, kök)`);
   L.push(`- [Arapça yazılışı](${base}/arapca-yazilisi): Türkçe kelimenin Arapça yazımı; [${NAMES.length} ismin Arapça yazılışı](${base}/arapca-yazilisi/isimler)`);
   L.push(`- [Arapça fiil çekimi](${base}/fiil-cekimi): ${VERBS.length} fiilin mazi, muzari, mansup, meczum ve emir tabloları, okunuşlarıyla`);
+  L.push(`- [Emsile tablosu](${base}/fiil-cekimi/emsile): 24 siga (emsile-i muhtelife) ve muttaride çekimi; nasara, ketebe ve 6 fiille daha`);
+  L.push(`- [Dinî ifadelerin Arapça yazılışı](${base}/arapca-yazilisi/dini-ifadeler): maşallah, inşallah, hayırlı cumalar; yazılışı, okunuşu, anlamı, cevabı ve namaz vakitleri`);
   L.push(`- [Kısa sureler kelime kelime](${base}/kisa-sureler): Fâtiha, Kadir, Asr, Kevser, İhlâs, Felak ve Nâs surelerinde her kelimenin anlamı`);
   L.push(`- [Çalışma kâğıtları](${base}/calisma-kagidi): yazdırılabilir alıştırmalar, kelime kartları ve harf yazma föyü; ${GRADES.map((g) => `[${g}. sınıf](${base}/calisma-kagidi/${gradeSlug(g)})`).join(', ')} üniteleri için hazır PDF`);
   L.push(`- [Öğretmenler için](${base}/ogretmenler): ünite kâğıtları, canlı yarışma, sınıf ve ödev takibi`);
@@ -60,6 +62,7 @@ export async function GET() {
   L.push(`- [Türkçedeki Arapça kelimeler](${base}/turkcedeki-arapca): Türkçeye Arapçadan geçen kelimeler ve anlam farkları`);
   L.push(`- [Zıt ve eş anlamlılar](${base}/zit-es-anlamlilar)`);
   L.push(`- [Yazı atölyesi: Arapça yazım denetimi](${base}/yazma)`);
+  L.push(`- [Alıştırmalar ve kelime oyunları](${base}/alistir): üyelik istemeyen kartlar, testler ve oyunlar`);
   L.push(`- [Hazır kelime listeleri](${base}/hazir-listeler): ${READY_LISTS.length} liste`);
   L.push(`- [Arapça klavye](${base}/alfabe/klavye): Arapça yazmayı öğrenme alıştırması`);
   L.push(`- [Canlı yarışma](${base}/canli): sınıflar için PIN ile katılınan kelime yarışması`, '');

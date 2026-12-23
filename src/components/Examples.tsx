@@ -8,7 +8,7 @@ export default function Examples({ items }: { items: WordExample[] }) {
     <ul className="m-0 p-0 list-none flex flex-col gap-2.5">
       {items.map((e) => (
         <li key={e.ar} className="p-4 rounded-xl bg-s3 border border-line flex items-start gap-3">
-          <SayBtn text={e.ar} cls="w-9 h-9 mt-1" size={16} />
+          <SayBtn text={e.ar} name={e.tr} cls="w-9 h-9 mt-1" size={16} />
           <div className="flex-1 min-w-0 flex flex-col gap-1">
             <Ar t={e.ar} className="text-[25px] leading-[1.8] text-ink text-right" />
             {e.tl && <span className="text-[15px] text-mute2">{e.tl}</span>}

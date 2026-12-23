@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Ar, SayBtn } from './AppProvider';
-import type { Block, Col } from '@/lib/guides';
+import { I, Raw } from './icons';
+import type { Block, Col, GuideSection } from '@/lib/guides';
 
 /* Rehber yazılarının gövdesi: src/lib/guides.ts içindeki bloklar sunucuda çizilir.
    Satır içi biçimler: [yazı](/adres), **kalın**, {{Arapça}} */
@@ -38,12 +39,31 @@ export function GuideBlock({ b }: { b: Block }) {
   if ('ul' in b) return <ul>{b.ul.map((x, i) => <li key={i}><Rich text={x} /></li>)}</ul>;
   if ('ol' in b) return <ol>{b.ol.map((x, i) => <li key={i}><Rich text={x} /></li>)}</ol>;
   const t = b.table;
+  if ('more' in b) {
+    return (
+      <details className="group border-y border-line2 -mt-px">
+        <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer min-h-14 flex items-center justify-between gap-4 font-bold text-ink hover:text-acct">{b.more}<span className="text-mute group-open:rotate-180 transition-transform"><Raw html={I.down(18)} /></span></summary>
+        <div className="pb-4"><GuideBlock b={{ table: t }} /></div>
+      </details>
+    );
+  }
   return (
-    <div className="overflow-x-auto -mx-1 rounded-2xl border border-line bg-s1">
+    // Dar ekranda yana kayar: klavyeyle de kaydırılabilsin diye odaklanır
+    <div tabIndex={0} role="region" aria-label={`Tablo: ${t.head.filter(Boolean).join(', ')}`} className="focus-ring overflow-x-auto -mx-1 rounded-2xl border border-line bg-s1">
       <table className="lt">
         <thead><tr>{t.head.map((h) => <th key={h}>{h}</th>)}</tr></thead>
         <tbody>{t.rows.map((r, i) => <tr key={i}>{r.map((v, j) => <Cell key={j} col={t.cols[j] || 't'} v={v} />)}</tr>)}</tbody>
       </table>
     </div>
   );
+}
+
+/** Yazının bölümleri: rehber yazıları ve alfabe sayfasının altındaki anlatım */
+export function GuideSections({ sections }: { sections: GuideSection[] }) {
+  return sections.map((s) => (
+    <section key={s.id} id={s.id} className="gec scroll-mt-20 flex flex-col gap-3 leading-relaxed text-soft text-[17px] [&_ul]:m-0 [&_ul]:pl-5 [&_ul]:flex [&_ul]:flex-col [&_ul]:gap-2 [&_ul]:list-disc [&_ol]:m-0 [&_ol]:pl-5 [&_ol]:flex [&_ol]:flex-col [&_ol]:gap-2 [&_ol]:list-decimal [&_p]:m-0 [&_b]:text-ink">
+      <h2 className="m-0 text-[24px] font-bold text-ink tracking-tight">{s.h}</h2>
+      {s.blocks.map((b, i) => <GuideBlock key={i} b={b} />)}
+    </section>
+  ));
 }

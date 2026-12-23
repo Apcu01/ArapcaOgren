@@ -28,7 +28,7 @@ export default function SavedWords({ fallback }: { fallback: ReactNode }) {
               <span className="flex-[1_1_130px] min-w-0 font-semibold text-ink wrap-break-word">{w.tr}</span>
               <span className="ml-auto max-w-full flex flex-col items-end text-right"><Ar t={w.ar} className="text-[23px] leading-[1.5] text-ink" /><span className="tl text-xs text-mute">{w.tl}</span></span>
             </div>
-            <SayBtn text={w.ar} />
+            <SayBtn text={w.ar} name={w.tr} />
             <button type="button" onClick={() => removeSaved(w.ar)} aria-label={`${w.tr}: kayıttan çıkar`} title="Kayıttan çıkar" className="w-10 h-10 shrink-0 rounded-full text-faint hover:text-bad hover:bg-badbg inline-flex items-center justify-center"><Raw html={I.trash(17)} /></button>
           </li>
         ))}

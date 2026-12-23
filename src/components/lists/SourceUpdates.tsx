@@ -6,6 +6,7 @@ import { Ar, useApp } from '../AppProvider';
 import { I, Raw } from '../icons';
 import { jsonFetch } from './useList';
 import type { SyncDiff } from '@/lib/study';
+import { useDialog } from '@/lib/use-dialog';
 
 export default function SourceUpdates({ listId, onApplied }: { listId: number; onApplied: () => void }) {
   const [diff, setDiff] = useState<SyncDiff | null>(null);
@@ -42,11 +43,7 @@ function Review({ listId, diff, onClose, onDone }: { listId: number; diff: SyncD
   const [remove, setRemove] = useState(() => new Set(diff.removed.map((x) => x.id)));
   const [busy, setBusy] = useState(false);
   const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const prev = document.activeElement as HTMLElement | null;
-    box.current?.querySelector<HTMLElement>('button')?.focus();
-    return () => prev?.focus();
-  }, []);
+  useDialog(box);
   const toggle = (set: Set<number>, fn: (s: Set<number>) => void, id: number) => { const n = new Set(set); if (n.has(id)) n.delete(id); else n.add(id); fn(n); };
 
   async function apply(none = false) {

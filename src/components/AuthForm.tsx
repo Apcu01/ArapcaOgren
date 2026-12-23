@@ -104,10 +104,9 @@ export default function AuthForm({ mode, google = false, error }: { mode: 'login
   return (
     <div className="max-w-[1240px] mx-auto px-4 sm:px-6 pt-10 sm:pt-16 pb-20 flex flex-wrap gap-10 items-start justify-center">
       <div className="flex-[1_1_380px] max-w-[460px] flex flex-col gap-4 pt-2">
-        <span className="text-[13px] font-semibold tracking-[.12em] uppercase text-lab">{isReg ? 'Hesap aç' : 'Giriş yap'}</span>
-        <h1 className="m-0 text-[36px] sm:text-[44px] leading-[1.1] tracking-[-0.025em] font-bold">{isReg ? 'İlerlemen her cihazda seninle' : 'Tekrar hoş geldin'}</h1>
+        <h1 className="m-0 text-[36px] sm:text-[44px] leading-[1.1] tracking-[-0.025em] font-bold">{isReg ? 'Hesap aç' : 'Giriş yap'}</h1>
         <p className="m-0 text-lg leading-relaxed text-mute">
-          Hesap açmak zorunlu değil: bütün dersler ve etkinlikler hesapsız da çalışır. Hesabın olursa okuduğun konular, etkinlik skorların ve serin veritabanına kaydedilir; telefondan, bilgisayardan kaldığın yerden devam edersin.
+          Hesap açmak zorunlu değil: bütün dersler ve etkinlikler hesapsız da çalışır. Hesabın olursa okuduğun konular, etkinlik skorların ve serin hesabında saklanır; telefondan ya da bilgisayardan kaldığın yerden devam edersin.
         </p>
         <div className="flex gap-3 p-4 sm:p-5 rounded-2xl bg-progbg/60 border border-progln">
           <span className="text-prog shrink-0 mt-0.5"><Raw html={I.bulb(20)} /></span>

@@ -22,7 +22,7 @@ test('Kelime bul: yazılan harfler birebir aranır', async ({ page }) => {
   // سِتَّة (altı) sin ile yazılır; ş yazıldığı için önerilmez
   await expect(page.locator('article').filter({ hasText: 'altı' })).toHaveCount(0);
 
-  await page.getByPlaceholder('Örnek: ketebe, afvan, müderris').fill('uhavile');
+  await page.getByPlaceholder('elma, ketebe, كتب').fill('uhavile');
   await page.getByRole('button', { name: 'Bul', exact: true }).click();
   // Sözlük büyüdükçe tam eşleşme de çıkabiliyor; her durumda aynı harfli, harekesi farklı kelimeler de gösterilir
   await expect(page.getByRole('heading', { name: /^(Bunu mu demek istedin\?|Sözlüğümüzden)$/ })).toBeVisible();

@@ -6,6 +6,7 @@ import { Ar } from '../../AppProvider';
 import { Face } from '../parts';
 import type { ModeProps } from '../StudyShell';
 import { answerOf, buildTest, DIR_LABEL, fmtTime, grade, type Dir, type ListItem, type Q, type Side, type TestTypes } from '@/lib/study';
+import { smooth } from '@/lib/scroll';
 
 const TYPE_LABEL: Record<keyof TestTypes, string> = { tf: 'Doğru / Yanlış', mc: 'Çoktan seçmeli', match: 'Eşleştirme', write: 'Yazılı' };
 /** Cevaplar: tf -> boolean, mc -> seçilen kelime id, write -> metin, match -> kelime id -> seçilen cevap id */
@@ -77,7 +78,7 @@ export default function TestMode({ items, opts, study }: ModeProps) {
     });
     study.flush();
     setResult({ ok, ms: Date.now() - started.current });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: smooth() });
   }
 
   const wrongItems = result ? (() => {

@@ -49,7 +49,7 @@ export default function LoanwordsView() {
           <span className="text-lg font-bold text-ink leading-tight">{w.tr}</span>
           <span className={`text-xs font-semibold ${w.same ? 'text-okt' : 'text-prog'}`}>{w.same ? 'Aynı anlamda' : 'Anlamı farklı'}</span>
         </span>
-        <SayBtn text={w.ar} size={16} cls="w-9 h-9" />
+        <SayBtn text={w.ar} name={w.tr} size={16} cls="w-9 h-9" />
       </div>
       <span className="flex items-baseline justify-between gap-3 flex-wrap">
         <Raw html={tx.ar(w.ar, 'text-[28px] leading-[1.35]')} />
@@ -63,7 +63,6 @@ export default function LoanwordsView() {
   return (
     <div className="max-w-[1100px] mx-auto px-4 sm:px-6 pt-10 pb-20 flex flex-col gap-10">
       <div className="flex flex-col gap-3 max-w-[780px]">
-        <span className="text-[13px] font-semibold tracking-[.12em] uppercase text-lab">Kelime çalışması</span>
         <h1 className="m-0 text-[34px] sm:text-[44px] font-bold tracking-tight leading-tight">Türkçedeki Arapça kelimeler</h1>
         <p className="m-0 text-mute text-lg leading-relaxed">
           Arapçaya sıfırdan başlamıyorsun: kitap, saat, hayat, dünya gibi her gün kullandığın kelimeler Arapçadan gelir.
@@ -94,7 +93,7 @@ export default function LoanwordsView() {
           {FILTERS.map(([k, l]) => (
             <button key={k} type="button" role="radio" aria-checked={filter === k} onClick={() => setFilter(k)}
               className={`h-10 px-4 rounded-full text-sm font-semibold border ${filter === k ? 'bg-acc text-onacc border-acc' : 'bg-s2 text-soft border-line2 hover:border-lineh'}`}>
-              {l} <span className="opacity-70">{counts[k]}</span>
+              {l} <span className={filter === k ? '' : 'text-mute2 font-normal'}>{counts[k]}</span>
             </button>
           ))}
         </div>

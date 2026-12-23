@@ -5,6 +5,7 @@ import { getReadings } from '@/lib/reading-store';
 import HomeView from '@/components/HomeView';
 import { HOME_FAQ } from '@/lib/faq';
 import { SITE_DESC, SITE_NAME, siteOrigin } from '@/lib/site';
+import { topicSeo } from '@/lib/topic-seo';
 import { getTopics, topicSummary } from '@/lib/topics';
 import { pageMeta } from '@/lib/seo';
 
@@ -14,15 +15,11 @@ export const metadata = pageMeta({ title: `Arapça Öğren: Ücretsiz Arapça De
 // Rehber yazılarına ve okuma metinlerine ana sayfadan doğrudan bağlantı: arama motorları bu sayfaları daha çabuk bulur
 function LinkShelf({ id, title, all, allLabel, items }: { id: string; title: string; all: string; allLabel: string; items: { href: string; label: string }[] }) {
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-4">
-      <div className="flex items-baseline justify-between gap-4">
-        <h2 id={id} className="m-0 text-[24px] font-bold tracking-tight">{title}</h2>
-        <Link href={all} className="text-sm font-semibold text-acct hover:text-ink">{allLabel}</Link>
-      </div>
-      <ul className="m-0 p-0 list-none flex flex-wrap gap-2">
-        {items.map((l) => (
-          <li key={l.href}><Link href={l.href} prefetch={false} className="inline-flex items-center h-9 px-3.5 rounded-full bg-s3 border border-line text-sm text-soft hover:text-ink hover:border-lineh">{l.label}</Link></li>
-        ))}
+    <section aria-labelledby={id} className="flex flex-col gap-2.5">
+      <h2 id={id} className="m-0 text-xl font-bold tracking-tight">{title}</h2>
+      <ul className="m-0 p-0 list-none flex flex-wrap gap-x-5">
+        {items.map((l) => <li key={l.href}><Link href={l.href} prefetch={false} className="min-h-9 inline-flex items-center text-[15px]">{l.label}</Link></li>)}
+        <li><Link href={all} prefetch={false} className="min-h-9 inline-flex items-center text-[15px] font-bold">{allLabel}</Link></li>
       </ul>
     </section>
   );
@@ -35,7 +32,7 @@ export default async function HomePage() {
   const ld = {
     '@context': 'https://schema.org',
     '@graph': [
-      { '@type': 'WebSite', '@id': base + '/#site', name: SITE_NAME, description: SITE_DESC, inLanguage: 'tr', url: base + '/', publisher: { '@id': base + '/#org' } },
+      { '@type': 'WebSite', '@id': base + '/#site', name: SITE_NAME, alternateName: ['Arapça Öğren', 'arapcaogren.com'], description: SITE_DESC, inLanguage: 'tr', url: base + '/', publisher: { '@id': base + '/#org' } },
       {
         '@type': 'EducationalOrganization', '@id': base + '/#org', name: SITE_NAME, url: base + '/', logo: base + '/apple-icon.png', description: SITE_DESC,
         knowsLanguage: ['tr', 'ar'], areaServed: 'TR'
@@ -45,12 +42,12 @@ export default async function HomePage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
-      <HomeView topics={topics.map(topicSummary)} />
-      <div className="gec max-w-[1240px] mx-auto px-4 sm:px-6 -mt-8 pb-14 grid gap-8 lg:grid-cols-2">
-        <LinkShelf id="rehber-yazilari" title="Rehber yazıları" all="/rehber" allLabel="Bütün rehber" items={GUIDES.map((g) => ({ href: `/rehber/${g.slug}`, label: g.short }))} />
-        <LinkShelf id="okuma-metinleri" title="Okuma metinleri" all="/okuma" allLabel="Bütün metinler" items={readings.map((r) => ({ href: `/okuma/${r.slug}`, label: `${r.title} · ${r.level}` }))} />
+      <HomeView topics={topics.map((t) => ({ ...topicSummary(t), short: topicSeo(t).short }))} />
+      <div className="gec max-w-[1120px] mx-auto px-4 sm:px-6 pb-11 lg:pb-16"><FaqList items={HOME_FAQ} /></div>
+      <div className="gec max-w-[1120px] mx-auto px-4 sm:px-6 pb-14 grid gap-x-14 gap-y-8 lg:grid-cols-2">
+        <LinkShelf id="rehber-yazilari" title="Rehber yazıları" all="/rehber" allLabel="Bütün rehber" items={[{ href: '/alfabe', label: 'Arap alfabesi' }, ...GUIDES.map((g) => ({ href: `/rehber/${g.slug}`, label: g.short }))]} />
+        <LinkShelf id="okuma-metinleri" title="Okuma metinleri" all="/okuma" allLabel="Bütün metinler" items={readings.map((r) => ({ href: `/okuma/${r.slug}`, label: r.title }))} />
       </div>
-      <div className="gec max-w-[1240px] mx-auto px-4 sm:px-6 pb-20"><FaqList items={HOME_FAQ} /></div>
     </>
   );
 }

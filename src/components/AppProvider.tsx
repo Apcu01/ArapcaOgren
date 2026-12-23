@@ -510,6 +510,23 @@ export function AppProvider({ audioV, children }: {
     return () => document.removeEventListener('click', h);
   }, [speak]);
 
+  // Sekmeler ve seçenek grupları ok tuşlarıyla gezilir (Home / End: ilk ve son)
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => {
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, Home: -Infinity, End: Infinity }[e.key];
+      const at = step && !e.altKey && !e.ctrlKey && !e.metaKey ? (e.target as HTMLElement).closest?.<HTMLElement>('[role="radio"], [role="tab"]') : null;
+      const items = [...(at?.closest('[role="radiogroup"], [role="tablist"]')?.querySelectorAll<HTMLButtonElement>('[role="radio"], [role="tab"]') ?? [])].filter((x) => !x.disabled);
+      if (!at || items.length < 2) return;
+      e.preventDefault();
+      const i = items.indexOf(at as HTMLButtonElement);
+      const to = items[step === -Infinity ? 0 : step === Infinity ? items.length - 1 : (i + step! + items.length) % items.length];
+      to.focus();
+      to.click();
+    };
+    document.addEventListener('keydown', h);
+    return () => document.removeEventListener('keydown', h);
+  }, []);
+
   /* ---------- Site istatistikleri ---------- */
   const track = useCallback((type: 'view' | 'lesson' | 'activity', data: Record<string, unknown> = {}) => {
     post('/api/events', { type, anonId: anonId(), ...data });
@@ -535,7 +552,7 @@ export function AppProvider({ audioV, children }: {
       <div
         id="toast"
         role="status"
-        className="fixed left-1/2 -translate-x-1/2 bottom-6 z-90 max-w-[92vw] w-[440px] px-5 py-4 rounded-2xl bg-s5 border border-line3 text-sm text-ink shadow-2xl transition-opacity duration-200 pointer-events-none"
+        className="fixed left-1/2 -translate-x-1/2 bottom-[calc(74px+env(safe-area-inset-bottom))] lg:bottom-6 z-90 max-w-[92vw] w-[440px] px-5 py-4 rounded-2xl bg-s5 border border-line3 text-sm text-ink shadow-2xl transition-opacity duration-200 pointer-events-none"
         style={{ opacity: toastMsg ? 1 : 0 }}
       >
         {toastMsg}
@@ -587,13 +604,13 @@ export function Ar({ t, className = '' }: { t: string; className?: string }) {
 /** Boyut verilmişse (w-9 h-9 gibi) varsayılan w-10 h-10 eklenmez: iki boyut sınıfı yan yana olursa hangisinin kazanacağı Tailwind sürümüne bağlı */
 const sayCls = (cls: string) => `inline-flex items-center justify-center shrink-0 ${/(^|\s)w-/.test(cls) ? '' : 'w-10 h-10 '}rounded-full border border-line3 bg-chip text-acct hover:text-ink hover:border-lineh ${cls}`;
 
-/** Sesli dinleme düğmesi (eski sayBtn) */
-export function SayBtn({ text, cls = '', size = 18 }: { text: string; cls?: string; size?: number }) {
+/** Sesli dinleme düğmesi. name: kelimenin Türkçesi; düğmenin adına girer ki ekran okuyucuda sayfadaki bütün düğmeler aynı adı taşımasın */
+export function SayBtn({ text, name, cls = '', size = 18 }: { text: string; name?: string; cls?: string; size?: number }) {
   return (
     <button
       type="button"
       data-say={text}
-      aria-label="Sesli dinle"
+      aria-label={`${name || text}: dinle`}
       title="Dinle"
       className={sayCls(cls)}
       dangerouslySetInnerHTML={{ __html: I.speaker(size) }}
@@ -601,4 +618,4 @@ export function SayBtn({ text, cls = '', size = 18 }: { text: string; cls?: stri
   );
 }
 export const sayBtnHtml = (text: string, cls = '', size = 18) =>
-  `<button type="button" data-say="${esc(text)}" aria-label="Sesli dinle" title="Dinle" class="${sayCls(cls)}">${I.speaker(size)}</button>`;
+  `<button type="button" data-say="${esc(text)}" aria-label="${esc(text)}: dinle" title="Dinle" class="${sayCls(cls)}">${I.speaker(size)}</button>`;

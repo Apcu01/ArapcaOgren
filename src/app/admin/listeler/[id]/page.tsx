@@ -23,7 +23,7 @@ export default async function AdminListDetail({ params }: { params: Promise<{ id
   const correct = l.items.reduce((n, x) => n + x.correct, 0);
   const best = [
     l.best.match != null && `Eşleştir: ${fmtTime(l.best.match)}`,
-    l.best.blast != null && `Blast: ${l.best.blast}`,
+    l.best.blast != null && `Göktaşı: ${l.best.blast}`,
     l.best.blocks != null && `Bloklar: ${l.best.blocks}`,
     l.best.charms != null && `Tılsım: ${l.best.charms}`
   ].filter(Boolean).join(' · ');

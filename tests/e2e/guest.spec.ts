@@ -17,12 +17,18 @@ async function finishQuiz(page: Page) {
   throw new Error('Etkinlik bitmedi');
 }
 
-test('ana sayfada konu araması Türkçe karakter olmadan da çalışır', async ({ page }) => {
+test('üstteki arama Türkçe karakter olmadan da ders ve kelime bulur', async ({ page }) => {
   await page.goto('/');
-  await page.getByPlaceholder('Ders ara: saatler, zamirler, şart').fill('sifat');
-  await expect(page.getByText(/\d+ ders bulundu/)).toBeVisible();
-  await expect(page.locator('#konular a[href="/konu/sifatlar"]')).toBeVisible();
-  await expect(page.locator('#konular a[href="/konu/saatler"]')).toHaveCount(0);
+  const box = page.getByRole('combobox', { name: 'Sitede ara' });
+  await box.fill('sifat');
+  await expect(page.getByRole('option', { name: /Sıfatlar Ders/ })).toBeVisible();
+  await box.fill('elma');
+  await expect(page.getByRole('option', { name: /^elma/ })).toBeVisible();
+  await box.press('Enter');
+  await expect(page).toHaveURL(/\/kelime-bul\?q=elma/);
+  await expect(page.getByRole('heading', { name: 'Türkçe “elma” kelimesinin Arapçası' })).toBeVisible();
+  // Kelime bulun kendi kutusu var: üstteki kutu gizli, sayfada tek arama
+  await expect(page.getByRole('combobox')).toHaveCount(0);
 });
 
 test('ders okunur, etkinlik çözülür ve ilerleme sayfasına yansır', async ({ page }) => {
@@ -46,9 +52,13 @@ test('ders okunur, etkinlik çözülür ve ilerleme sayfasına yansır', async (
   await expect(cal.getByText('Toplam çalışma').locator('xpath=following-sibling::span')).toHaveText('2');
 });
 
-test('açık tema seçilir ve sayfa yenilenince korunur', async ({ page }) => {
+test('tema cihazın ayarına uyar; seçilen tema sayfa yenilenince korunur', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(246, 240, 231)');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(14, 11, 9)');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'system');
   await page.getByRole('button', { name: 'Görünüm ayarları' }).click();
   await page.getByRole('radio', { name: /Açık/ }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
@@ -88,17 +98,21 @@ test('harf çizme alıştırması çizimi değerlendirir', async ({ page }) => {
 test.describe('mobil', () => {
   test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
 
-  test('hamburger menüden sayfa açılır ve sayfa yana taşmaz', async ({ page }) => {
+  test('alt sekmelerle gezilir ve sayfa yana taşmaz', async ({ page }) => {
+    const tabs = page.getByRole('navigation', { name: 'Bölümler', exact: true }).last();
     await page.goto('/');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
-    // Sayfa etkileşime hazır olana kadar (React yüklenene kadar) dokunuşu tekrarla
-    await expect(async () => {
-      await page.getByRole('button', { name: /Menüyü (aç|kapat)/ }).click();
-      await expect(page.locator('#mobil-menu')).toBeVisible({ timeout: 1000 });
-    }).toPass();
-    await page.locator('#mobil-menu').getByRole('link', { name: 'Sözlük' }).click();
-    await expect(page).toHaveURL(/\/sozluk$/);
-    await expect(page.locator('#mobil-menu')).toHaveCount(0);
+    for (const [name, url, h] of [['Alıştır', /\/alistir$/, 'Arapça alıştırmalar'], ['Ben', /\/ilerleme$/, 'İlerlemem'], ['Ara', /\/kelime-bul$/, 'Arapça kelime bul'], ['Dersler', /:\d+\/$|\.com\/$/, 'Arapçayı Türkçe anlatımla öğren.']] as const) {
+      await tabs.getByRole('link', { name }).click();
+      await expect(page).toHaveURL(url);
+      await expect(page.getByRole('heading', { name: h, level: 1 })).toBeVisible();
+      await expect(tabs.getByRole('link', { name })).toHaveAttribute('aria-current', 'page');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+    }
+    // Görünüm ayarları "Ben" sayfasından da açılır
+    await tabs.getByRole('link', { name: 'Ben' }).click();
+    await page.getByRole('button', { name: /^Görünüm ayarları Tema/ }).click();
+    await expect(page.getByRole('radiogroup', { name: 'Tema' })).toBeVisible();
   });
 });
 
@@ -129,8 +143,9 @@ test('kelime sayfası: kısa deneme çözülür, derse geçilir; arama kutusu Ke
   }
   await expect(quiz.getByText(/^4 soru(dan|nun)/)).toBeVisible();
   await expect(quiz.getByRole('link', { name: /^Dersine geç/ })).toHaveAttribute('href', /^\/konu\//);
-  await page.getByLabel('Kelime ara').fill('elma');
-  await page.getByLabel('Kelime ara').press('Enter');
+  const box = page.getByRole('combobox', { name: 'Sitede ara' });
+  await box.fill('elma');
+  await box.press('Enter');
   await expect(page).toHaveURL(/\/kelime-bul\?q=elma$/);
   await expect(page.getByRole('heading', { name: 'Türkçe “elma” kelimesinin Arapçası' })).toBeVisible();
 });

@@ -18,6 +18,8 @@ export type ClassTask = {
   /** Öğretmen görünümü: öğrenci numarası -> durum; öğrenci görünümü: yalnızca kendisi */
   status: Record<number, TaskStatus>;
 };
+/** Öğrencinin ana sayfasında: sınıftaki bitmemiş ödev sayısı ve en yakın son gün */
+export type OpenTasks = { id: number; name: string; n: number; due: string | null };
 export type ClassMember = { userId: number; name: string; joinedAt: string };
 export type ClassSummary = { id: number; name: string; owner: string; isOwner: boolean; members: number; tasks: number; code?: string };
 export type ClassDetail = {

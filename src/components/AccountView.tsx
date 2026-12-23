@@ -70,7 +70,6 @@ export default function AccountView({ createdAt, hasPassword, google }: { create
     <div className="max-w-[900px] mx-auto px-4 sm:px-6 pt-10 pb-20 flex flex-col gap-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-3">
-          <span className="text-[13px] font-semibold tracking-[.12em] uppercase text-lab">Hesabım</span>
           <h1 className="m-0 text-[36px] sm:text-[44px] font-bold tracking-tight leading-tight">Merhaba, {user.name}</h1>
           <p className="m-0 text-mute">{user.email} · {new Date(createdAt).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })} tarihinden beri üye{google ? ' · Google hesabı bağlı' : ''}</p>
         </div>

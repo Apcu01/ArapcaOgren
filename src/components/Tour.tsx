@@ -1,66 +1,27 @@
 'use client';
 
-/* Tanıtım turu: siteye ilk kez gelen ziyaretçiye ana sayfada bir kez gösterilen 4 adımlık kısa tanıtım.
-   İlerlemesi olan (siteyi zaten kullanan) ziyaretçiye gösterilmez; Yenilikler sayfasındaki "Siteyi tanı" düğmesiyle her zaman açılır. */
+/* Tanıtım turu: Yenilikler sayfasındaki "Siteyi tanı" düğmesiyle açılan 4 adımlık kısa tanıtım. Kendiliğinden açılmaz: yeni gelen
+   önce sayfayı görmeli, dört paragraflık pencereyi değil. */
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useApp } from './AppProvider';
 import { I, Raw } from './icons';
-
-export const OPEN_TOUR = 'arb:tour';
-const KEY = 'arblearn:tour';
+import { useDialog } from '@/lib/use-dialog';
 
 const STEPS: { icon: keyof typeof I; title: string; text: string }[] = [
   { icon: 'book', title: 'Hoş geldin!', text: 'Burada Arapçayı Türkçe anlatımla adım adım öğrenirsin. Her derste kısa bir konu anlatımı, sesli öğretmen anlatımı ve sesli örnekler var. Nereden başlayacağını bilmiyorsan Seviye testini çöz; harfleri bilmiyorsan Alfabe ile başla.' },
   { icon: 'rocket', title: 'Etkinlikler ve sınırsız pratik', text: "Kartlar, eşleştirme ve boşluk doldurmayla pekiştir. Sınırsız pratikte sorular bitmez. Yanlış yaptığın sorular Hatalarım'da toplanır; doğru cevaplayınca listeden düşer." },
-  { icon: 'search', title: 'Kelime bul ve Sözlük', text: "Bilmediğin bir Arapça kelimeyi Kelime bul'a yaz: anlamını, kökünü ve örnek cümlesini gör. Sözlükte derslerdeki bütün kelimeler sesli. Türkçedeki Arapça kelimeler sayfasında bildiğin kelimelerin aslını bulursun." },
-  { icon: 'list', title: 'Menüde dört bölüm', text: 'Dersler: konular, seviye testi, alfabe ve okuma metinleri. Kelimeler: sözlük ve kelime arama. Çalış: listeler, hatalar, yarışma ve lig. İlerlemem: bitirdiklerin. İlerlemen bu tarayıcıda saklanır; hesap açarsan her cihazda seninle olur.' }
+  { icon: 'search', title: 'Her sayfada arama', text: 'Üstteki kutuya Türkçe bir kelime (elma), Arapça bir kelimenin okunuşunu (kitâb) ya da Arapça yazılışını yaz: anlamını, sesini, kökünü ve örnek cümlesini gör. Bilgisayarda / tuşu kutuya götürür.' },
+  { icon: 'list', title: 'Dört bölüm', text: 'Dersler: konular, alfabe ve okuma. Ara: sözlük ve fiil çekimi. Alıştır: listeler, hatalar, oyunlar. Ben: ilerlemen, sınıfın ve hesabın. İlerlemen bu tarayıcıda saklanır; hesap açarsan her cihazda seninle olur.' }
 ];
 
-export default function Tour() {
-  const { ready, session, state, user } = useApp();
-  const path = usePathname();
-  const [step, setStep] = useState<number | null>(null);
+export default function Tour({ onClose: close }: { onClose: () => void }) {
+  const { user } = useApp();
+  const [step, setStep] = useState(0);
   const dlg = useRef<HTMLDivElement>(null);
-  const decided = useRef(false);
+  useDialog(dlg, true, close);
+  useEffect(() => { dlg.current?.focus(); }, [step]);
 
-  useEffect(() => {
-    const open = () => setStep(0);
-    window.addEventListener(OPEN_TOUR, open);
-    return () => window.removeEventListener(OPEN_TOUR, open);
-  }, []);
-
-  // İlk ziyaret: ilerleme yüklendikten sonra, yalnızca ana sayfada, sayfa açılışında bir kez karar verilir.
-  // "Görüldü" kaydı pencere kapatılınca yazılır: kullanıcı görmeden sayfa yenilenirse tanıtım yine çıkar.
-  // Otomasyon tarayıcılarında (uçtan uca testler) kendiliğinden açılmaz; testler Yenilikler sayfasındaki düğmeyle açar.
-  useEffect(() => {
-    if (decided.current || !ready || session === 'loading' || path !== '/') return;
-    decided.current = true;
-    try {
-      if (localStorage.getItem(KEY)) return;
-      const fresh = !state.days.length && !Object.keys(state.progress).length;
-      if (!fresh) localStorage.setItem(KEY, 'skip');
-      else if (!navigator.webdriver) setStep(0);
-    } catch { /* depolama kapalı: her açılışta göstermemek için hiç gösterme */ }
-  }, [ready, session, path, state]);
-
-  const close = () => {
-    setStep(null);
-    try { localStorage.setItem(KEY, 'shown'); } catch { /* depolama kapalı */ }
-  };
-
-  const open = step !== null;
-  useEffect(() => {
-    if (!open) return;
-    const prev = document.activeElement as HTMLElement | null;
-    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { setStep(null); try { localStorage.setItem(KEY, 'shown'); } catch { /* yok */ } } };
-    document.addEventListener('keydown', k);
-    return () => { document.removeEventListener('keydown', k); prev?.focus?.(); };
-  }, [open]);
-  useEffect(() => { if (open) dlg.current?.focus(); }, [open, step]);
-
-  if (step === null) return null;
   const s = STEPS[step];
   const last = step === STEPS.length - 1;
   return (

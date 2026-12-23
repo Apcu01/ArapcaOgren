@@ -4,13 +4,14 @@ import { db, schema } from '@/db';
 import { siteOrigin } from '@/lib/site';
 import { getWordPages } from '@/lib/words';
 import { READY_LISTS } from '@/lib/ready-lists';
+import { unitList } from '@/lib/list-seo';
 import { getReadings } from '@/lib/reading-store';
 import { GUIDES } from '@/lib/guides';
 import { GRADES, gradeSlug } from '@/lib/school-units';
 import { NAMES } from '@/lib/names';
 import { SURAHS } from '@/lib/surahs';
 import { VERBS } from '@/lib/verbs';
-import { SCHOOL_UPDATED, SECTION_UPDATED, SITEMAP_SECTIONS, type SitemapSection } from '@/lib/sitemap-sections';
+import { PAGES_UPDATED, SCHOOL_UPDATED, SECTION_UPDATED, SITEMAP_SECTIONS, type SitemapSection } from '@/lib/sitemap-sections';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,20 +30,22 @@ async function section(id: SitemapSection, base: string): Promise<MetadataRoute.
     case 'genel': {
       const topics = await publishedTopics();
       const last = topics.reduce((m, t) => (t.updatedAt > m ? t.updatedAt : m), new Date(0));
+      const page = new Date(PAGES_UPDATED);
       return [
-        { url: `${base}/`, lastModified: last, changeFrequency: 'weekly', priority: 1 },
+        { url: `${base}/`, lastModified: page > last ? page : last, changeFrequency: 'weekly', priority: 1 },
         { url: `${base}/seviye-testi`, changeFrequency: 'yearly', priority: 0.7 },
-        { url: `${base}/alfabe`, changeFrequency: 'yearly', priority: 0.7 },
+        { url: `${base}/alfabe`, lastModified: page, changeFrequency: 'monthly', priority: 0.8 },
+        { url: `${base}/alistir`, lastModified: page, changeFrequency: 'monthly', priority: 0.7 },
         { url: `${base}/alfabe/klavye`, changeFrequency: 'yearly', priority: 0.5 },
         { url: `${base}/zit-es-anlamlilar`, changeFrequency: 'monthly', priority: 0.6 },
         { url: `${base}/yazma`, changeFrequency: 'monthly', priority: 0.6 },
         { url: `${base}/turkcedeki-arapca`, changeFrequency: 'monthly', priority: 0.7 },
-        { url: `${base}/sozluk`, lastModified: last, changeFrequency: 'weekly', priority: 0.6 },
+        { url: `${base}/sozluk`, lastModified: page > last ? page : last, changeFrequency: 'weekly', priority: 0.6 },
         { url: `${base}/yenilikler`, changeFrequency: 'weekly', priority: 0.3 },
         { url: `${base}/hakkinda`, changeFrequency: 'monthly', priority: 0.4 },
         { url: `${base}/gizlilik`, changeFrequency: 'yearly', priority: 0.2 },
         { url: `${base}/kullanim-kosullari`, changeFrequency: 'yearly', priority: 0.2 },
-        { url: `${base}/kelime-bul`, changeFrequency: 'monthly', priority: 0.6 },
+        { url: `${base}/kelime-bul`, lastModified: page, changeFrequency: 'monthly', priority: 0.6 },
         ...['/ogretmenler', '/calisma-kagidi', ...GRADES.map((g) => `/calisma-kagidi/${gradeSlug(g)}`)].map((p) => ({ url: base + p, lastModified: new Date(SCHOOL_UPDATED), changeFrequency: 'monthly' as const, priority: 0.8 })),
         { url: `${base}/calisma-kagidi/harfler`, changeFrequency: 'yearly', priority: 0.6 },
         ...['', ...SURAHS.map((s) => `/${s.slug}`)].map((x) => ({ url: `${base}/kisa-sureler${x}`, changeFrequency: 'yearly' as const, priority: 0.7 })),
@@ -64,12 +67,12 @@ async function section(id: SitemapSection, base: string): Promise<MetadataRoute.
     case 'listeler':
       return [
         { url: `${base}/hazir-listeler`, lastModified: day, changeFrequency: 'monthly', priority: 0.6 },
-        ...READY_LISTS.filter((l) => !l.grade).map((l) => ({ url: `${base}/hazir-listeler/${l.slug}`, lastModified: day, changeFrequency: 'monthly' as const, priority: 0.5 }))
+        ...READY_LISTS.filter((l) => !l.grade && !unitList(l)).map((l) => ({ url: `${base}/hazir-listeler/${l.slug}`, lastModified: day, changeFrequency: 'monthly' as const, priority: 0.5 }))
       ];
     case 'yazilis':
-      return ['', '/isimler', ...NAMES.map((n) => `/${n.slug}`)].map((p) => ({ url: `${base}/arapca-yazilisi${p}`, lastModified: day, changeFrequency: 'monthly' as const, priority: !p || p === '/isimler' ? 0.7 : 0.5 }));
+      return ['', '/isimler', '/dini-ifadeler', ...NAMES.map((n) => `/${n.slug}`)].map((p) => ({ url: `${base}/arapca-yazilisi${p}`, lastModified: day, changeFrequency: 'monthly' as const, priority: !p || p === '/isimler' ? 0.7 : 0.5 }));
     case 'fiil':
-      return ['', ...VERBS.map((v) => `/${v.slug}`)].map((p) => ({ url: `${base}/fiil-cekimi${p}`, lastModified: day, changeFrequency: 'monthly' as const, priority: p ? 0.6 : 0.7 }));
+      return ['', '/emsile', ...VERBS.map((v) => `/${v.slug}`)].map((p) => ({ url: `${base}/fiil-cekimi${p}`, lastModified: day, changeFrequency: 'monthly' as const, priority: p ? 0.6 : 0.7 }));
     case 'kelime':
       return [
         { url: `${base}/kelime`, lastModified: day, changeFrequency: 'weekly', priority: 0.6 },

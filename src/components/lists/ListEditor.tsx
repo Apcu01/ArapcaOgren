@@ -177,7 +177,7 @@ function Editor({ list, topics }: { list?: WordList; topics: TopicWords[] }) {
         </button>
       </div>
 
-      <div className="fixed left-0 right-0 bottom-0 z-40 border-t border-line bg-head/95 backdrop-blur">
+      <div className="fixed left-0 right-0 bottom-[calc(58px+env(safe-area-inset-bottom))] lg:bottom-0 z-30 border-t border-line bg-head/95 backdrop-blur">
         <div className="max-w-[1000px] mx-auto px-4 sm:px-6 py-3 flex items-center gap-3 flex-wrap">
           <span className="text-sm text-mute">{count} kelime</span>
           {err && <span className="text-sm text-bad" role="alert">{err}</span>}

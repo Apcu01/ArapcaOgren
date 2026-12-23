@@ -35,7 +35,6 @@ export default async function WordIndexPage() {
   return (
     <div className="max-w-[1100px] mx-auto px-4 sm:px-6 pt-10 pb-20 flex flex-col gap-8">
       <div className="flex flex-col gap-3">
-        <span className="text-[13px] font-semibold tracking-[.12em] uppercase text-lab">Arapça kelimeler</span>
         <h1 className="m-0 text-[36px] sm:text-[44px] font-bold tracking-tight leading-tight">{words.length} Arapça kelime ve anlamı</h1>
         <p className="m-0 text-mute text-lg max-w-[700px]">Her kelimenin harekeli yazılışı, okunuşu, anlamı, kökü ve sesli telaffuzu. Aradığın kelimenin yazımından emin değilsen <Link href="/kelime-bul">Kelime bul</Link> ile duyduğun gibi yazarak arayabilirsin.</p>
       </div>

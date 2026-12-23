@@ -14,7 +14,7 @@ describe('rehber yazıları', () => {
     for (const g of GUIDES) {
       const all = [...links(guideText(g)), ...g.study.map((x) => x.href), ...g.faq.flatMap((f) => (f.href ? [f.href] : []))];
       for (const h of all) {
-        expect(h.startsWith('/'), `${g.slug}: ${h}`).toBe(true);
+        expect(/^[/#]/.test(h), `${g.slug}: ${h}`).toBe(true);
         const m = h.match(/^\/rehber\/([^#]+)/);
         if (m) expect(slugs.has(m[1]), `${g.slug}: ${h}`).toBe(true);
       }

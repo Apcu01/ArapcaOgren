@@ -153,7 +153,7 @@ function Overview({ list, update, reload }: { list: WordList; update: (fn: (l: W
                     {it.tl && <span className="tl text-xs text-mute">{it.tl}</span>}
                   </div>
                 </div>
-                <SayBtn text={it.ar} />
+                <SayBtn text={it.ar} name={it.tr} />
                 <button type="button" onClick={() => star(it)} aria-pressed={it.starred} aria-label={it.starred ? 'Yıldızı kaldır' : 'Yıldızla'}
                   className={`w-10 h-10 shrink-0 rounded-full flex items-center justify-center ${it.starred ? 'text-acct' : 'text-faint hover:text-ink'}`}>
                   <Raw html={it.starred ? I.starFill(19) : I.star(19)} />

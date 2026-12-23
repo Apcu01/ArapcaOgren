@@ -6,6 +6,7 @@ import { useApp } from '../AppProvider';
 import { I, Raw } from '../icons';
 import { jsonFetch } from './useList';
 import type { WordList } from '@/lib/study';
+import { useDialog } from '@/lib/use-dialog';
 
 export default function ShareButton({ list, update }: { list: WordList; update: (fn: (l: WordList) => WordList) => void }) {
   const [open, setOpen] = useState(false);
@@ -25,11 +26,7 @@ function ShareDialog({ list, update, onClose }: { list: WordList; update: (fn: (
   const box = useRef<HTMLDivElement>(null);
   const link = list.shareToken ? `${location.origin}/liste/${list.shareToken}` : '';
 
-  useEffect(() => {
-    const prev = document.activeElement as HTMLElement | null;
-    box.current?.querySelector<HTMLElement>('button')?.focus();
-    return () => prev?.focus();
-  }, []);
+  useDialog(box);
 
   async function set(on: boolean, renew = false) {
     if (renew && !confirm('Eski bağlantı çalışmaz hâle gelir. Yeni bağlantı oluşturulsun mu?')) return;

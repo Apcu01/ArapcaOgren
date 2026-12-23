@@ -1,245 +1,189 @@
 'use client';
 
+/* Ana sayfa. Yeni gelen ilk ekranda Arapçanın kendisini (zaten bildiği dört kelime) ve üç yolu görür; dönen kişi kaldığı yeri, hatalarını
+   ve ödevini. Dersler kart değil satırdır ve seviye seviye açılır: 43 kart telefonda 17 ekran tutuyordu. */
 import Link from '@/components/Link';
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import type { TopicSummary } from '@/lib/types';
-import { isAr, normAr, searchKey } from '@/lib/text';
+import { LEVELS as LEVEL_LIST, LEVEL_INFO, levelRank, type Level } from '@/lib/levels';
+import type { OpenTasks } from '@/lib/class-shared';
 import { Ar, useApp } from './AppProvider';
 import { I, Raw } from './icons';
-import { InstallCard } from './InstallApp';
-import { LEVELS as LEVEL_LIST, LEVEL_INFO, levelRank, type Level } from '@/lib/levels';
 
 /** Seviyenin rengi: site.css'teki --c-l1..--c-l4 */
 const lv = (l: string) => ({ '--lv': `var(--c-l${Math.min(levelRank(l), 3) + 1})` }) as CSSProperties;
-/** Derslerin dışındaki alıştırmalar */
-const EXTRAS: [string, string, string, string][] = [
-  ['/yazma', 'ع ا', 'Yazı atölyesi', 'Bir konuda yaz; ع yerine ا gibi karışan harf hatalarını bul ve çalış.'],
-  ['/alfabe#benzer-sesler', 'ق ك', 'Benzer sesler', 'قَلْب mi, كَلْب mi? Karışan sesleri dinleyerek ayırt et.'],
-  ['/alfabe#rakamlar', '٣٤٥', 'Rakamlar ve sayılar', 'Arapça rakamları oku; sayı, fiyat ve telefon numarası dinle.'],
-  ['/alfabe/klavye', 'ش', 'Arapça klavye', 'Bilgisayarda Arapça yazmayı harf harf öğren, hızını ölç.'],
-  ['/zit-es-anlamlilar', '↔', 'Zıt ve eş anlamlılar', 'Kelimeleri çiftler hâlinde öğren, eşleştirerek pekiştir.']
-];
-const STEPS: [string, string][] = [
-  ['Konuyu oku', 'Kurallar, tablolar ve örneklerle, Türkçe anlatım.'],
-  ['Örnekleri dinle', 'Her cümle sesli; Türkçe ve İngilizce karşılığıyla.'],
-  ['Etkinlikleri çöz', 'Kartlar, eşleştirme, boşluk doldurma, cümle kurma.'],
-  ['Testi geç', '%70 ve üstünü al; yanlışların Hatalarım\'da toplanır.']
-];
 
-export default function HomeView({ topics }: { topics: TopicSummary[] }) {
-  const { tx, topicStats, state, ready } = useApp();
-  const [level, setLevel] = useState<Level | null>(null);
-  const [q, setQ] = useState('');
+/** Türkçede de her gün kullanılan kelimeler */
+const KNOWN = [['كِتَاب', 'kitap'], ['سَاعَة', 'saat'], ['دُنْيَا', 'dünya'], ['حَيَاة', 'hayat']] as const;
+const SHORT: [string, string, string][] = [
+  ['/alfabe#benzer-sesler', 'ق ك', 'Benzer sesler'],
+  ['/alfabe#rakamlar', '٣٤٥', 'Rakamlar'],
+  ['/zit-es-anlamlilar', 'كَبِير', 'Zıt anlamlılar'],
+  ['/okuma', 'أُسْرَتِي', 'Kısa metin oku'],
+  ['/kisa-sureler', 'قُلْ', 'Kısa sureler'],
+  ['/alistir', 'لُعْبَة', 'Kelime oyunları']
+];
+const TEACH: ['trophy' | 'users' | 'printer', string, string][] = [
+  ['printer', 'Çalışma kâğıdı.', '5-8. sınıf üniteleri için cevap anahtarlı, hazır PDF.'],
+  ['trophy', 'Canlı yarışma.', 'Öğrenciler telefondan PIN ile katılır, hesap gerekmez.'],
+  ['users', 'Sınıf ve ödev.', 'Ders, metin ya da liste ver; kim bitirdi gör.']
+];
+/** short: dersin sonunda ne diyebileceğin (topic-seo.ts); panelden eklenen yeni derste yoktur */
+export type HomeTopic = TopicSummary & { short?: string };
+/** Açık seviyede ilk bakışta görünen ders sayısı */
+const SHOW = 5;
+
+/** Hat noktası: logodaki elmas. Her biri bir ders ya da bir etkinlik, bittikçe dolar */
+function Dots({ states, label, big }: { states: ('done' | 'half' | '')[]; label: string; big?: boolean }) {
+  return (
+    <span role="img" aria-label={label} className={`flex flex-wrap ${big ? 'gap-x-3 gap-y-2.5' : 'gap-x-[9px] gap-y-2'} p-[3px]`}>
+      {states.map((s, i) => <i key={i} className={`nokta ${big ? 'w-3 h-3' : 'w-[9px] h-[9px]'} ${s === 'done' ? 'is-done' : s === 'half' ? 'is-half' : ''}`} />)}
+    </span>
+  );
+}
+
+function dueLabel(due: string | null) {
+  if (!due) return '';
+  const days = Math.round((Date.parse(due + 'T00:00:00') - new Date().setHours(0, 0, 0, 0)) / 864e5);
+  return ', son gün ' + (days <= 0 ? 'bugün' : days === 1 ? 'yarın' : new Date(due + 'T00:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }));
+}
+
+export default function HomeView({ topics }: { topics: HomeTopic[] }) {
+  const { tx, topicStats, actState, state, ready, mistakes, user } = useApp();
   // Seviye testinden gelen adres: /?seviye=Temel#konular
+  const [wanted, setWanted] = useState<Level | null>(null);
+  const [all, setAll] = useState<Level | null>(null);
   useEffect(() => {
     const l = new URLSearchParams(location.search).get('seviye');
-    if (l && (LEVEL_LIST as readonly string[]).includes(l)) setLevel(l as Level);
+    if (l && (LEVEL_LIST as readonly string[]).includes(l)) { setWanted(l as Level); document.getElementById('konular')?.scrollIntoView({ block: 'start' }); }
   }, []);
 
-  const searching = !!q.trim();
-  const list = useMemo(() => {
-    const qt = searchKey(q), qa = isAr(q) ? normAr(q.trim()) : '';
-    return topics.filter((t) => (searching || !level || t.level === level) &&
-      (!searching || (!!qt && searchKey(t.name + ' ' + t.desc + ' ' + (t.tags || '')).includes(qt)) || (!!qa && normAr(t.ar).includes(qa))))
-      .sort((a, b) => levelRank(a.level) - levelRank(b.level) || a.n - b.n);
-  }, [topics, level, q, searching]);
-  // Arama yokken dersler seviye başlıkları altında
-  const groups = LEVEL_LIST.map((l) => ({ l, ts: list.filter((t) => t.level === l) })).filter((g) => g.ts.length);
+  const [tasks, setTasks] = useState<OpenTasks[]>([]);
+  useEffect(() => {
+    if (!user) { setTasks([]); return; }
+    let live = true;
+    fetch('/api/classes?odev=1').then((r) => (r.ok ? r.json() : null)).then((j: { open: OpenTasks[] } | null) => { if (live && j?.open) setTasks(j.open); }).catch(() => null);
+    return () => { live = false; };
+  }, [user]);
 
-  const toResults = () => document.getElementById('konular')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  const pick = (l: Level) => { setLevel(level === l ? null : l); setQ(''); toResults(); };
-
-  // İlk kez gelen: ilerlemesi yok. Dönen: kaldığı ders kartı.
+  const sorted = useMemo(() => topics.slice().sort((a, b) => levelRank(a.level) - levelRank(b.level) || a.n - b.n), [topics]);
+  // İlk kez gelen: ilerlemesi yok. Dönen: kaldığı ders
   const fresh = !ready || (!state.last && !Object.keys(state.progress).length);
-  const cont = topics.find((x) => x.id === state.last) || topics.find((x) => topicStats(x.id, x.acts).pct < 100) || topics[0];
-  const cst = cont ? topicStats(cont.id, cont.acts) : null;
-  const first = topics.slice().sort((a, b) => levelRank(a.level) - levelRank(b.level) || a.n - b.n)[0];
-
-  const card = (t: TopicSummary) => {
-    const st = topicStats(t.id, t.acts);
-    return (
-      <Link key={t.id} style={lv(t.level)} className="cat lv-edge relative overflow-hidden flex flex-col gap-4 p-6 rounded-[18px] bg-s3 border border-line text-ink hover:text-ink" href={`/konu/${t.id}`}>
-        <div className="flex justify-between items-start gap-3">
-          <span className="w-14 h-14 rounded-[14px] bg-chip border border-chipln flex items-center justify-center font-ar text-[30px] text-acct" aria-hidden="true">{t.glyph}</span>
-          <div className="flex flex-col items-end gap-1.5">
-            <span className="lv-chip px-2.5 py-[5px] rounded-full border text-xs font-semibold">{t.level}</span>
-            <span className="text-xs text-faint">Ders {t.n}</span>
-          </div>
-        </div>
-        <div className="flex flex-col gap-1">
-          <Ar t={t.ar} className="text-[26px] leading-snug text-accs text-left" />
-          <span className="text-xl font-bold">{t.name}</span>
-          <Raw className="text-sm leading-relaxed text-mute2" html={tx.text(t.desc)} />
-        </div>
-        <div className="mt-auto flex justify-between text-[13px] text-mute2">
-          <span>{t.acts.length} etkinlik</span>
-          {st.pct === 100 ? <span className="text-okt font-semibold inline-flex items-center gap-1"><Raw html={I.check(14)} /> Tamamlandı</span> : st.started ? <span className="lv-text font-semibold">%{st.pct}</span> : null}
-        </div>
-        {st.started && <span className="absolute left-0 bottom-0 h-1 lv-bar" style={{ width: st.pct + '%' }} aria-hidden="true" />}
-      </Link>
-    );
-  };
+  const cur = fresh ? undefined : sorted.find((x) => x.id === state.last && topicStats(x.id, x.acts).pct < 100) || sorted.find((x) => topicStats(x.id, x.acts).pct < 100) || sorted[0];
+  const cst = cur ? topicStats(cur.id, cur.acts) : null;
+  const nextAct = cur?.acts.find((a) => !actState(cur.id, a.id)?.done);
+  const openLevel = wanted ?? (cur && (LEVEL_LIST as readonly string[]).includes(cur.level) ? cur.level : LEVEL_LIST[0]);
 
   return (
-    <div className="max-w-[1240px] mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-20 flex flex-col gap-12">
-      {fresh ? (
-        <section className="flex flex-wrap gap-8 items-stretch">
-          <div className="flex-[999_1_520px] min-w-0 flex flex-col gap-[18px] justify-center">
-            <span className="text-[13px] font-semibold tracking-[.12em] uppercase text-lab">Ücretsiz Arapça dersleri</span>
-            <h1 className="m-0 text-[38px] sm:text-[52px] leading-[1.08] tracking-[-0.025em] font-bold">Arapçayı Türkçe anlatımla, adım adım öğren.</h1>
-            <p className="m-0 max-w-[560px] text-lg leading-relaxed text-mute">Harflerden metin okumaya kadar dört seviyede sesli dersler, alıştırmalar ve sözlük. Üyelik gerekmez; hesap açarsan ilerlemen her cihazda seninle olur.</p>
-            <div className="mt-1 flex flex-wrap gap-3">
-              <Link href="/seviye-testi" className="h-[52px] px-6 rounded-xl bg-acc text-onacc font-bold inline-flex items-center gap-2 hover:text-onacc">Seviyemi bul <Raw html={I.arrow()} /></Link>
-              <Link href="/alfabe" className="h-[52px] px-6 rounded-xl border border-line3 bg-s2 text-ink font-semibold inline-flex items-center gap-2 hover:border-lineh hover:text-ink">Alfabeden başla</Link>
-            </div>
-            {first && <span className="text-sm text-mute2">Harfleri biliyor musun? <Link href={`/konu/${first.id}`} className="text-acct font-semibold underline underline-offset-4 hover:text-ink">İlk derse geç: {first.name}</Link></span>}
-            <span className="text-sm text-mute2">Öğretmen misin? <Link href="/ogretmenler" className="text-acct font-semibold underline underline-offset-4 hover:text-ink">5-8. sınıf ünite kâğıtları, canlı yarışma ve ödev</Link></span>
-          </div>
-          <div className="flex-[1_1_360px] min-w-0 p-7 rounded-[22px] bg-s4 border border-line3 flex flex-col gap-4">
-            <span className="text-[13px] font-semibold text-lab tracking-[.08em] uppercase">Bir ders nasıl çalışılır?</span>
-            <ol className="m-0 p-0 list-none flex flex-col gap-3.5">
-              {STEPS.map(([h, p], i) => (
-                <li key={h} className="flex gap-3.5">
-                  <span className="w-8 h-8 shrink-0 rounded-full bg-chip border border-line3 text-acct text-sm font-bold flex items-center justify-center">{i + 1}</span>
-                  <span className="flex flex-col"><span className="font-bold">{h}</span><span className="text-sm text-mute2 leading-relaxed">{p}</span></span>
-                </li>
-              ))}
-            </ol>
-          </div>
+    <div className="max-w-[1120px] mx-auto px-4 sm:px-6 pt-6 lg:pt-12 pb-11 lg:pb-16 flex flex-col gap-11 lg:gap-[72px]">
+      {cur && cst ? (
+        <section aria-labelledby="kaldigin-yer" style={lv(cur.level)} className="flex flex-col items-start gap-3.5">
+          <p className="m-0 text-[15px] font-bold text-mute">{cst.started ? 'Kaldığın yer' : 'Sıradaki ders'} · Ders {cur.n}</p>
+          <h1 id="kaldigin-yer" className="m-0 -mt-1.5 flex flex-wrap items-baseline gap-x-4 text-[33px] sm:text-[50px] leading-[1.2] font-bold tracking-tight">{cur.name} <Ar t={cur.ar} className="text-[35px] sm:text-[52px] font-normal text-accs leading-[1.4]" /></h1>
+          <Dots big label={`${cst.total} etkinliğin ${cst.done} tanesi bitti`} states={cur.acts.map((a) => { const s = actState(cur.id, a.id); return s?.done ? 'done' : s ? 'half' : ''; })} />
+          <Link href={`/konu/${cur.id}${cst.lesson ? '#etkinlikler' : ''}`} className="mt-1 min-h-[52px] max-sm:w-full px-6 py-2.5 rounded-xl bg-acc text-onacc font-bold inline-flex items-center justify-center gap-2 text-center hover:text-onacc">
+            {!cst.lesson ? 'Konuyu oku' : nextAct ? `Devam et: ${nextAct.title}` : 'Tekrar et'} <Raw html={I.arrow()} />
+          </Link>
+          {(mistakes.length > 0 || tasks.length > 0) && (
+            <p className="m-0 max-sm:w-full flex max-sm:flex-col gap-x-8 font-bold">
+              {mistakes.length > 0 && <Link href="/hatalarim" className="min-h-12 flex items-center max-sm:border-t border-line2">{mistakes.length} hatanı tekrar çöz</Link>}
+              {tasks.map((t) => <Link key={t.id} href={`/siniflar/${t.id}`} className="min-h-12 flex items-center max-sm:border-t border-line2">{t.name}: {t.n} ödev{dueLabel(t.due)}</Link>)}
+            </p>
+          )}
         </section>
       ) : (
-        <section className="flex flex-wrap gap-8 items-stretch">
-          <div className="flex-[999_1_520px] min-w-0 flex flex-col gap-[18px] justify-center">
-            <span className="text-[13px] font-semibold tracking-[.12em] uppercase text-lab">Tekrar hoş geldin</span>
-            <h1 className="m-0 text-[38px] sm:text-[52px] leading-[1.08] tracking-[-0.025em] font-bold">Kaldığın yerden<br />devam et.</h1>
-            <p className="m-0 max-w-[540px] text-lg leading-relaxed text-mute">Sağdaki derse dön ya da aşağıdan seviyeni seçip yeni bir konuya başla. Yanlış yaptığın sorular Hatalarım&apos;da, kelime listelerin Listelerim&apos;de.</p>
+        <section className="grid gap-x-16 gap-y-5 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,1fr)] items-start">
+          <div>
+            <h1 className="m-0 text-[33px] sm:text-[54px] leading-[1.1] tracking-[-0.025em] font-bold">Arapçayı Türkçe anlatımla öğren.</h1>
+            <p className="m-0 mt-3 text-[17px] lg:text-[19px] leading-relaxed text-soft max-w-[30em]">Ücretsiz, kayıt gerekmez. Sıfırdan da başlamıyorsun: <Link href="/turkcedeki-arapca" className="font-semibold">yüzden fazla kelimeyi</Link> zaten biliyorsun.</p>
           </div>
-          {cont && cst && (
-            <Link href={`/konu/${cont.id}`} style={lv(cont.level)} className="lv-edge flex-[1_1_360px] min-w-0 flex flex-col gap-[18px] p-7 rounded-[22px] bg-s4 border border-line3 text-ink hover:text-ink hover:border-lineh">
-              <div className="flex justify-between items-start gap-3">
-                <div className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-semibold text-lab tracking-[.08em] uppercase">{state.last ? 'Kaldığın yer' : 'Sıradaki ders'}</span>
-                  <span className="text-2xl font-bold">{cont.name}</span>
-                  <span className="text-sm text-mute2">Ders {cont.n} · <span className="lv-text font-semibold">{cont.level}</span></span>
-                </div>
-                <Ar t={cont.ar} className="text-[40px] leading-none text-acct" />
-              </div>
-              <div className="flex flex-col gap-2">
-                <div className="flex justify-between text-sm text-mute"><span>{cst.done} / {cst.total} etkinlik{cst.lesson ? ' · konu okundu' : ''}</span><span>%{cst.pct}</span></div>
-                <div className="h-2 rounded-full bg-track overflow-hidden"><div className="h-full rounded-full lv-bar" style={{ width: cst.pct + '%' }} /></div>
-              </div>
-              <span className="self-start inline-flex items-center gap-2 px-5 h-[46px] rounded-xl bg-acc text-onacc font-bold text-[15px]">{cst.started ? 'Devam et' : 'Başla'} <Raw html={I.arrow()} /></span>
-            </Link>
-          )}
+          {/* Arapça ilk ekranda: yazı görsel gibi büyük, dokununca dinlenir */}
+          <div role="group" aria-label="Zaten bildiğin kelimeler" className="lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:self-stretch grid grid-cols-2 auto-rows-fr gap-px bg-line2 border-y border-line2">
+            {KNOWN.map(([a, t], i) => (
+              <button key={a} type="button" data-say={a} className={`min-h-[72px] lg:min-h-[150px] px-3 py-1.5 bg-bg text-ink hover:bg-s1 flex lg:flex-col items-center justify-between lg:justify-center gap-2 lg:gap-0 ${i % 2 ? 'max-lg:pr-0.5' : 'max-lg:pl-0.5'}`}>
+                <b className="flex items-center gap-1.5 lg:text-soft"><span className="text-mute"><Raw html={I.speaker(15)} /></span>{t}<span className="sr-only">: dinle</span></b>
+                <Raw html={tx.ar(a, 'text-[35px] lg:text-[62px] leading-[1.5] text-accs lg:-order-1')} />
+              </button>
+            ))}
+          </div>
+          <nav aria-label="Nereden başlayayım?" className="grid gap-2.5">
+            {([
+              ['/alfabe', <span key="a" className="font-ar text-xl whitespace-nowrap" lang="ar">أ ب ت</span>, 'Harfleri bilmiyorum', 'Alfabeden başla: 28 harf, sesli'],
+              ['/seviye-testi', <span key="b" className="font-ar text-[25px]" lang="ar">؟</span>, 'Biraz biliyorum', 'Seviyeni bul: 20 soru, 5 dakika'],
+              ['/ogretmenler', <Raw key="c" html={I.users(26)} />, 'Öğretmenim', 'Çalışma kâğıdı, canlı yarışma, sınıf']
+            ] as const).map(([href, g, t, d], i) => (
+              <Link key={href} href={href} className={`min-h-[84px] pl-3 pr-4 py-3 rounded-2xl border-[1.5px] grid grid-cols-[64px_minmax(0,1fr)_20px] items-center gap-3.5 ${i ? 'bg-s4 border-line3 text-ink hover:text-ink hover:border-lineh' : 'bg-acc border-acc text-onacc hover:text-onacc hover:brightness-105'}`}>
+                <span aria-hidden="true" className={`h-[60px] rounded-xl flex items-center justify-center ${i ? 'bg-chip text-acct' : 'bg-onacc text-[#e3b583]'}`}>{g}</span>
+                <span className="flex flex-col gap-0.5"><b className="text-[17px] leading-tight">{t}</b><span className={`text-sm leading-snug ${i ? 'text-mute' : ''}`}>{d}</span></span>
+                <span className={i ? 'text-acct' : ''}><Raw html={I.arrow(19)} /></span>
+              </Link>
+            ))}
+          </nav>
         </section>
       )}
 
-      <InstallCard />
-
-      <section aria-labelledby="seviye-yolu" className="flex flex-col gap-4">
-        <div className="flex flex-wrap gap-4 items-end justify-between">
-          <div className="flex flex-col gap-1.5">
-            <h2 id="seviye-yolu" className="m-0 text-[28px] font-bold tracking-tight">Seviye yolu</h2>
-            <span className="text-[15px] text-mute2">Harflerden metin okumaya beş basamak. Bir seviyeye dokun, yalnızca onun dersleri listelensin.</span>
-          </div>
-          <Link href="/seviye-testi" className="h-11 px-[18px] rounded-full font-semibold text-sm border border-line2 bg-s2 text-soft hover:border-lineh hover:text-ink inline-flex items-center gap-2">Seviyemi bul <Raw html={I.arrow()} /></Link>
+      <section id="konular" aria-labelledby="dersler" className="scroll-mt-4 grid gap-x-16 gap-y-3.5 lg:grid-cols-[280px_minmax(0,1fr)] items-start">
+        <div>
+          <h2 id="dersler" className="m-0 text-2xl font-bold tracking-tight">{topics.length} ders, dört seviye</h2>
+          <p className="m-0 mt-1 text-mute">Her elmas bir ders. Bitirdikçe dolar.</p>
         </div>
-        <ol className="m-0 p-0 list-none grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-5">
-          <li>
-            <Link href="/alfabe" className="cat h-full flex flex-col gap-2 p-5 rounded-2xl bg-s3 border border-line text-ink hover:text-ink">
-              <span className="flex items-center justify-between gap-2"><span className="text-xs font-bold tracking-[.12em] uppercase text-lab whitespace-nowrap">0. basamak</span><span className="font-ar text-lg leading-none text-acct whitespace-nowrap" aria-hidden="true">أ ب ت</span></span>
-              <span className="text-lg font-bold">Alfabe</span>
-              <span className="text-sm text-mute2 leading-relaxed">Hiç bilmeyenler için: harfler, harekeler ve okuma.</span>
-              <span className="mt-auto pt-1 text-[13px] text-acct font-semibold inline-flex items-center gap-1.5">Alfabe sayfası <Raw html={I.arrow(14)} /></span>
-            </Link>
-          </li>
-          {LEVEL_LIST.map((l, i) => {
-            const ts = topics.filter((t) => t.level === l);
-            const done = ts.filter((t) => topicStats(t.id, t.acts).pct === 100).length;
-            const info = LEVEL_INFO[l];
-            const on = level === l && !searching;
+        <div className="border-b border-line2">
+          {LEVEL_LIST.map((l) => {
+            const ts = sorted.filter((t) => t.level === l);
+            if (!ts.length) return null;
+            const st = ts.map((t) => topicStats(t.id, t.acts));
+            const done = st.filter((x) => x.pct === 100).length;
+            // Kaldığı ders ortadaysa görünen satırlar oradan başlar
+            const from = Math.max(0, Math.min(ts.length - SHOW, Math.max(0, st.findIndex((x) => x.pct < 100) - (done ? 1 : 0))));
+            const full = all === l || ts.length <= SHOW + 1;
             return (
-              <li key={l}>
-                <button type="button" onClick={() => pick(l)} aria-pressed={on} disabled={!ts.length} style={lv(l)}
-                  className={`cat lv-edge w-full h-full text-left flex flex-col gap-2 p-5 rounded-2xl border text-ink disabled:opacity-60 disabled:cursor-default ${on ? 'bg-s4 border-acc' : 'bg-s3 border-line'}`}>
-                  <span className="flex items-center justify-between gap-2"><span className="text-xs font-bold tracking-[.12em] uppercase text-lab whitespace-nowrap">{i + 1}. basamak</span><span className="lv-chip px-2 py-0.5 rounded-full border text-xs font-semibold">{info.cefr}</span></span>
-                  <span className="text-lg font-bold">{l}</span>
-                  <span className="text-sm text-mute2 leading-relaxed">{info.who}: {info.goal.charAt(0).toLocaleLowerCase('tr') + info.goal.slice(1)}</span>
-                  <span className="mt-auto pt-1 text-[13px] text-mute2">{ts.length ? <>{ts.length} ders{done ? <> · <span className="lv-text font-semibold">{done} tamam</span></> : ''}</> : 'Dersler yakında'}</span>
-                  {ts.length > 0 && <span className="h-1 rounded-full bg-track overflow-hidden" aria-hidden="true"><span className="block h-full lv-bar" style={{ width: (done / ts.length) * 100 + '%' }} /></span>}
-                </button>
-              </li>
+              <details key={l} open={openLevel === l} style={lv(l)} className="group border-t border-line2">
+                <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer min-h-[76px] py-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2">
+                  <h3 className="m-0 flex flex-wrap items-baseline gap-x-2.5 text-[19px] font-bold">{l} <span className="lv-text text-sm">{LEVEL_INFO[l].cefr} · {ts.length} ders{done ? `, ${done} bitti` : ''}</span></h3>
+                  <span className="text-mute group-open:rotate-180 transition-transform"><Raw html={I.down(19)} /></span>
+                  <span className="col-span-2"><Dots label={`${ts.length} dersin ${done} tanesi bitti`} states={st.map((x) => (x.pct === 100 ? 'done' : x.started ? 'half' : ''))} /></span>
+                </summary>
+                <p className="m-0 pb-3 text-[15px] text-mute max-w-[52ch]">{LEVEL_INFO[l].goal}</p>
+                <ol className="m-0 p-0 list-none pb-2 grid sm:grid-cols-2 gap-x-9">
+                  {ts.map((t, i) => (
+                    // Gizli satırlar da HTML'dedir: arama motoru ve sayfada bul (Ctrl+F) hepsini görür
+                    <li key={t.id} hidden={!full && (i < from || i >= from + SHOW)}>
+                      <Link href={`/konu/${t.id}`} className="min-h-[60px] py-2 grid grid-cols-[26px_minmax(0,1fr)_auto] items-center gap-2.5 border-t border-line text-ink hover:text-acct">
+                        <span className={`text-sm font-bold ${st[i].pct === 100 ? 'lv-text' : 'text-mute'}`}>{st[i].pct === 100 ? <Raw html={I.check(16)} /> : t.n}{st[i].pct === 100 && <span className="sr-only">Bitti: </span>}</span>
+                        <span className="min-w-0 flex flex-col"><b className="leading-tight">{t.name}</b><span className="text-sm text-mute leading-snug line-clamp-2">{st[i].started && st[i].pct < 100 ? `%${st[i].pct} tamam` : t.short ?? plain(t.desc)}</span></span>
+                        <Ar t={t.ar} className="text-[18px] sm:text-[21px] leading-[1.6] text-accs text-right max-w-[34vw] sm:max-w-[190px]" />
+                      </Link>
+                    </li>
+                  ))}
+                </ol>
+                {!full && <button type="button" onClick={() => setAll(l)} className="min-h-11 mb-3 font-bold text-acct hover:text-ink inline-flex items-center gap-2">{l} derslerinin hepsi ({ts.length}) <Raw html={I.down(17)} /></button>}
+              </details>
             );
           })}
-        </ol>
+        </div>
       </section>
 
-      <section id="konular" className="scroll-mt-6 flex flex-col gap-[22px]">
-        <div className="flex flex-wrap gap-4 items-end justify-between">
-          <div className="flex flex-col gap-1.5">
-            <h2 className="m-0 text-[28px] font-bold tracking-tight">{searching ? 'Arama sonuçları' : level ? `${level} dersleri` : 'Bütün dersler'}</h2>
-            <span className="text-[15px] text-mute2" aria-live="polite">
-              {searching ? (list.length ? `${list.length} ders bulundu` : 'Ders bulunamadı') : level ? `${list.length} ders · ${LEVEL_INFO[level].cefr}` : `${topics.length} ders, kolaydan zora sıralı`}
-              {(level || searching) && <> · <button type="button" onClick={() => { setLevel(null); setQ(''); }} className="text-acct font-semibold underline underline-offset-4 hover:text-ink">Bütün dersleri göster</button></>}
-            </span>
-          </div>
-          <label className="w-full sm:w-[340px] flex items-center gap-3 px-4 h-12 rounded-[14px] bg-s2 border border-line2 text-faint focus-within:border-lineh">
-            <Raw html={I.search()} />
-            <span className="sr-only">Ders ara</span>
-            <input value={q} onChange={(e) => setQ(e.target.value)} type="search" autoComplete="off" placeholder="Ders ara: saatler, zamirler, şart" className="flex-1 min-w-0 bg-transparent border-0 outline-hidden text-ink font-medium text-base placeholder:text-faint" />
-          </label>
-        </div>
-        {!list.length && (
-          <div className="p-10 rounded-2xl border border-dashed border-line3 text-center text-mute">&quot;{q}&quot; için ders bulunamadı. Başka bir kelime dene.</div>
-        )}
-        {searching || level ? (
-          <div className="grid gap-[18px] grid-cols-[repeat(auto-fill,minmax(min(270px,100%),1fr))]">{list.map(card)}</div>
-        ) : groups.map(({ l, ts }) => (
-          <div key={l} style={lv(l)} className="flex flex-col gap-3">
-            <h3 className="m-0 flex items-baseline gap-2.5 text-lg font-bold">
-              <span className="lv-chip px-2 py-0.5 rounded-full border text-xs font-semibold">{LEVEL_INFO[l].cefr}</span>
-              {l}
-              <span className="text-sm font-normal text-mute2">{ts.length} ders</span>
-            </h3>
-            <div className="gec-list grid gap-[18px] grid-cols-[repeat(auto-fill,minmax(min(270px,100%),1fr))] [--h:252px]">{ts.map(card)}</div>
-          </div>
-        ))}
-      </section>
-
-      {/* Yeni başlayana "bunları zaten biliyorum" hissi: Türkçedeki Arapça kelimeler */}
-      <section aria-labelledby="turkcedeki-arapca" className="gec p-6 sm:p-8 rounded-[24px] bg-s4 border border-line3 flex flex-wrap items-center gap-6 justify-between">
-        <div className="flex-[1_1_380px] flex flex-col gap-2.5">
-          <span className="text-[13px] font-semibold tracking-[.12em] uppercase text-lab">Bunları zaten biliyorsun</span>
-          <h2 id="turkcedeki-arapca" className="m-0 text-[26px] sm:text-[30px] font-bold tracking-tight leading-tight">Türkçedeki Arapça kelimeler</h2>
-          <Raw as="p" className="m-0 text-mute leading-relaxed" html={tx.text('Kitap, saat, hayat, dünya: Türkçede her gün kullandığın yüzü aşkın kelimenin Arapça aslını dinle. Anlamı değişenlere dikkat: Arapçada {{مَدْرَسَة}} her türlü okul, {{صَدِيق}} arkadaş demek.')} />
-          <Link href="/turkcedeki-arapca" className="self-start mt-1 h-12 px-5 rounded-xl bg-acc text-onacc font-bold inline-flex items-center gap-2 hover:text-onacc">Kelimelere göz at <Raw html={I.arrow()} /></Link>
-        </div>
-        <ul className="m-0 p-0 list-none grid grid-cols-2 gap-2 flex-[0_1_320px]" aria-label="Örnek kelimeler">
-          {([['كِتَاب', 'kitap'], ['سَاعَة', 'saat'], ['حَيَاة', 'hayat'], ['دُنْيَا', 'dünya']] as const).map(([a, t]) => (
-            <li key={a}>
-              <button type="button" data-say={a} aria-label={`${t}: dinle`} className="cat w-full px-3 py-2.5 rounded-2xl bg-s3 border border-line2 flex flex-col items-center gap-0.5 text-ink">
-                <Raw html={tx.ar(a, 'text-[26px] leading-tight')} />
-                <span className="text-sm text-mute2">{t}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section aria-labelledby="ek-alistirmalar" className="gec flex flex-col gap-4">
-        <div className="flex flex-col gap-1.5">
-          <h2 id="ek-alistirmalar" className="m-0 text-[28px] font-bold tracking-tight">Ek alıştırmalar</h2>
-          <span className="text-[15px] text-mute2">Derslerin yanında kulağını, okumanı ve yazmanı geliştiren alıştırmalar.</span>
-        </div>
-        <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-          {EXTRAS.map(([h, g, t, d]) => (
-            <Link key={h} href={h} className="cat flex gap-4 p-5 rounded-2xl bg-s3 border border-line text-ink hover:text-ink">
-              <span className="w-12 h-12 shrink-0 rounded-xl bg-chip border border-chipln text-acct flex items-center justify-center font-ar text-[20px]" aria-hidden="true">{g}</span>
-              <span className="flex flex-col gap-1"><span className="font-bold">{t}</span><Raw className="text-sm text-mute2 leading-relaxed" html={tx.text(d)} /></span>
+      <section aria-labelledby="kisa-isler" className="gec flex flex-col gap-3">
+        <h2 id="kisa-isler" className="m-0 text-2xl font-bold tracking-tight">5 dakikan varsa</h2>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+          {SHORT.map(([h, g, t]) => (
+            <Link key={h} href={h} className="cat min-h-[92px] lg:min-h-[120px] px-3.5 py-3 rounded-[14px] bg-s5 border border-transparent text-ink hover:text-ink font-bold flex flex-col justify-between gap-2">
+              <span className="font-ar font-normal text-[26px] leading-[1.35] text-acct" lang="ar" aria-hidden="true">{tx.showAr(g)}</span>{t}
             </Link>
           ))}
         </div>
+      </section>
+
+      <section aria-labelledby="ogretmen" className="gec px-5 py-6 lg:px-10 lg:py-9 rounded-[20px] bg-s5 grid lg:grid-cols-[1fr_1.35fr] gap-x-12 gap-y-4 items-center">
+        <h2 id="ogretmen" className="m-0 text-2xl font-bold tracking-tight lg:self-end">Arapça öğretmeni misin?</h2>
+        <ul className="m-0 p-0 list-none grid gap-2.5 lg:col-start-2 lg:row-start-1 lg:row-span-2">
+          {TEACH.map(([ic, h, d]) => <li key={h} className="grid grid-cols-[22px_minmax(0,1fr)] gap-3 leading-relaxed"><span className="text-acct mt-0.5"><Raw html={I[ic](20)} /></span><span><b>{h}</b> {d}</span></li>)}
+        </ul>
+        <Link href="/ogretmenler" className="justify-self-start lg:self-start min-h-12 px-5 rounded-xl bg-acc text-onacc font-bold inline-flex items-center gap-2 hover:text-onacc">Öğretmen sayfasına git <Raw html={I.arrow()} /></Link>
       </section>
     </div>
   );
 }
+
+/** Kart açıklamasındaki Arapça işaretleri ve HTML kalkar: satırda tek sıra düz yazı gösterilir */
+const plain = (s: string) => s.replace(/\{\{|\}\}|<[^>]+>/g, '');

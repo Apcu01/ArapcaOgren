@@ -1,7 +1,9 @@
 import Link from '@/components/Link';
 import { notFound } from 'next/navigation';
 import FaqList from '@/components/FaqList';
-import { GuideBlock } from '@/components/GuideBody';
+import { GuideSections } from '@/components/GuideBody';
+import TableFigure from '@/components/TableFigure';
+import { GUIDE_FIG, tableFig } from '@/lib/table-figures';
 import { GUIDES, guideBySlug, readMinutes } from '@/lib/guides';
 import { pageMeta } from '@/lib/seo';
 import { SITE_NAME, siteOrigin } from '@/lib/site';
@@ -30,7 +32,7 @@ export default async function GuidePage({ params }: Params) {
   const ld = [
     {
       '@context': 'https://schema.org', '@type': 'Article', headline: g.title, description: g.desc, inLanguage: 'tr',
-      datePublished: g.published, dateModified: g.updated, mainEntityOfPage: url, image: `${base}/og`,
+      datePublished: g.published, dateModified: g.updated, mainEntityOfPage: url, image: GUIDE_FIG[g.slug] ? `${base}/tablolar/${tableFig(GUIDE_FIG[g.slug])!.file}.webp` : `${base}/og`,
       author: { '@type': 'Organization', name: SITE_NAME, url: base }, publisher: { '@type': 'Organization', name: SITE_NAME, url: base }
     },
     {
@@ -59,19 +61,15 @@ export default async function GuidePage({ params }: Params) {
         </ol>
       </nav>
 
-      {g.sections.map((s) => (
-        <section key={s.id} id={s.id} className="gec scroll-mt-20 flex flex-col gap-3 leading-relaxed text-soft text-[17px] [&_ul]:m-0 [&_ul]:pl-5 [&_ul]:flex [&_ul]:flex-col [&_ul]:gap-2 [&_ul]:list-disc [&_ol]:m-0 [&_ol]:pl-5 [&_ol]:flex [&_ol]:flex-col [&_ol]:gap-2 [&_ol]:list-decimal [&_p]:m-0 [&_b]:text-ink">
-          <h2 className="m-0 text-[24px] font-bold text-ink tracking-tight">{s.h}</h2>
-          {s.blocks.map((b, i) => <GuideBlock key={i} b={b} />)}
-        </section>
-      ))}
+      <GuideSections sections={g.sections} />
+      {GUIDE_FIG[g.slug] && <TableFigure id={GUIDE_FIG[g.slug]} />}
 
       <section aria-labelledby="calis" className="flex flex-col gap-3">
         <h2 id="calis" className="m-0 text-[24px] font-bold tracking-tight">Bu konuyu çalış</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           {g.study.map((l) => (
             <Link key={l.href} href={l.href} className="p-4 rounded-2xl bg-s1 border border-line hover:border-lineh text-ink hover:text-ink flex flex-col gap-1">
-              <span className="font-bold">{l.label} →</span>
+              <span className="font-bold">{l.label}</span>
               <span className="text-sm text-mute">{l.desc}</span>
             </Link>
           ))}

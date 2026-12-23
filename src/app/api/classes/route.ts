@@ -2,13 +2,15 @@ import { z } from 'zod';
 import { fail, ok, parse } from '@/lib/api';
 import { getSessionUser } from '@/lib/auth';
 import { isCode, normCode } from '@/lib/class-shared';
-import { createClass, joinClass, myClasses } from '@/lib/classes';
+import { createClass, joinClass, myClasses, openTasks } from '@/lib/classes';
 import { throttle } from '@/lib/throttle';
 
 // Sınıflarım: açtığım ve katıldığım sınıflar (hesap gerekir)
-export async function GET() {
+export async function GET(req: Request) {
   const user = await getSessionUser();
   if (!user) return fail('Sınıflar için giriş yapmalısın.', 401);
+  // ?odev=1: yalnızca bitmemiş ödevler (ana sayfa)
+  if (new URL(req.url).searchParams.get('odev') === '1') return Response.json({ open: await openTasks(user.id) }, { headers: { 'Cache-Control': 'private, no-store' } });
   return Response.json({ classes: await myClasses(user.id) }, { headers: { 'Cache-Control': 'private, no-store' } });
 }
 

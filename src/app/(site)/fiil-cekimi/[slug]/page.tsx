@@ -63,7 +63,7 @@ export default async function VerbPage({ params }: Props) {
             <h1 className="m-0 text-[32px] sm:text-[40px] font-bold tracking-tight leading-tight">{cap(v.tl)} fiil çekimi</h1>
             <p className="m-0 text-[20px] font-semibold text-ink">{v.tr}</p>
           </div>
-          <div className="flex items-center gap-3"><Ar t={v.ar} className="text-[52px] leading-[1.5] text-ink" /><SayBtn text={v.ar} cls="w-12 h-12" /></div>
+          <div className="flex items-center gap-3"><Ar t={v.ar} className="text-[52px] leading-[1.5] text-ink" /><SayBtn text={v.ar} name={v.tl} cls="w-12 h-12" /></div>
         </div>
         <dl className="m-0 grid gap-3 sm:grid-cols-2">
           {facts.map(([k, ar, tl]) => (

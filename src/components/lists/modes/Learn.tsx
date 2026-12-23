@@ -12,7 +12,7 @@ import { mcQ, nextRound, pickDir, type LearnState, type ListItem, type McQ, type
 
 type Step = { item: ListItem; retry: boolean };
 
-export default function Learn({ list, items, opts, study }: ModeProps) {
+export default function Learn({ list, items, opts, study, href }: ModeProps) {
   const [st, setSt] = useState<LearnState>({});
   const [roundNo, setRoundNo] = useState(1);
   const [queue, setQueue] = useState<Step[]>(() => nextRound(items, {}).map((item) => ({ item, retry: false })));
@@ -98,7 +98,7 @@ export default function Learn({ list, items, opts, study }: ModeProps) {
           {allDone ? (
             <>
               <button type="button" onClick={restart} className="h-12 px-5 rounded-xl border border-line3 bg-s2 text-ink font-semibold hover:border-lineh">Baştan başla</button>
-              <Link href={`/listelerim/${list.id}/test`} className="h-12 px-5 rounded-xl bg-acc text-onacc font-bold inline-flex items-center hover:text-onacc">Test yap</Link>
+              <Link href={href('test')} className="h-12 px-5 rounded-xl bg-acc text-onacc font-bold inline-flex items-center hover:text-onacc">Test yap</Link>
             </>
           ) : <button type="button" onClick={nextR} className="h-12 px-6 rounded-xl bg-acc text-onacc font-bold">Devam et</button>}
         </div>

@@ -17,7 +17,7 @@ export function LoginNeeded({ what = 'Kelime listeleri' }: { what?: string }) {
         <Link href="/giris" className="h-11 px-5 rounded-xl bg-acc text-onacc font-bold inline-flex items-center hover:text-onacc">Giriş yap</Link>
         <Link href="/kayit" className="h-11 px-5 rounded-xl border border-line3 bg-s2 text-ink font-semibold inline-flex items-center hover:text-ink hover:border-lineh">Hesap aç</Link>
       </div>
-      <Link href="/hazir-listeler" className="text-sm font-semibold">Hesapsız da göz at: hazır kelime listeleri</Link>
+      <Link href="/hazir-listeler" className="text-sm font-semibold">Hesapsız çalış: hazır kelime listeleri</Link>
     </div>
   );
 }
@@ -47,7 +47,7 @@ export function Face({ item, side, size = 'md', say = false }: { item: ListItem;
     <span className="inline-flex flex-col items-center gap-1">
       <span className="inline-flex items-center gap-3">
         <Ar t={item.ar} className={`${cls} leading-[1.5] text-ink`} />
-        {say && <SayBtn text={item.ar} />}
+        {say && <SayBtn text={item.ar} name={item.tr} />}
       </span>
       {item.tl && <span className={`tl text-mute ${size === 'lg' ? 'text-lg' : 'text-sm'}`}>{item.tl}</span>}
     </span>

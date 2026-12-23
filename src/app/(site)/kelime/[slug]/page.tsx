@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Form from 'next/form';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { Ar, SayBtn } from '@/components/AppProvider';
@@ -16,7 +15,7 @@ import { READY_LISTS, UNIT_GROUP } from '@/lib/ready-lists';
 import { rootOf, spaced } from '@/lib/roots';
 import { SITE_NAME, siteOrigin } from '@/lib/site';
 import { formOf, TENSE_TR, verbTable } from '@/lib/verbs';
-import { strip } from '@/lib/text';
+import { searchKey, strip } from '@/lib/text';
 import { getQuizPool, getWord, getWordPages, movedWord, toQuizWord } from '@/lib/words';
 import { wordQuiz } from '@/lib/word-quiz';
 import { pageMeta } from '@/lib/seo';
@@ -74,6 +73,9 @@ export default async function WordPageView({ params }: Props) {
   const family = root ? all.filter((x) => x.slug !== w.slug && x.root === root.letters).slice(0, 12) : [];
   // Aynı okunuşlu başka kelimeler (emsi "dün" / emşî "yürüyorum"): sayfalar birbirine bağlanır, arama aynı sayfada toplanır
   const homographs = all.filter((x) => x.slug !== w.slug && wordSlug(x.tl) === wordSlug(w.tl)).slice(0, 8);
+  // Okunuşu Türkçe bir kelimeyle aynı olan (أُذُن uzun "kulak"): Türkçe "uzun"un Arapçasını arayana doğru sayfa gösterilir
+  const said = searchKey(w.tl);
+  const turkish = searchKey(primaryMeaning(w.tr)) === said ? undefined : all.find((x) => x.slug !== w.slug && searchKey(primaryMeaning(x.tr)) === said);
   const ex = examples[w.ar] ?? [];
   // Fiil çekimi: kelime fiilin kendisiyse kısa tablo, çekimli biçimiyse (urîdu) hangi kişi olduğu gösterilir
   const form = w.type === 'fiil' || !w.type ? formOf(w.ar.split(' ')[0]) : null;
@@ -115,13 +117,6 @@ export default async function WordPageView({ params }: Props) {
   return (
     <div className="max-w-[860px] mx-auto px-4 sm:px-6 pt-5 sm:pt-7 pb-20 flex flex-col gap-6 sm:gap-7">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
-      <Form action="/kelime-bul" prefetch={false} role="search" className="relative flex">
-        <label htmlFor="kelime-ara" className="sr-only">Kelime ara</label>
-        <input id="kelime-ara" name="q" required maxLength={40} autoComplete="off" enterKeyHint="search" placeholder="Kelime ara: kitap, kitâb, كتاب"
-          className="w-full h-12 pl-4 pr-14 rounded-xl bg-s2 border border-line3 text-ink text-base outline-hidden focus:border-acc placeholder:text-mute2" />
-        <button type="submit" aria-label="Ara" className="absolute right-1 top-1 w-10 h-10 rounded-lg text-acct hover:bg-s5 inline-flex items-center justify-center"><Raw html={I.search(18)} /></button>
-      </Form>
-
       <header className="flex flex-col gap-4">
         <nav aria-label="Sayfa yolu" className="text-sm text-faint flex flex-wrap gap-2">
           <Link href="/kelime" prefetch={false} className="text-mute hover:text-ink">Arapça kelimeler</Link><span>/</span><span className="text-soft">{w.tl}</span>
@@ -142,8 +137,13 @@ export default async function WordPageView({ params }: Props) {
         {w.muAr && (
           <div className="pl-4 pr-2.5 py-2 rounded-xl bg-s1 border border-line flex items-center justify-between gap-3">
             <p className="m-0 flex flex-col text-[13px] text-mute2">Şimdiki / geniş zaman <strong className="text-base text-soft">{w.muTl}</strong></p>
-            <span className="flex items-center gap-3"><Ar t={w.muAr} className="text-[27px] leading-[1.5] text-ink" /><SayBtn text={w.muAr} /></span>
+            <span className="flex items-center gap-3"><Ar t={w.muAr} className="text-[27px] leading-[1.5] text-ink" /><SayBtn text={w.muAr} name={w.muTl} /></span>
           </div>
+        )}
+        {turkish && (
+          <p className="m-0 text-[15px] text-mute leading-relaxed">
+            Türkçe “{primaryMeaning(turkish.tr)}” kelimesinin Arapçasını mı arıyorsun? <Link href={`/kelime/${turkish.slug}`} prefetch={false} className="font-semibold"><span className="font-ar text-[19px]" lang="ar" dir="rtl">{turkish.ar}</span> ({turkish.tl})</Link>
+          </p>
         )}
         {homographs.length > 0 && (
           <p className="m-0 text-[15px] text-mute leading-relaxed">

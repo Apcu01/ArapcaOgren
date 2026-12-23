@@ -144,8 +144,8 @@ export const HARAKAT_MIN_LETTERS = 2;
 /** Telaffuz etkinliğinde sorulan en fazla kelime */
 export const SPEAK_MAX = 8;
 
-/** blitz: sınırsız pratik 60 saniye meydan okumayla açılır */
-export type ActView = Activity & { count: number; meta: string; mins: number; blitz?: boolean };
+/** blitz: sınırsız pratik 60 saniye meydan okumayla açılır. redo: yalnızca yanlışların tekrarı; asıl etkinliği taşır, skoru kaydedilmez */
+export type ActView = Activity & { count: number; meta: string; mins: number; blitz?: boolean; redo?: ActView };
 
 /** Etkinlik listesi + kart bilgileri (dinleme etkinliği item'sızsa kelimelerden üretilir) */
 export function actsOf(t: Pick<Topic, 'acts' | 'words'> & { autoListen?: boolean }): ActView[] {

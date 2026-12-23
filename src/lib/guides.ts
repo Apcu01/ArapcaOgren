@@ -6,6 +6,7 @@ import { HARAKAT, LETTERS } from './alphabet';
 import type { Faq } from './faq';
 import { LEVELS, LEVEL_INFO } from './levels';
 import { MORE_GUIDES } from './guides-more';
+import { numberRow } from './numbers';
 
 export type Col = 'ar' | 'glyph' | 'tl' | 't';
 export type Block =
@@ -13,7 +14,9 @@ export type Block =
   | { ul: string[] }
   | { ol: string[] }
   | { table: { head: string[]; cols: Col[]; rows: string[][] } }
-  | { note: string };
+  | { note: string }
+  /** Uzun tablo: kapalı durur, dokununca açılır */
+  | { more: string; table: { head: string[]; cols: Col[]; rows: string[][] } };
 export type GuideSection = { id: string; h: string; blocks: Block[] };
 export type Guide = {
   slug: string;
@@ -50,7 +53,7 @@ const BASE_GUIDES: Guide[] = [
       { id: 'alfabe', h: '1. adım: Alfabe ve harekeler (2-4 hafta)', blocks: [
         { p: `Arap alfabesinde 28 harf var. Harflerin çoğu kelimenin başında, ortasında ve sonunda biraz farklı yazılır ama temel biçimi aynı kalır. Kısa ünlüler harf olarak yazılmaz; harflerin üstüne ve altına konan **harekelerle** gösterilir.` },
         { ul: [
-          `Harfleri sesleriyle birlikte tanı. [Arap alfabesi](/rehber/arap-alfabesi) yazısında 28 harfin hepsi okunuşlarıyla var.`,
+          `Harfleri sesleriyle birlikte tanı. [Alfabe sayfasında](/alfabe) 28 harfin hepsi okunuşu ve sesiyle var.`,
           `Harekeleri öğren: üstün, esre, ötre, cezm, şedde ve tenvin. Ayrıntısı [harekeler rehberinde](/rehber/harekeler).`,
           `Türkçede olmayan sesleri dinleyerek ayırt etmeye çalış. [Alfabe sayfasındaki](/alfabe#benzer-sesler) benzer sesler alıştırması bunun için.`,
           `Kısa, harekeli kelimeleri hecele: {{بَاب}} bâb "kapı", {{قَلَم}} kalem "kalem", {{كِتَاب}} kitâb "kitap".`
@@ -123,74 +126,6 @@ const BASE_GUIDES: Guide[] = [
   },
 
   {
-    slug: 'arap-alfabesi',
-    title: 'Arap alfabesi: 28 harf, okunuşları ve yazılışları',
-    short: 'Arap alfabesi',
-    desc: `Arap alfabesinin 28 harfi Arapça adları, okunuşları ve Türkçede olmayan sesleriyle. Noktalarla ayrılan harfler, harflerin kelimede aldığı biçimler ve okumaya nasıl başlanacağı.`,
-    intro: `Arap alfabesi 28 harften oluşur ve sağdan sola yazılır. Harflerin bir kısmı Türkçedeki seslerle birebir aynıdır, bir kısmı ise Türkçede hiç yoktur. Bu yazıda bütün harfleri okunuşlarıyla, birbirine benzeyen harfleri ve harflerin kelime içindeki biçimlerini bulacaksın.`,
-    published: D, updated: D,
-    sections: [
-      { id: 'ozellikler', h: 'Arap alfabesinin temel özellikleri', blocks: [
-        { ul: [
-          `28 harf vardır. Hemze ({{ء}}) bazı kaynaklarda ayrı bir harf sayılır.`,
-          `Sağdan sola yazılır ve okunur. Büyük ve küçük harf ayrımı yoktur.`,
-          `Harflerin çoğu kendinden sonraki harfe bitişir. Altı harf ({{ا د ذ ر ز و}}) yalnızca kendinden önceki harfe bağlanır, sonrakine bağlanmaz.`,
-          `Kısa ünlüler (a/e, i, u) yazılmaz; harekelerle gösterilir. Uzun ünlüler elif, vav ve ye harfleriyle yazılır: â, û, î.`
-        ] }
-      ] },
-      { id: 'harfler', h: '28 harf ve okunuşları', blocks: [
-        { p: `Tablodaki dinleme düğmesi harfin Arapça adını okur. Okunuş sütunundaki ‘ işareti, Türkçede olmayan ayn sesini gösterir.` },
-        { table: { head: ['Harf', 'Adı', 'Arapça adı', 'Ses', 'Nasıl okunur'], cols: ['glyph', 't', 'ar', 't', 't'], rows: LETTERS.map((l) => [l[0], l[1], l[2], l[3], l[4]]) } }
-      ] },
-      { id: 'noktalar', h: 'Noktalarla ayrılan harfler', blocks: [
-        { p: `Birçok harf aynı gövdeyi paylaşır; onları birbirinden ayıran yalnızca noktalardır. Harfleri öğrenirken bu grupları birlikte çalışmak işini kolaylaştırır:` },
-        { ul: [
-          `Kelimenin başında ve ortasında {{ب ت ث ن ي}} aynı gövdeyle yazılır: be altta bir, te üstte iki, se üstte üç, nun üstte bir, ye altta iki nokta.`,
-          `{{ج ح خ}}: cimin altında, hının üstünde bir nokta vardır; ha noktasızdır.`,
-          `{{د ذ}}, {{ر ز}}, {{س ش}}, {{ص ض}}, {{ط ظ}} ve {{ع غ}}: her çiftte ikinci harf noktalıdır.`,
-          `{{ف ق}}: fenin üstünde bir, kafın üstünde iki nokta vardır.`
-        ] }
-      ] },
-      { id: 'bicimler', h: 'Harfler kelimede nasıl biçim değiştirir?', blocks: [
-        { p: `Bitişen harflerin kelimenin başında, ortasında ve sonunda biraz farklı biçimleri vardır. Gövde aynı kalır; değişen, harfin sağına ve soluna eklenen bağlantılardır.` },
-        { table: { head: ['Harf', 'Tek başına', 'Başta', 'Ortada', 'Sonda'], cols: ['t', 'glyph', 'glyph', 'glyph', 'glyph'], rows: [
-          ['Be', 'ب', 'بـ', 'ـبـ', 'ـب'],
-          ['Cim', 'ج', 'جـ', 'ـجـ', 'ـج'],
-          ['Ayn', 'ع', 'عـ', 'ـعـ', 'ـع'],
-          ['Kef', 'ك', 'كـ', 'ـكـ', 'ـك'],
-          ['He', 'ه', 'هـ', 'ـهـ', 'ـه']
-        ] } },
-        { p: `Örneğin {{كَتَبَ}} ketebe "yazdı" kelimesinde {{ك}} baştaki, {{ت}} ortadaki, {{ب}} sondaki biçimiyle yazılmıştır.` }
-      ] },
-      { id: 'yeni-sesler', h: 'Türkçede olmayan sesler', blocks: [
-        { p: `Türkçe konuşanları en çok zorlayan harfler şunlardır. Bu seslerin her biri anlamı değiştirir, bu yüzden dinleyerek çalışmak gerekir:` },
-        { ul: [
-          `**Peltek sesler** {{ث ذ ظ}}: dil ucu üst dişlerin arasına değer, İngilizcedeki "th" gibi.`,
-          `**Boğaz sesleri** {{ح ع}}: ha boğazın ortasından nefesli bir h, ayn gırtlağı sıkarak çıkan bir sestir.`,
-          `**Hırıltılı sesler** {{خ غ}}: hı Almanca "Bach" kelimesindeki ch, gayn gargara yapar gibi çıkan bir ğ'dir.`,
-          `**Kalın harfler** {{ص ض ط ظ ق}}: ağzı doldurarak, dilin arkasını kaldırarak söylenir ve yanlarındaki ünlüyü de kalınlaştırır.`
-        ] },
-        { p: `Sitenin [alfabe sayfasında](/alfabe#benzer-sesler) karışan sesleri dinleyerek ayırt etme alıştırması var.` }
-      ] },
-      { id: 'okumaya-baslamak', h: 'Okumaya nasıl başlanır?', blocks: [
-        { p: `Harfleri tanıdıktan sonra harekeleri öğren: hangi harfin "a", "i" ya da "u" ile okunacağını onlar gösterir. [Harekeler rehberi](/rehber/harekeler) bütün işaretleri örnekleriyle anlatır. Ardından kısa, harekeli kelimeleri heceleyerek oku ve sesini dinle.` },
-        { p: `[Alfabe dersinde](/alfabe) her harfi dinleyebilir, çizerek yazabilir ve harf alıştırmaları yapabilirsin. Klavyede Arapça yazmayı öğrenmek için [Arapça klavye](/alfabe/klavye) alıştırması var.` }
-      ] }
-    ],
-    faq: [
-      { q: 'Arap alfabesinde kaç harf var?', a: '28 harf vardır. Hemze (ء) bazı kaynaklarda ayrı bir harf sayılır; bu yüzden 29 dendiği de olur.' },
-      { q: 'Arapçada sesli harf var mı?', a: 'Uzun ünlüler elif, vav ve ye harfleriyle yazılır (â, û, î). Kısa ünlüler harf olarak yazılmaz; harflerin üstüne ve altına konan harekelerle gösterilir. Gazete ve kitaplarda harekeler çoğunlukla yazılmaz.' },
-      { q: 'Arap alfabesi ne kadar sürede öğrenilir?', a: 'Her gün yarım saat çalışan biri harfleri ve harekeleri 2-4 haftada öğrenip harekeli kelimeleri hecelemeye başlayabilir. Akıcı okuma kelime bilgisi arttıkça gelir.' }
-    ],
-    study: [
-      { href: '/alfabe', label: 'Alfabe dersi', desc: 'Harfleri dinle, çizerek yaz, alıştırma yap' },
-      { href: '/rehber/harekeler', label: 'Harekeler', desc: 'Üstün, esre, ötre, cezm, şedde ve tenvin' },
-      { href: '/alfabe/klavye', label: 'Arapça klavye', desc: 'Arapça yazmayı öğren' },
-      { href: '/konu/kelime', label: 'Kelime ve Cümle Türleri', desc: 'Harflerden sonraki ilk ders' }
-    ]
-  },
-
-  {
     slug: 'harekeler',
     title: 'Arapça harekeler: Üstün, esre, ötre, cezm, şedde ve tenvin',
     short: 'Harekeler',
@@ -249,7 +184,7 @@ const BASE_GUIDES: Guide[] = [
     ],
     study: [
       { href: '/alfabe', label: 'Alfabe dersi', desc: 'Harekeleri dinleyerek ve yazarak çalış' },
-      { href: '/rehber/arap-alfabesi', label: 'Arap alfabesi', desc: '28 harf ve okunuşları' },
+      { href: '/alfabe', label: 'Arap alfabesi', desc: '28 harf ve okunuşları' },
       { href: '/konu/belirlilik', label: 'Belirlilik ve Tamlama', desc: 'ال takısı ve tamlamalar' }
     ]
   },
@@ -260,7 +195,7 @@ const BASE_GUIDES: Guide[] = [
     short: 'Arapça sayılar',
     desc: `Arapça sayılar okunuşlarıyla: rakamlar, 1-10, 11-19, onluklar, yüz ve bin, bileşik sayılar, sıra sayıları ve sayılarla isim kullanmanın kuralları.`,
     intro: `Arapçada sayılar hem rakamla hem de kelimeyle yazılır. Rakamlar Türkçedekinden farklı görünse de mantığı aynıdır; kelimelerin ise kendine özgü birkaç kuralı vardır. Bu yazıda önce rakamları, sonra 1'den 1000'e sayıları ve sayılarla isim kullanmanın kurallarını bulacaksın.`,
-    published: D, updated: D,
+    published: D, updated: '2026-12-23',
     sections: [
       { id: 'rakamlar', h: 'Arapça rakamlar', blocks: [
         { p: `Arap dünyasının doğusunda şu rakamlar kullanılır:` },
@@ -296,6 +231,10 @@ const BASE_GUIDES: Guide[] = [
         { p: `21'den 99'a kadar önce birler, sonra onlar söylenir ve araya {{وَ}} ve "ve" girer, Almancadaki gibi:` },
         { ul: [`21: {{وَاحِدٌ وَعِشْرُونَ}} vâhidun ve ‘işrûn`, `35: {{خَمْسَةٌ وَثَلَاثُونَ}} hamsetun ve selâsûn`, `99: {{تِسْعَةٌ وَتِسْعُونَ}} tis‘atun ve tis‘ûn`] },
         { p: `Büyük sayılarda sıra Türkçedeki gibidir: önce bin, sonra yüz, en sonda birler ve onlar.` }
+      ] },
+      { id: 'bir-yuz', h: '1\'den 100\'e tam tablo', blocks: [
+        { p: `Bütün sayılar rakamı, yazılışı ve okunuşuyla. Her satırı dinleyebilir, tabloyu [aşağıdan](#tablo-sayilar) görsel ya da PDF olarak indirebilirsin.` },
+        ...[1, 51].map((from): Block => ({ more: `${from}'den ${from + 49}'${from === 1 ? 'ye' : 'e'}`, table: { head: ['Sayı', 'Rakam', 'Yazılışı', 'Okunuşu'], cols: ['t', 'glyph', 'ar', 'tl'], rows: Array.from({ length: 50 }, (_, i) => [...numberRow(from + i)]) } }))
       ] },
       { id: 'kurallar', h: 'Sayılarla isim kullanmanın kuralları', blocks: [
         { ul: [
@@ -681,6 +620,59 @@ const BASE_GUIDES: Guide[] = [
 export const GUIDES: Guide[] = [...BASE_GUIDES, ...MORE_GUIDES];
 
 export const guideBySlug = (slug: string) => GUIDES.find((g) => g.slug === slug) || null;
+
+/** Alfabe yazısı: ayrı bir rehber sayfası değil, /alfabe sayfasının altındaki anlatım (iki sayfa aynı aramada yarışıyordu) */
+export const ALPHABET_GUIDE: Pick<Guide, 'sections' | 'faq'> = {
+  sections: [
+    { id: 'ozellikler', h: 'Arap alfabesinin temel özellikleri', blocks: [
+      { ul: [
+        `28 harf vardır. Hemze ({{ء}}) bazı kaynaklarda ayrı bir harf sayılır.`,
+        `Sağdan sola yazılır ve okunur. Büyük ve küçük harf ayrımı yoktur.`,
+        `Harflerin çoğu kendinden sonraki harfe bitişir. Altı harf ({{ا د ذ ر ز و}}) yalnızca kendinden önceki harfe bağlanır, sonrakine bağlanmaz.`,
+        `Kısa ünlüler (a/e, i, u) yazılmaz; harekelerle gösterilir. Uzun ünlüler elif, vav ve ye harfleriyle yazılır: â, û, î.`
+      ] }
+    ] },
+    { id: 'noktalar', h: 'Noktalarla ayrılan harfler', blocks: [
+      { p: `Birçok harf aynı gövdeyi paylaşır; onları birbirinden ayıran yalnızca noktalardır. Harfleri öğrenirken bu grupları birlikte çalışmak işini kolaylaştırır:` },
+      { ul: [
+        `Kelimenin başında ve ortasında {{ب ت ث ن ي}} aynı gövdeyle yazılır: be altta bir, te üstte iki, se üstte üç, nun üstte bir, ye altta iki nokta.`,
+        `{{ج ح خ}}: cimin altında, hının üstünde bir nokta vardır; ha noktasızdır.`,
+        `{{د ذ}}, {{ر ز}}, {{س ش}}, {{ص ض}}, {{ط ظ}} ve {{ع غ}}: her çiftte ikinci harf noktalıdır.`,
+        `{{ف ق}}: fenin üstünde bir, kafın üstünde iki nokta vardır.`
+      ] }
+    ] },
+    { id: 'bicimler', h: 'Harfler kelimede nasıl biçim değiştirir?', blocks: [
+      { p: `Bitişen harflerin kelimenin başında, ortasında ve sonunda biraz farklı biçimleri vardır. Gövde aynı kalır; değişen, harfin sağına ve soluna eklenen bağlantılardır.` },
+      { table: { head: ['Harf', 'Tek başına', 'Başta', 'Ortada', 'Sonda'], cols: ['t', 'glyph', 'glyph', 'glyph', 'glyph'], rows: [
+        ['Be', 'ب', 'بـ', 'ـبـ', 'ـب'],
+        ['Cim', 'ج', 'جـ', 'ـجـ', 'ـج'],
+        ['Ayn', 'ع', 'عـ', 'ـعـ', 'ـع'],
+        ['Kef', 'ك', 'كـ', 'ـكـ', 'ـك'],
+        ['He', 'ه', 'هـ', 'ـهـ', 'ـه']
+      ] } },
+      { p: `Örneğin {{كَتَبَ}} ketebe "yazdı" kelimesinde {{ك}} baştaki, {{ت}} ortadaki, {{ب}} sondaki biçimiyle yazılmıştır.` }
+    ] },
+    { id: 'yeni-sesler', h: 'Türkçede olmayan sesler', blocks: [
+      { p: `Türkçe konuşanları en çok zorlayan harfler şunlardır. Bu seslerin her biri anlamı değiştirir, bu yüzden dinleyerek çalışmak gerekir:` },
+      { ul: [
+        `**Peltek sesler** {{ث ذ ظ}}: dil ucu üst dişlerin arasına değer, İngilizcedeki "th" gibi.`,
+        `**Boğaz sesleri** {{ح ع}}: ha boğazın ortasından nefesli bir h, ayn gırtlağı sıkarak çıkan bir sestir.`,
+        `**Hırıltılı sesler** {{خ غ}}: hı Almanca "Bach" kelimesindeki ch, gayn gargara yapar gibi çıkan bir ğ'dir.`,
+        `**Kalın harfler** {{ص ض ط ظ ق}}: ağzı doldurarak, dilin arkasını kaldırarak söylenir ve yanlarındaki ünlüyü de kalınlaştırır.`
+      ] },
+      { p: `Yukarıdaki [Benzer sesler](#benzer-sesler) bölümünde karışan sesleri dinleyerek ayırt etme alıştırması var.` }
+    ] },
+    { id: 'okumaya-baslamak', h: 'Okumaya nasıl başlanır?', blocks: [
+      { p: `Harfleri tanıdıktan sonra harekeleri öğren: hangi harfin "a", "i" ya da "u" ile okunacağını onlar gösterir. [Harekeler rehberi](/rehber/harekeler) bütün işaretleri örnekleriyle anlatır. Ardından kısa, harekeli kelimeleri heceleyerek oku ve sesini dinle.` },
+      { p: `Harfleri kâğıt üzerinde çalışmak istersen [harf yazma föyünü](/calisma-kagidi/harfler) yazdır. Okuyabildiğinde [Başlangıç seviyesinin ilk dersine](/konu/belirlilik) geç.` }
+    ] }
+  ],
+  faq: [
+    { q: 'Arap alfabesinde kaç harf var?', a: '28 harf vardır. Hemze (ء) bazı kaynaklarda ayrı bir harf sayılır; bu yüzden 29 dendiği de olur.' },
+    { q: 'Arapçada sesli harf var mı?', a: 'Uzun ünlüler elif, vav ve ye harfleriyle yazılır (â, û, î). Kısa ünlüler harf olarak yazılmaz; harflerin üstüne ve altına konan harekelerle gösterilir. Gazete ve kitaplarda harekeler çoğunlukla yazılmaz.' },
+    { q: 'Arap alfabesi ne kadar sürede öğrenilir?', a: 'Her gün yarım saat çalışan biri harfleri ve harekeleri 2-4 haftada öğrenip harekeli kelimeleri hecelemeye başlayabilir. Akıcı okuma kelime bilgisi arttıkça gelir.' }
+  ]
+};
 
 /** Yazının düz metni (okuma süresi ve kontroller için) */
 export function guideText(g: Guide) {

@@ -1,8 +1,9 @@
 /* Alan adının önceki sitesinin (2010-2019, o da bir Arapça öğrenme sitesiydi) adresleri.
    Internet Archive'da 779 eski adres var: kökte .html ders yazıları ("arapca-dersi-9-ism-i-fail-...html"),
    /etiket, /kategori, /videolar, /dersler bölümleri. Bunlara hâlâ dış bağlantılar ve ziyaretler geliyor.
-   Her eski adres konusu tutan güncel sayfaya, tutmuyorsa ana sayfaya kalıcı olarak (301) yönlenir.
-   /arabic/* (eski forum) ve yıl adresleri ayrıca ele alınıyor: next.config.ts ve proxy.ts. */
+   Konusu tutan adres güncel sayfaya kalıcı olarak (301) yönlenir. Tutmayan 410 "kaldırıldı" döner: ilgisiz adreslerin hepsini ana sayfaya
+   yollamak, süresi dolmuş alan adını bağlantıları için almış siteye benziyordu ve Google bunu zaten yönlendirme saymıyor.
+   /arabic/* (eski forum) ve yıl adresleri proxy.ts'te. */
 
 // Sıra önemli: ilk eşleşen kazanır (ör. "harf-i cer" alfabeden önce, "mechul" maziden önce)
 const RULES: [RegExp, string][] = [
@@ -28,7 +29,7 @@ const RULES: [RegExp, string][] = [
   [/isim-cumlesi/, '/rehber/arapca-isim-cumlesi'],
   [/sayi|sayı|rakam/, '/rehber/arapca-sayilar'],
   [/hareke/, '/rehber/harekeler'],
-  [/alfabe|harfler|huruf/, '/rehber/arap-alfabesi'],
+  [/alfabe|harfler|huruf/, '/alfabe'],
   [/selam/, '/rehber/arapca-selamlasma'],
   [/renk/, '/rehber/arapca-renkler'],
   [/aile/, '/rehber/arapca-aile'],
@@ -39,9 +40,10 @@ const RULES: [RegExp, string][] = [
 ];
 
 /** Eski sitenin bölümleri: altındaki her adres yönlenir */
-export const LEGACY_SECTIONS = ['etiket', 'kategori', 'videolar', 'dersler', 'dokumanlar', 'resimler', 'kolay-arapca', 'pratik-arapca-2', 'component'];
+export const LEGACY_SECTIONS = ['etiket', 'kategori', 'videolar', 'dersler', 'dokumanlar', 'resimler', 'sayfalar', 'kolay-arapca', 'pratik-arapca-2', 'component'];
 
-/** Eski adres mi, öyleyse nereye yönlenmeli; değilse null */
+/** Eski adres mi: öyleyse yönleneceği güncel sayfa ya da karşılığı yoksa GONE; değilse null */
+export const GONE = 'gone';
 export function legacyTarget(pathname: string): string | null {
   let path = pathname;
   try { path = decodeURIComponent(pathname); } catch { /* bozuk kodlama: olduğu gibi kullan */ }
@@ -52,5 +54,5 @@ export function legacyTarget(pathname: string): string | null {
   const rootHtml = /^\/[^/]+\.html$/.test(path);
   if (!rootHtml && !LEGACY_SECTIONS.includes(first)) return null;
   for (const [re, to] of RULES) if (re.test(path)) return to;
-  return '/';
+  return GONE;
 }

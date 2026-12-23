@@ -57,7 +57,7 @@ test.describe.serial('kelime bul', () => {
     let calls = 0;
     await page.route('**/api/lookup', (r) => { calls++; return r.fulfill({ json: { source: 'ai', results: [] } }); });
     await page.goto('/kelime-bul');
-    await page.getByPlaceholder('Örnek: ketebe, afvan, müderris').fill('katabe');
+    await page.getByPlaceholder('elma, ketebe, كتب').fill('katabe');
     await page.getByRole('button', { name: 'Bul', exact: true }).click();
     const group = page.locator('section', { has: page.getByRole('heading', { name: 'Derslerde geçiyor' }) });
     await expect(group.getByText('yazdı', { exact: true })).toBeVisible();
@@ -69,7 +69,7 @@ test.describe.serial('kelime bul', () => {
   test('"Bu kelime nerede geçiyor?" bağlamına uyan anlam öne çıkar', async ({ page }) => {
     // Gerçek API (yerleşik sözlük): "matar" derslerde "yağmur", sözlükte "havaalanı" da olur; bağlam ulaşım olunca havaalanı öne gelir
     await page.goto('/kelime-bul');
-    await page.getByPlaceholder('Örnek: ketebe, afvan, müderris').fill('matar');
+    await page.getByPlaceholder('elma, ketebe, كتب').fill('matar');
     await page.getByPlaceholder(/Örneğin: teknoloji ünitesi/).fill('ulaşım ünitesinde');
     await page.getByRole('button', { name: 'Bul', exact: true }).click();
     const lex = page.locator('section', { has: page.getByRole('heading', { name: 'Sözlüğümüzden' }) });

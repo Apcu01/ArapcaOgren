@@ -1,27 +1,18 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import CopyBtn from './CopyBtn';
 import { I, Raw } from './icons';
-import { searchSpelling, type SpellingRow } from '@/lib/spelling-search';
+import { loadSearch, useSearchData, useSearchFailed } from '@/lib/site-search';
+import { searchSpelling } from '@/lib/spelling-search';
 
 /** Türkçe kelime ya da isim yaz, Arapça yazılışını gör. Veri kutuya ilk dokunuşta bir kez iner. */
 export default function SpellingSearch() {
   const [q, setQ] = useState('');
-  const [rows, setRows] = useState<SpellingRow[] | null>(null);
-  const [failed, setFailed] = useState(false);
-  const loading = useRef(false);
-  const load = async () => {
-    if (rows || loading.current) return;
-    loading.current = true;
-    setFailed(false);
-    try {
-      const r = await fetch('/arapca-yazilisi/veri');
-      if (!r.ok) throw new Error(String(r.status));
-      setRows(await r.json());
-    } catch { setFailed(true); } finally { loading.current = false; }
-  };
+  const rows = useSearchData()?.rows ?? null;
+  const failed = useSearchFailed();
+  const load = loadSearch;
   const typed = q.trim().length > 1;
   const hits = useMemo(() => (rows ? searchSpelling(rows, q) : []), [rows, q]);
   return (
@@ -29,7 +20,7 @@ export default function SpellingSearch() {
       <label className="flex items-center gap-3 px-4 h-14 rounded-[14px] bg-s2 border border-line2 text-faint focus-within:border-lineh">
         <Raw html={I.search()} />
         <span className="sr-only">Türkçe kelime ya da isim</span>
-        <input value={q} onFocus={load} onChange={(e) => { setQ(e.target.value); load(); }} type="search" autoComplete="off" placeholder="Türkçe yaz: kitap, Fatma, Türkiye"
+        <input data-search value={q} onFocus={load} onChange={(e) => { setQ(e.target.value); load(); }} type="search" autoComplete="off" placeholder="Türkçe yaz: kitap, Fatma, Türkiye"
           className="flex-1 min-w-0 bg-transparent border-0 outline-hidden text-ink font-medium text-lg placeholder:text-faint" />
       </label>
       <div aria-live="polite" className="flex flex-col gap-2">

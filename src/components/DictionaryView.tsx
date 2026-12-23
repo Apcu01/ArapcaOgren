@@ -8,6 +8,8 @@ import { rootOf, spaced, type Root } from '@/lib/roots';
 import { useApp } from './AppProvider';
 import { I, Raw } from './icons';
 import AddToList from './lists/AddToList';
+import { SayBtn } from './AppProvider';
+import { loadSearch, suggest, useSearchData, useSearchFailed } from '@/lib/site-search';
 
 /** slug: kelime sayfasının adresi (sayfası olmayan kelimede yok) */
 type DictWord = Word & { slug?: string };
@@ -59,6 +61,17 @@ export default function DictionaryView({ topics }: { topics: (Pick<Topic, 'id' |
       (!s || (!!qt && searchKey(w.tr + ' ' + (w.en || '') + ' ' + (w.tl || '')).includes(qt)) || (isAr(s) && normAr(w.ar).includes(qa))));
   }, [words, q, konu]);
 
+  // Derslerde geçmeyen kelimeler (elma) sitede ayrı sayfa olarak var: "sonuç yok" denmesin
+  const data = useSearchData();
+  const failed = useSearchFailed();
+  const typed = q.trim();
+  const others = useMemo(() => {
+    if (!data || typed.length < 2 || konu) return [];
+    const here = new Set(list.map((w) => w.ar));
+    return suggest(data.rows, typed, 12).filter((r) => !here.has(r[1]));
+  }, [data, typed, konu, list]);
+  const waiting = typed.length > 1 && !data && !failed && !konu;
+
   const key = q.trim() + '|' + konu;
   const [part, setPart] = useState({ key: '|', n: shown });
   const n = part.key === key ? part.n : STEP;
@@ -78,10 +91,10 @@ export default function DictionaryView({ topics }: { topics: (Pick<Topic, 'id' |
   return (
     <div className="max-w-[1000px] mx-auto px-4 sm:px-6 pt-10 pb-20 flex flex-col gap-7">
       <div className="flex flex-col gap-3">
-        <span className="text-[13px] font-semibold tracking-[.12em] uppercase text-lab">Sözlük</span>
         <h1 className="m-0 text-[36px] sm:text-[44px] font-bold tracking-tight leading-tight">Arapça-Türkçe sözlük</h1>
-        <p className="m-0 text-mute text-lg max-w-[620px]">Derslerde geçen bütün kelimeler. Türkçe, İngilizce, okunuş ya da Arapça yazarak arayabilirsin; harekesiz yazman yeterli. <b className="text-ink">Kök</b> düğmesi, kelimenin ailesini ve Türkçede aynı kökten gelen kelimeleri gösterir.</p>
-        <div className="mt-1 flex flex-wrap gap-2">
+        {/* Telefonda arama yapılınca açıklama çekilir: sonuç ekranın altında kalmasın */}
+        <p className={`m-0 text-mute text-[17px] leading-relaxed max-w-[640px] ${typed ? 'max-sm:hidden' : ''}`}>Türkçe, İngilizce, okunuş ya da harekesiz Arapça yaz. Kutu boşken derslerde geçen kelimeler sıralanır; <b className="text-ink">Kök</b> düğmesi kelimenin ailesini ve Türkçedeki akrabalarını gösterir.</p>
+        <div className={`mt-1 flex-wrap gap-2 ${typed ? 'hidden sm:flex' : 'flex'}`}>
           <Link href="/zit-es-anlamlilar" className="h-11 px-4 rounded-xl border border-line3 bg-s2 text-soft font-semibold inline-flex items-center gap-2 hover:text-ink hover:border-lineh"><Raw html={I.pairs(17)} /> Zıt ve eş anlamlılar <Raw html={I.arrow()} /></Link>
           <Link href="/turkcedeki-arapca" className="h-11 px-4 rounded-xl border border-line3 bg-s2 text-soft font-semibold inline-flex items-center gap-2 hover:text-ink hover:border-lineh"><Raw html={I.book(17)} /> Türkçedeki Arapça kelimeler <Raw html={I.arrow()} /></Link>
         </div>
@@ -89,7 +102,7 @@ export default function DictionaryView({ topics }: { topics: (Pick<Topic, 'id' |
       <div className="flex flex-wrap gap-3">
         <label className="flex-[1_1_280px] min-w-0 flex items-center gap-3 px-[18px] h-[54px] rounded-[14px] bg-s2 border border-line2 text-faint focus-within:border-lineh">
           <Raw html={I.search()} /><span className="sr-only">Kelime ara</span>
-          <input value={q} onChange={(e) => setQ(e.target.value)} type="search" autoComplete="off" placeholder="Ara: kitap, book, كتاب" className="flex-1 min-w-0 bg-transparent border-0 outline-hidden text-ink font-medium text-base placeholder:text-faint" />
+          <input data-search value={q} onFocus={loadSearch} onChange={(e) => { setQ(e.target.value); loadSearch(); }} type="search" autoComplete="off" placeholder="Ara: kitap, book, كتاب" className="flex-1 min-w-0 bg-transparent border-0 outline-hidden text-ink font-medium text-base placeholder:text-faint" />
         </label>
         <label className="flex-[1_1_220px] min-w-0 sm:flex-[0_1_260px] flex items-center gap-2 px-4 h-[54px] rounded-[14px] bg-s2 border border-line2 text-mute">
           <span className="sr-only">Derse göre filtrele</span>
@@ -99,9 +112,9 @@ export default function DictionaryView({ topics }: { topics: (Pick<Topic, 'id' |
           </select>
         </label>
       </div>
-      <div className="flex justify-between text-sm text-faint"><span>{list.length} kelime</span><span>Kelimeye dokunarak sesli dinleyebilirsin</span></div>
-      <div className="rounded-[20px] bg-s1 border border-line overflow-hidden">
-        {!list.length && <div className="p-10 text-center text-mute rounded-2xl border border-dashed border-line3">Eşleşen kelime yok.</div>}
+      <div className="flex justify-between gap-4 text-sm text-mute2"><span aria-live="polite">{typed ? `Derslerde ${list.length} kelime` : `${list.length} kelime`}</span><span>Dinlemek için hoparlöre dokun</span></div>
+      {(list.length > 0 || !others.length) && <div className="rounded-[20px] bg-s1 border border-line overflow-hidden">
+        {!list.length && <div className="p-8 text-center text-mute" role="status">{waiting ? 'Aranıyor…' : konu ? 'Bu derste eşleşen kelime yok.' : <>Eşleşen kelime yok. Okunuşundan emin değilsen <Link href={`/kelime-bul?q=${encodeURIComponent(typed)}`} prefetch={false} className="font-semibold">Kelime bul&apos;da ara</Link>.</>}</div>}
         {list.slice(0, n).map((w, i) => {
           const id = w.ar + '|' + w.tr;
           const isOpen = open === id && !!w.root;
@@ -109,7 +122,7 @@ export default function DictionaryView({ topics }: { topics: (Pick<Topic, 'id' |
           <div key={i} className="border-b border-line4 last:border-b-0">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 px-5 py-4">
             <div className="flex items-center gap-3 min-w-[180px] flex-1 sm:flex-none sm:w-[260px] justify-between sm:justify-start">
-              <button type="button" data-say={w.ar} aria-label="Dinle" className="w-9 h-9 shrink-0 inline-flex items-center justify-center rounded-full bg-chip border border-line3 text-acct hover:text-ink" dangerouslySetInnerHTML={{ __html: I.speaker(16) }} />
+              <button type="button" data-say={w.ar} aria-label={`${w.tr}: dinle`} className="w-9 h-9 shrink-0 inline-flex items-center justify-center rounded-full bg-chip border border-line3 text-acct hover:text-ink" dangerouslySetInnerHTML={{ __html: I.speaker(16) }} />
               <Raw html={tx.ar(w.ar, 'text-[26px] text-ink')} />
             </div>
             <div className="flex flex-col min-w-0 flex-[1_1_150px] wrap-break-word">
@@ -131,7 +144,23 @@ export default function DictionaryView({ topics }: { topics: (Pick<Topic, 'id' |
           </div>
           );
         })}
-      </div>
+      </div>}
+      {others.length > 0 && (
+        <section aria-labelledby="oteki" className="flex flex-col">
+          <h2 id="oteki" className="m-0 pb-3 text-xl font-bold">{list.length ? 'Derslerde geçmeyen kelimeler' : 'Sözlüğümüzden'}</h2>
+          <ul className="m-0 p-0 list-none">
+            {others.map(([tr, ar, tl, href]) => (
+              <li key={href} className="flex items-center gap-3.5 py-2.5 border-t border-line2">
+                <SayBtn text={ar} name={tr} />
+                <Link href={href} prefetch={false} className="flex-1 min-w-0 min-h-11 flex items-center justify-between gap-4 text-ink hover:text-acct">
+                  <span className="min-w-0 flex flex-col"><span className="font-bold wrap-break-word">{tr}</span><span className="tl text-sm text-mute">{tl}</span></span>
+                  <span className="font-ar text-[27px] leading-[1.6] text-right" lang="ar" dir="rtl">{ar}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {list.length > n && (
         <button ref={more} type="button" onClick={() => setPart({ key, n: n + STEP })} className="self-center h-11 px-5 rounded-xl border border-line3 bg-s2 text-soft font-semibold hover:text-ink hover:border-lineh">Daha fazla göster ({list.length - n} kelime)</button>
       )}
