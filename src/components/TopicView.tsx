@@ -204,7 +204,7 @@ function Lesson({ t, tx, lessonRead, onDone, la }: { t: Topic; tx: TextFns; less
       {t.lesson.map((s, i) => (
         <div key={i} className="contents">
           {i > 0 && <hr className="border-0 h-px bg-line my-2" />}
-          <section id={`b${i + 1}`} className={`scroll-mt-24 flex flex-col gap-4 pt-2 ${la.activeAnchor === `b${i + 1}` ? 'narr-on' : ''}`}>
+          <section id={`b${i + 1}`} className={`gec scroll-mt-24 flex flex-col gap-4 pt-2 ${la.activeAnchor === `b${i + 1}` ? 'narr-on' : ''}`}>
             <h2 className="m-0 flex flex-wrap items-baseline gap-3 text-[22px] sm:text-2xl font-bold tracking-tight"><span className="text-acct text-base font-bold">{i + 1}.</span>{s.h}<SectionListen la={la} anchor={`b${i + 1}`} /></h2>
             {s.p && s.p.length > 0 && <div className="prose-l">{s.p.map((p, j) => <p key={j} dangerouslySetInnerHTML={{ __html: rich(p) }} />)}</div>}
             {s.table && table(s.table)}
@@ -216,7 +216,7 @@ function Lesson({ t, tx, lessonRead, onDone, la }: { t: Topic; tx: TextFns; less
           </section>
         </div>
       ))}
-      <section id="puf" className={`scroll-mt-24 flex flex-col gap-4 ${la.activeAnchor === 'puf' ? 'narr-on' : ''}`}>
+      <section id="puf" className={`gec scroll-mt-24 flex flex-col gap-4 ${la.activeAnchor === 'puf' ? 'narr-on' : ''}`}>
         <h2 className="m-0 flex flex-wrap items-baseline gap-3 text-2xl font-bold tracking-tight">Özet: akılda kalacaklar<SectionListen la={la} anchor="puf" /></h2>
         <ul className="m-0 p-0 list-none grid gap-2.5">
           {t.keys.map((k, i) => (

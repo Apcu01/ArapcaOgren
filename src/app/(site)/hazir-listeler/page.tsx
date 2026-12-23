@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { READY_GROUPS, READY_LISTS } from '@/lib/ready-lists';
 import { pageMeta } from '@/lib/seo';
 

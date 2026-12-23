@@ -44,6 +44,8 @@ function useNewsDot(latest: number) {
 }
 
 
+/* Başlıktaki bağlantılar önceden indirilmez: logo her sayfada ana sayfayı (16 KB), menüyü açmak bütün bölümleri (~240 KB, 30 istek)
+   indiriyordu; telefon bu sırada meşgul olduğu için menüden seçilen sayfa daha geç açılıyordu (ölçüldü). */
 export default function Header({ news = 0 }: { news?: number }) {
   const { streak, settings, setSetting, user, mistakes, refreshSession, session, hint } = useApp();
   const path = usePathname() || '/';
@@ -82,7 +84,7 @@ export default function Header({ news = 0 }: { news?: number }) {
   return (
     <header className="border-b border-line bg-head">
       <div ref={wrap} className="max-w-[1240px] mx-auto px-4 sm:px-6 py-[18px] flex gap-4 items-center justify-between">
-        <Link href="/" className="flex items-center gap-3 text-ink hover:text-ink">
+        <Link prefetch={false} href="/" className="flex items-center gap-3 text-ink hover:text-ink">
           <Logo size={44} className="shrink-0" />
           <span className="font-bold text-lg tracking-tight max-[379px]:sr-only">{SITE}</span>
         </Link>
@@ -102,7 +104,7 @@ export default function Header({ news = 0 }: { news?: number }) {
                 <div id={'menu-' + g.id} className="absolute left-0 top-full z-50 pt-2">
                   <div className="w-[340px] p-2 rounded-2xl bg-s4 border border-line3 shadow-2xl flex flex-col">
                     {g.links.map((l) => (
-                      <Link key={l.href} href={l.href} aria-current={l.href === active ? 'page' : undefined} onClick={() => setOpen(null)}
+                      <Link key={l.href} prefetch={false} href={l.href} aria-current={l.href === active ? 'page' : undefined} onClick={() => setOpen(null)}
                         className={`flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl ${l.href === active ? 'bg-s5' : 'hover:bg-s5'}`}>
                         <span className="flex flex-col min-w-0"><span className="text-[15px] font-semibold text-ink">{l.label}</span><span className="text-[13px] font-normal text-faint">{l.desc}</span></span>
                         {l.key === 'mistakes' && mistakes.length > 0 && <MistakeCount n={mistakes.length} />}
@@ -113,7 +115,7 @@ export default function Header({ news = 0 }: { news?: number }) {
               )}
             </div>
           ))}
-          <Link href={NAV_PROGRESS.href} aria-current={active === NAV_PROGRESS.href ? 'page' : undefined}
+          <Link prefetch={false} href={NAV_PROGRESS.href} aria-current={active === NAV_PROGRESS.href ? 'page' : undefined}
             className={`h-11 px-3.5 rounded-full inline-flex items-center ${group === 'progress' ? 'bg-chip text-ink' : 'text-soft hover:text-ink'}`}>{NAV_PROGRESS.label}</Link>
         </nav>
         <div className="flex items-center gap-2 sm:gap-3 relative">
@@ -121,7 +123,7 @@ export default function Header({ news = 0 }: { news?: number }) {
             <Raw html={I.flame()} /> {streak}<span className="hidden 2xl:inline"> gün</span>
           </div>
           {/* Telefonda yer dar: Yenilikler menünün içinde */}
-          <Link href="/yenilikler" aria-label={newsDot ? 'Yenilikler: yeni duyuru var' : 'Yenilikler'} title="Yenilikler" aria-current={path.startsWith('/yenilikler') ? 'page' : undefined}
+          <Link prefetch={false} href="/yenilikler" aria-label={newsDot ? 'Yenilikler: yeni duyuru var' : 'Yenilikler'} title="Yenilikler" aria-current={path.startsWith('/yenilikler') ? 'page' : undefined}
             className="hidden sm:flex relative w-11 h-11 rounded-full bg-chip border border-line3 text-ink items-center justify-center hover:text-ink hover:border-lineh">
             <Raw html={I.sparkle(19)} />
             {newsDot && <span className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-acc border-2 border-head" aria-hidden="true" />}
@@ -146,7 +148,7 @@ export default function Header({ news = 0 }: { news?: number }) {
               {((user ?? hint)!.name.trim()[0] || 'A').toLocaleUpperCase('tr')}
             </button>
           ) : (
-            <Link href="/giris" aria-label="Giriş yap" className="h-11 w-11 sm:w-auto sm:px-4 justify-center rounded-full bg-chip border border-line3 text-ink text-sm font-semibold inline-flex items-center gap-2 hover:text-ink hover:border-lineh">
+            <Link prefetch={false} href="/giris" aria-label="Giriş yap" className="h-11 w-11 sm:w-auto sm:px-4 justify-center rounded-full bg-chip border border-line3 text-ink text-sm font-semibold inline-flex items-center gap-2 hover:text-ink hover:border-lineh">
               <Raw html={I.user(17)} /> <span className="hidden sm:inline">Giriş yap</span>
             </Link>
           )}
@@ -166,7 +168,7 @@ export default function Header({ news = 0 }: { news?: number }) {
           {open === 'menu' && (
             <div id="mobil-menu" className="lg:hidden absolute right-0 top-14 z-50 w-[calc(100vw-32px)] max-w-[380px] max-h-[calc(100dvh-96px)] overflow-y-auto p-2 rounded-2xl bg-s4 border border-line3 shadow-2xl">
               <nav aria-label="Ana menü" className="flex flex-col">
-                <Link href={NAV_PROGRESS.href} aria-current={active === NAV_PROGRESS.href ? 'page' : undefined}
+                <Link prefetch={false} href={NAV_PROGRESS.href} aria-current={active === NAV_PROGRESS.href ? 'page' : undefined}
                   className={`flex items-center gap-2.5 px-3 h-11 rounded-xl text-[15px] font-semibold ${active === NAV_PROGRESS.href ? 'bg-s5 text-ink' : 'text-soft hover:text-ink hover:bg-s5'}`}>
                   <Raw html={I.check(16)} /> {NAV_PROGRESS.label}
                 </Link>
@@ -175,7 +177,7 @@ export default function Header({ news = 0 }: { news?: number }) {
                     <span className="block px-3 pb-1 text-xs font-bold tracking-[.12em] uppercase text-lab">{g.title}</span>
                     <div className="grid grid-cols-2 gap-0.5">
                       {g.links.map((l) => (
-                        <Link key={l.href} href={l.href} aria-current={l.href === active ? 'page' : undefined} onClick={() => setOpen(null)}
+                        <Link key={l.href} prefetch={false} href={l.href} aria-current={l.href === active ? 'page' : undefined} onClick={() => setOpen(null)}
                           className={`flex items-center justify-between gap-2 px-3 min-h-10 py-1.5 rounded-xl text-[15px] font-semibold leading-tight ${l.href === active ? 'bg-s5 text-ink' : 'text-soft hover:text-ink hover:bg-s5'}`}>
                           {l.label}
                           {l.key === 'mistakes' && mistakes.length > 0 && <MistakeCount n={mistakes.length} />}
@@ -186,14 +188,14 @@ export default function Header({ news = 0 }: { news?: number }) {
                 ))}
               </nav>
               <div className="mt-1 pt-1 border-t border-line">
-                <Link href="/yenilikler" className="flex items-center gap-2 px-3 h-11 rounded-xl text-[15px] font-semibold text-soft hover:text-ink hover:bg-s5">
+                <Link prefetch={false} href="/yenilikler" className="flex items-center gap-2 px-3 h-11 rounded-xl text-[15px] font-semibold text-soft hover:text-ink hover:bg-s5">
                   <Raw html={I.sparkle(16)} /> Yenilikler
                   {newsDot && <span className="ml-auto px-2 h-[22px] rounded-full bg-chip border border-chipln text-acct text-[11px] font-bold inline-flex items-center">Yeni</span>}
                 </Link>
               </div>
               <div className="mt-1 px-4 h-12 border-t border-line flex items-center gap-2 text-sm text-acct font-semibold">
                 <Raw html={I.flame()} /> {streak} gün seri
-                {!user && <Link href="/giris" className="ml-auto text-soft hover:text-ink">Giriş yap</Link>}
+                {!user && <Link prefetch={false} href="/giris" className="ml-auto text-soft hover:text-ink">Giriş yap</Link>}
               </div>
               <InstallButton className="w-full flex items-center gap-3 px-4 h-12 rounded-xl border-t border-line text-[16px] font-semibold text-soft hover:text-ink hover:bg-s5" />
             </div>
@@ -270,13 +272,13 @@ export default function Header({ news = 0 }: { news?: number }) {
                 <p className="m-0 font-bold text-ink truncate">{user.name}</p>
                 <p className="m-0 text-xs text-faint truncate">{user.email}</p>
               </div>
-              <Link href="/hesap" className="flex items-center gap-3 px-3 h-11 rounded-xl text-soft hover:text-ink hover:bg-s5"><Raw html={I.user(17)} /> Hesabım</Link>
-              <Link href="/ilerleme" className="flex items-center gap-3 px-3 h-11 rounded-xl text-soft hover:text-ink hover:bg-s5"><Raw html={I.check(17)} /> İlerlemem</Link>
-              <Link href="/listelerim" className="flex items-center gap-3 px-3 h-11 rounded-xl text-soft hover:text-ink hover:bg-s5"><Raw html={I.list(17)} /> Listelerim</Link>
-              <Link href="/siniflar" className="flex items-center gap-3 px-3 h-11 rounded-xl text-soft hover:text-ink hover:bg-s5"><Raw html={I.users(17)} /> Sınıflarım</Link>
-              <Link href="/lig" className="flex items-center gap-3 px-3 h-11 rounded-xl text-soft hover:text-ink hover:bg-s5"><Raw html={I.trophy(17)} /> Haftalık lig</Link>
+              <Link prefetch={false} href="/hesap" className="flex items-center gap-3 px-3 h-11 rounded-xl text-soft hover:text-ink hover:bg-s5"><Raw html={I.user(17)} /> Hesabım</Link>
+              <Link prefetch={false} href="/ilerleme" className="flex items-center gap-3 px-3 h-11 rounded-xl text-soft hover:text-ink hover:bg-s5"><Raw html={I.check(17)} /> İlerlemem</Link>
+              <Link prefetch={false} href="/listelerim" className="flex items-center gap-3 px-3 h-11 rounded-xl text-soft hover:text-ink hover:bg-s5"><Raw html={I.list(17)} /> Listelerim</Link>
+              <Link prefetch={false} href="/siniflar" className="flex items-center gap-3 px-3 h-11 rounded-xl text-soft hover:text-ink hover:bg-s5"><Raw html={I.users(17)} /> Sınıflarım</Link>
+              <Link prefetch={false} href="/lig" className="flex items-center gap-3 px-3 h-11 rounded-xl text-soft hover:text-ink hover:bg-s5"><Raw html={I.trophy(17)} /> Haftalık lig</Link>
               {user.role === 'admin' && (
-                <Link href="/admin" className="flex items-center gap-3 px-3 h-11 rounded-xl text-soft hover:text-ink hover:bg-s5"><Raw html={I.shield(17)} /> Yönetim paneli</Link>
+                <Link prefetch={false} href="/admin" className="flex items-center gap-3 px-3 h-11 rounded-xl text-soft hover:text-ink hover:bg-s5"><Raw html={I.shield(17)} /> Yönetim paneli</Link>
               )}
               <button type="button" onClick={logout} className="w-full flex items-center gap-3 px-3 h-11 rounded-xl text-bad hover:bg-badbg text-left"><Raw html={I.logout(17)} /> Çıkış yap</button>
             </div>
@@ -302,7 +304,7 @@ export function Footer() {
     <footer className="border-t border-line bg-head mt-6">
       <div className="max-w-[1240px] mx-auto px-4 sm:px-6 pt-10 pb-8 grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
         <div className="flex flex-col gap-3 col-span-2 lg:col-span-1">
-          <Link href="/" className="self-start flex items-center gap-3 text-ink hover:text-ink">
+          <Link href="/" prefetch={false} className="self-start flex items-center gap-3 text-ink hover:text-ink">
             <Logo size={36} className="shrink-0" />
             <span className="font-bold text-lg tracking-tight">{SITE}</span>
           </Link>

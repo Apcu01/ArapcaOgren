@@ -14,7 +14,7 @@ function NameList({ id, title, items }: { id: string; title: string; items: Name
   return (
     <section aria-labelledby={id} className="flex flex-col gap-4">
       <h2 id={id} className="m-0 text-[24px] font-bold tracking-tight scroll-mt-6">{title}</h2>
-      <ul className="m-0 p-0 list-none grid gap-x-6 gap-y-1 grid-cols-[repeat(auto-fill,minmax(min(260px,100%),1fr))]">
+      <ul className="gec-list m-0 p-0 list-none grid gap-x-6 gap-y-1 grid-cols-[repeat(auto-fill,minmax(min(260px,100%),1fr))]">
         {items.map((n) => (
           <li key={n.slug}>
             <Link href={`/arapca-yazilisi/${n.slug}`} prefetch={false} className="flex items-baseline justify-between gap-3 py-2 border-b border-line4 text-ink hover:text-acct">

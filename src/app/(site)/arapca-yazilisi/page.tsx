@@ -54,7 +54,7 @@ export default async function SpellingHubPage() {
       </section>
 
       {groups.map((g) => (
-        <section key={g.id} aria-labelledby={g.id} className="flex flex-col gap-4">
+        <section key={g.id} aria-labelledby={g.id} className="gec flex flex-col gap-4">
           <h2 id={g.id} className="m-0 text-[24px] font-bold tracking-tight">{g.title}</h2>
           <ul className="m-0 p-0 list-none grid gap-2 grid-cols-[repeat(auto-fill,minmax(min(240px,100%),1fr))]">
             {g.items.map((w) => <li key={w.slug}><Link href={`/kelime/${w.slug}`} prefetch={false} className={chip}><span className="font-semibold">{primaryMeaning(w.tr)}</span><span className="font-ar text-[21px]" lang="ar" dir="rtl">{w.ar}</span></Link></li>)}

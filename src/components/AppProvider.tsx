@@ -51,10 +51,10 @@ type Ctx = {
   reset: () => Promise<void>;
   /** Arapça metni seslendirir; slow: ayarlardaki hızın da yavaşı (dikte, "yavaş dinle") */
   speak: (text: string, opts?: { slow?: boolean }) => boolean;
-  /** Bu metnin yönetim panelinden yüklenmiş gerçek ses kaydı var mı */
+  /** Bu metnin yönetim panelinden yüklenmiş gerçek ses kaydı var mı (eşleme indirilmişse; bkz. useAudioReady) */
   hasAudio: (text: string) => boolean;
-  /** Ses eşlemesi indirildi mi (hasAudio'ya göre sabit bir seçim yapacaklar bunu bekler) */
-  audioReady: boolean;
+  /** Ses eşlemesini indirir (bir kez); hazırsa hemen tamamlanır */
+  loadAudio: () => Promise<Record<string, number>>;
   /** Seslendirir; ses bitince (ya da başka ses başlayınca) tamamlanır */
   playUntilEnd: (text: string, opts?: { slow?: boolean }) => Promise<void>;
   /** Çalan sesi durdurur */
@@ -82,6 +82,14 @@ export const useApp = () => {
   return c;
 };
 
+/** Ses eşlemesini ister, inince true döner (hasAudio'ya göre seçim yapacak bileşenler bunu bekler) */
+export function useAudioReady() {
+  const { loadAudio } = useApp();
+  const [ready, setReady] = useState(false);
+  useEffect(() => { let live = true; void loadAudio().then(() => { if (live) setReady(true); }); return () => { live = false; }; }, [loadAudio]);
+  return ready;
+}
+
 function readLocal(): ProgressState {
   try {
     const raw = JSON.parse(localStorage.getItem(LS_KEY) || '{}');
@@ -107,6 +115,29 @@ export function anonId() {
   } catch { return null; }
 }
 
+/** İşi sayfa açılışından sonraya, tarayıcının boş anına bırakır; sayfa gizlenirse beklemeden yapar.
+ *  Dönen ilk işlev işi iptal eder, ikincisi bekliyorsa hemen yapar. */
+function whenIdle(fn: () => void, timeout = 3000): [cancel: () => void, flush: () => void] {
+  let done = false;
+  const idle = typeof window.requestIdleCallback === 'function';
+  const cancel = () => {
+    done = true;
+    if (idle) window.cancelIdleCallback(id); else clearTimeout(id);
+    document.removeEventListener('visibilitychange', hide);
+    window.removeEventListener('pagehide', flush);
+  };
+  const flush = () => { if (done) return; cancel(); fn(); };
+  const hide = () => { if (document.visibilityState === 'hidden') flush(); };
+  const id = idle ? window.requestIdleCallback(flush, { timeout }) : window.setTimeout(flush, 1500);
+  document.addEventListener('visibilitychange', hide);
+  window.addEventListener('pagehide', flush);
+  return [cancel, flush];
+}
+
+function readLocalMistakes(): MistakeItem[] {
+  try { const l = JSON.parse(localStorage.getItem(MISTAKES_KEY) || '[]'); return Array.isArray(l) ? l : []; } catch { return []; }
+}
+
 function post(url: string, body: unknown) {
   return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true })
     .catch(() => null);
@@ -129,15 +160,32 @@ export function AppProvider({ audioV, children }: {
   const stateRef = useRef(state);
   stateRef.current = state;
 
-  // Ayarlar: ekrana çizilmeden önce çerezden (sunucu varsayılan ayarlarla çizer)
-  useLayoutEffect(() => {
-    setSettings(parseSettings(document.cookie.match(new RegExp('(?:^|; )' + SETTINGS_COOKIE + '=([^;]*)'))?.[1]));
-    setSettingsReady(true);
-    try { setHint(JSON.parse(localStorage.getItem(HINT_KEY) || 'null')); } catch { /* yok */ }
-  }, []);
-
   /* ---------- Hatalarım ---------- */
   const [mistakes, setMistakes] = useState<MistakeItem[]>([]);
+
+  // Misafirin verisi tarayıcıda. Boşsa eldeki değer korunur: değişmeyen veri için bütün sayfa yeniden çizilmesin
+  const loadGuest = useCallback(() => {
+    const l = readLocal(), m = readLocalMistakes();
+    setState((p) => (JSON.stringify(p) === JSON.stringify(l) ? p : l));
+    setMistakes((p) => (p.length || m.length ? m : p));
+    setReady(true);
+    setSession('ready');
+  }, []);
+
+  // Ayarlar: ekrana çizilmeden önce çerezden (sunucu varsayılan ayarlarla çizer)
+  const guess = useRef(false);
+  useLayoutEffect(() => {
+    const s = parseSettings(document.cookie.match(new RegExp('(?:^|; )' + SETTINGS_COOKIE + '=([^;]*)'))?.[1]);
+    if (JSON.stringify(s) !== JSON.stringify(DEFAULT_SETTINGS)) setSettings(s);
+    setSettingsReady(true);
+    let h: UserHint | null = null;
+    try { h = JSON.parse(localStorage.getItem(HINT_KEY) || 'null'); } catch { /* yok */ }
+    if (h) { setHint(h); return; }
+    // Bu tarayıcıda giriş yapılmamış: ziyaretçi misafir sayılır, ilerlemesi sunucu beklenmeden açılır.
+    // Oturum yine de sorulur (aşağıda, tarayıcı boşta kalınca); çıkarsa hesabın verisi yüklenir.
+    guess.current = true;
+    loadGuest();
+  }, [loadGuest]);
 
   /* ---------- Oturum: üyeyse ilerleme ve hatalar sunucudan, misafirse tarayıcıdan ---------- */
   const refreshSession = useCallback(async () => {
@@ -150,17 +198,19 @@ export function AppProvider({ audioV, children }: {
       const h = { name: j.user.name };
       setHint(h);
       try { localStorage.setItem(HINT_KEY, JSON.stringify(h)); } catch { /* yok */ }
+      setReady(true);
+      setSession('ready');
     } else {
       setUser(null);
-      setState(readLocal());
-      try { const l = JSON.parse(localStorage.getItem(MISTAKES_KEY) || '[]'); setMistakes(Array.isArray(l) ? l : []); } catch { setMistakes([]); }
       setHint(null);
       try { localStorage.removeItem(HINT_KEY); } catch { /* yok */ }
+      loadGuest();
     }
-    setReady(true);
-    setSession('ready');
-  }, []);
-  useEffect(() => { void refreshSession(); }, [refreshSession]);
+  }, [loadGuest]);
+  useEffect(() => {
+    if (guess.current) return whenIdle(() => { void refreshSession(); })[0];
+    void refreshSession();
+  }, [refreshSession]);
 
   /* ---------- Çevrimdışı kuyruk: bağlantı gelince ve oturum açılınca bekleyen kayıtlar gönderilir ---------- */
   const [online, setOnline] = useState(true);
@@ -364,8 +414,8 @@ export function AppProvider({ audioV, children }: {
         voice.current = vs.find((v) => /^ar[-_]SA/i.test(v.lang)) || vs.find((v) => /^ar/i.test(v.lang)) || null;
       } catch { voice.current = null; }
     };
-    pick();
     speechSynthesis.onvoiceschanged = pick;
+    return whenIdle(pick)[0];
   }, []);
   const canSpeak = useCallback(() => !!voice.current, []);
   const audioEl = useRef<HTMLAudioElement | null>(null);
@@ -373,26 +423,26 @@ export function AppProvider({ audioV, children }: {
   rateRef.current = settings.rate;
 
   /* Ses eşlemesi sayfaya gömülmez (her sayfada ~160 KB'tı): sürümlü adresten bir kez indirilir.
-     Tarayıcı aynı sürümü önbellekten verir; ses eklenince sürüm, dolayısıyla adres değişir. */
-  const [audios, setAudios] = useState<Record<string, number>>(NO_AUDIO);
-  const [audioReady, setAudioReady] = useState(false);
+     Tarayıcı aynı sürümü önbellekten verir; ses eklenince sürüm, dolayısıyla adres değişir.
+     Sıkıştırılmış hâli de ~50 KB: sayfa açılırken değil, ziyaretçi ekrana ilk dokununca (ya da ses gerekince) indirilir. */
   const audiosRef = useRef(NO_AUDIO);
   const audioLoad = useRef<Promise<Record<string, number>> | null>(null);
-  useEffect(() => {
-    let live = true;
-    const p: Promise<Record<string, number>> = fetch('/api/audio/map?v=' + encodeURIComponent(audioV))
+  const loadAudio = useCallback(() => {
+    audioLoad.current ??= fetch('/api/audio/map?v=' + encodeURIComponent(audioV))
       .then((r) => (r.ok ? r.json() : {}))
-      .catch(() => ({}));
-    audioLoad.current = p;
-    p.then((m) => {
-      if (!live) return;
-      audiosRef.current = m;
-      setAudios(m);
-      setAudioReady(true);
-    });
-    return () => { live = false; };
+      .catch(() => ({}))
+      .then((m: Record<string, number>) => (audiosRef.current = m));
+    return audioLoad.current;
   }, [audioV]);
-  const hasAudio = useCallback((text: string) => !!(audios[vocKey(text)] || audios[audioKey(text)]), [audios]);
+  useEffect(() => {
+    const go = () => { off(); void loadAudio(); };
+    const on = ['pointerdown', 'keydown', 'wheel'] as const;
+    const off = () => on.forEach((t) => window.removeEventListener(t, go, true));
+    on.forEach((t) => window.addEventListener(t, go, { capture: true, passive: true }));
+    return off;
+  }, [loadAudio]);
+  // Kimliği değişmez: eşleme inince (çoğu zaman ilk dokunuşta) bağlamı kullanan bütün sayfa yeniden çizilmesin
+  const hasAudio = useCallback((text: string) => !!(audiosRef.current[vocKey(text)] || audiosRef.current[audioKey(text)]), []);
   /* Seslendirme: biten ya da yerine yenisi başlayan sesin sözü tamamlanır (art arda okuma için) */
   const ended = useRef<(() => void) | null>(null);
   const stopSay = useCallback(() => {
@@ -438,16 +488,15 @@ export function AppProvider({ audioV, children }: {
     const rec = audiosRef.current[vk] || audiosRef.current[k];
     if (rec) { play(rec); return { ok: true, done }; }
     // Sayfa açılır açılmaz basıldıysa eşleme henüz gelmemiş olabilir: gelince karar verilir
-    const pending = audioLoad.current;
-    if (pending && audiosRef.current === NO_AUDIO) {
-      pending.then((m) => {
+    if (audiosRef.current === NO_AUDIO) {
+      loadAudio().then((m) => {
         if (ended.current !== finish) return; // bu arada durduruldu ya da başka ses başladı
         if (m[vk] || m[k]) play(m[vk] || m[k]); else tts();
       });
       return { ok: true, done };
     }
     return { ok: tts(), done };
-  }, [toast, metric, stopSay]);
+  }, [toast, metric, stopSay, loadAudio]);
   const speak = useCallback((text: string, opts: { slow?: boolean } = {}) => say(text, opts).ok, [say]);
   const playUntilEnd = useCallback((text: string, opts: { slow?: boolean } = {}) => say(text, opts).done, [say]);
   // data-say özniteliği taşıyan her düğme (zengin içerikteki tablolar dahil) sesli okur
@@ -470,11 +519,11 @@ export function AppProvider({ audioV, children }: {
   const streak = useMemo(() => streakOf(state.days), [state.days]);
   const value = useMemo<Ctx>(() => ({
     user, session, hint, refreshSession, settings, setSetting, tx, state, ready, setLesson, setAct, actState, topicStats, setLast,
-    streak, noteStudy, reset, speak, hasAudio, audioReady, playUntilEnd, stopSay, online, canSpeak, toast, track, metric,
+    streak, noteStudy, reset, speak, hasAudio, loadAudio, playUntilEnd, stopSay, online, canSpeak, toast, track, metric,
     mistakes, addMistake, addMistakes, resolveMistake, removeMistake, clearMistakes
   }), [
     user, session, hint, refreshSession, settings, setSetting, tx, state, ready, setLesson, setAct, actState, topicStats, setLast,
-    streak, noteStudy, reset, speak, hasAudio, audioReady, playUntilEnd, stopSay, online, canSpeak, toast, track, metric,
+    streak, noteStudy, reset, speak, hasAudio, loadAudio, playUntilEnd, stopSay, online, canSpeak, toast, track, metric,
     mistakes, addMistake, addMistakes, resolveMistake, removeMistake, clearMistakes
   ]);
 
@@ -508,7 +557,9 @@ function RouteSignals({ track }: { track: Ctx['track'] }) {
         ref = entryRef(document.referrer, location.search, location.host);
       }
     } catch { /* depolama kapalı */ }
-    track('view', ref ? { path: pathname, ref } : { path: pathname });
+    const r = ref;
+    // Sayfa hemen değişirse sayaç kaybolmasın: ayrılırken bekleyen kayıt gönderilir
+    return whenIdle(() => track('view', r ? { path: pathname, ref: r } : { path: pathname }))[1];
   }, [pathname, track]);
 
   // Görünür sekme dakikada bir sinyal gönderir (yönetim sayfaları hariç)
@@ -518,10 +569,10 @@ function RouteSignals({ track }: { track: Ctx['track'] }) {
       if (document.visibilityState !== 'visible') return;
       post('/api/presence', { anonId: anonId(), path: (location.pathname + location.search).slice(0, 200) });
     };
-    ping();
+    const [stop] = whenIdle(ping);
     const t = setInterval(ping, 60_000);
     document.addEventListener('visibilitychange', ping);
-    return () => { clearInterval(t); document.removeEventListener('visibilitychange', ping); };
+    return () => { stop(); clearInterval(t); document.removeEventListener('visibilitychange', ping); };
   }, [pathname]);
   return null;
 }

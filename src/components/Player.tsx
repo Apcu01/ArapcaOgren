@@ -35,7 +35,7 @@ const cleanQ = (q: Question & { _retry?: boolean; _i?: number }) => { const { _r
 const cleanW = (w: Word & { _i?: number }) => ({ ar: w.ar, tr: w.tr, tl: w.tl, en: w.en, note: w.note });
 const wordLabel = (w: Word) => w.ar + ' (' + w.tr + ')';
 const MIN_LABEL: Record<number, string> = { 0: 'tam saat', 5: '5 geçe', 10: '10 geçe', 15: 'çeyrek geçe', 20: '20 geçe', 25: '25 geçe', 30: 'buçuk', 35: '35 geçe', 40: '20 kala', 45: 'çeyrek kala', 50: '10 kala', 55: '5 kala' };
-import { useApp, SayBtn } from './AppProvider';
+import { useApp, useAudioReady, SayBtn } from './AppProvider';
 import { qTypeOf, questionKey, questionLabel, type AnswerRec } from '@/lib/qkey';
 import { I, Raw } from './icons';
 import ReportButton from './ReportButton';
@@ -561,7 +561,8 @@ function Quiz({ topic, act, finish, setHdr, toTop, log, miss, hit, preview, tall
 
 /* ================= Dikte ================= */
 function Dictate({ topic, act, finish, setHdr, toTop, miss, hit, tally, log }: SubProps) {
-  const { tx, hasAudio, audioReady } = useApp();
+  const { tx, hasAudio } = useApp();
+  const audioReady = useAudioReady();
   const src = useMemo(() => ((act.items as Word[] | null | undefined)?.length ? (act.items as Word[]) : topic.words).filter((w) => w.ar), [act.items, topic.words]);
   // Önce ses kaydı olan kelimeler (tarayıcı sesi her cihazda yok); yetmezse diğerleri.
   // Ses eşlemesi indirilince bir kez seçilir: eşleme sonradan yenilense de soruların sırası değişmez.

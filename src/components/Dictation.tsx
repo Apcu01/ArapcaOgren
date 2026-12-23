@@ -5,7 +5,7 @@
    Yanlış yazılan kelime sonda bir kez daha sorulur; sonuç ilk denemelere göre hesaplanır. */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { gradeAr, type Grade } from '@/lib/study';
-import { useApp } from './AppProvider';
+import { useApp, useAudioReady } from './AppProvider';
 import { I, Raw } from './icons';
 import ArKeyboard from './ArKeyboard';
 
@@ -22,6 +22,7 @@ export default function Dictation({ items, onAnswer, onProgress, onFinish }: {
   onFinish: (r: DictResult) => void;
 }) {
   const { speak, hasAudio, canSpeak, tx } = useApp();
+  const audioReady = useAudioReady();
   const [queue, setQueue] = useState<Step[]>(() => items.map((x) => ({ ...x, retry: false })));
   const [n, setN] = useState(0);
   const [val, setVal] = useState('');
@@ -37,7 +38,7 @@ export default function Dictation({ items, onAnswer, onProgress, onFinish }: {
   const cur = queue[0];
 
   // Ses kaydı da tarayıcı sesi de yoksa kelime dinletilemez: anlamı gösterilir, Arapçası istenir
-  const audible = useMemo(() => !cur || hasAudio(cur.ar) || voice, [cur, hasAudio, voice]);
+  const audible = useMemo(() => !cur || (audioReady && hasAudio(cur.ar)) || voice, [cur, hasAudio, audioReady, voice]);
   const play = (slow = false) => { if (cur) speak(cur.ar, { slow }); };
 
   useEffect(() => { onProgress?.(first.current.done, total); }, [n]); // eslint-disable-line react-hooks/exhaustive-deps

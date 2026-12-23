@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/Link';
 import type { TopicSummary } from '@/lib/types';
 import { TYPE } from '@/lib/text';
 import { useApp } from './AppProvider';
@@ -56,7 +56,7 @@ export default function ProgressView({ topics }: { topics: TopicSummary[] }) {
         <Raw html={I.arrow()} />
       </Link>
       <BadgeGrid />
-      <div className="flex flex-col gap-3">
+      <div className="gec-list flex flex-col gap-3 [--h:230px]">
         {topics.map((t) => {
           const st = topicStats(t.id, t.acts);
           return (

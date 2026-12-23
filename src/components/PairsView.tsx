@@ -32,7 +32,7 @@ export default function PairsView() {
   const kindOf = (a: ActView): Kind => (a.id === 'zit-eslestir' ? 'zit' : a.id === 'es-eslestir' ? 'es' : 'pratik');
 
   const table = (title: string, sub: string, list: WordPair[], sign: string) => (
-    <section className="flex flex-col gap-3">
+    <section className="gec flex flex-col gap-3">
       <div className="flex flex-col gap-0.5">
         <h2 className="m-0 text-2xl font-bold">{title} <span className="text-sm font-semibold text-faint">· {list.length} çift</span></h2>
         <span className="text-sm text-mute2">{sub}</span>

@@ -41,16 +41,21 @@ function Bar() {
   }, [state]);
 
   if (state === 'idle') return null;
+  // Çubuk genişlikle değil transform ile ilerler: genişlik her karede sayfayı yeniden yerleştirip çiziyor, telefonda yeni sayfanın
+  // hazırlanmasını yavaşlatıyordu (ölçüldü). transform ana iş parçacığını kullanmaz.
   return (
     <div className="fixed top-0 left-0 right-0 z-100 h-[3px] pointer-events-none" aria-hidden="true">
       <div
-        className="h-full bg-acc shadow-[0_0_8px_rgb(var(--c-acc))]"
+        className="h-full bg-acc origin-left"
         style={state === 'loading'
-          ? { width: '80%', transition: 'width 2.5s cubic-bezier(.1,.6,.2,1)' }
-          : { width: '100%', opacity: 0, transition: 'width .15s ease, opacity .3s ease .15s' }}
+          ? { transform: 'scaleX(.8)' }
+          : { transform: 'none', opacity: 0, transition: 'transform .15s ease, opacity .3s ease .15s' }}
         ref={(el) => {
-          // Başlangıçta %0'dan büyüsün
-          if (el && state === 'loading' && !el.dataset.started) { el.dataset.started = '1'; el.style.width = '0%'; void el.offsetWidth; el.style.width = '80%'; }
+          // Başlangıçta %0'dan büyüsün; canlandırmaları azaltanlarda doğrudan görünür
+          if (!el || state !== 'loading' || el.dataset.started) return;
+          el.dataset.started = '1';
+          if (document.body.classList.contains('no-motion') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          el.animate?.([{ transform: 'scaleX(0)' }, { transform: 'scaleX(.8)' }], { duration: 2500, easing: 'cubic-bezier(.1, .6, .2, 1)' });
         }}
       />
     </div>

@@ -105,7 +105,7 @@ export default function LoanwordsView() {
         const list = shown.filter((w) => w.g === gr.id);
         if (!list.length) return null;
         return (
-          <section key={gr.id} aria-labelledby={'grup-' + gr.id} className="flex flex-col gap-3">
+          <section key={gr.id} aria-labelledby={'grup-' + gr.id} className="gec flex flex-col gap-3">
             <div className="flex flex-col gap-0.5">
               <h2 id={'grup-' + gr.id} className="m-0 text-2xl font-bold">{gr.title} <span className="text-sm font-semibold text-faint">· {list.length} kelime</span></h2>
               <span className="text-sm text-mute2">{gr.sub}</span>

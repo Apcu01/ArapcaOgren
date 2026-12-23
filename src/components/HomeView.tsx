@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import type { TopicSummary } from '@/lib/types';
 import { isAr, normAr, searchKey } from '@/lib/text';
@@ -200,13 +200,13 @@ export default function HomeView({ topics }: { topics: TopicSummary[] }) {
               {l}
               <span className="text-sm font-normal text-mute2">{ts.length} ders</span>
             </h3>
-            <div className="grid gap-[18px] grid-cols-[repeat(auto-fill,minmax(min(270px,100%),1fr))]">{ts.map(card)}</div>
+            <div className="gec-list grid gap-[18px] grid-cols-[repeat(auto-fill,minmax(min(270px,100%),1fr))] [--h:252px]">{ts.map(card)}</div>
           </div>
         ))}
       </section>
 
       {/* Yeni başlayana "bunları zaten biliyorum" hissi: Türkçedeki Arapça kelimeler */}
-      <section aria-labelledby="turkcedeki-arapca" className="p-6 sm:p-8 rounded-[24px] bg-s4 border border-line3 flex flex-wrap items-center gap-6 justify-between">
+      <section aria-labelledby="turkcedeki-arapca" className="gec p-6 sm:p-8 rounded-[24px] bg-s4 border border-line3 flex flex-wrap items-center gap-6 justify-between">
         <div className="flex-[1_1_380px] flex flex-col gap-2.5">
           <span className="text-[13px] font-semibold tracking-[.12em] uppercase text-lab">Bunları zaten biliyorsun</span>
           <h2 id="turkcedeki-arapca" className="m-0 text-[26px] sm:text-[30px] font-bold tracking-tight leading-tight">Türkçedeki Arapça kelimeler</h2>
@@ -225,7 +225,7 @@ export default function HomeView({ topics }: { topics: TopicSummary[] }) {
         </ul>
       </section>
 
-      <section aria-labelledby="ek-alistirmalar" className="flex flex-col gap-4">
+      <section aria-labelledby="ek-alistirmalar" className="gec flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
           <h2 id="ek-alistirmalar" className="m-0 text-[28px] font-bold tracking-tight">Ek alıştırmalar</h2>
           <span className="text-[15px] text-mute2">Derslerin yanında kulağını, okumanı ve yazmanı geliştiren alıştırmalar.</span>

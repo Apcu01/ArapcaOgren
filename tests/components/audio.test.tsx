@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AppProvider, useApp } from '@/components/AppProvider';
+import { AppProvider, useApp, useAudioReady } from '@/components/AppProvider';
 import Player from '@/components/Player';
 import { actsOf } from '@/lib/text';
 import type { Activity, Word } from '@/lib/types';
@@ -51,7 +51,7 @@ afterEach(() => vi.restoreAllMocks());
 let app: ReturnType<typeof useApp>;
 function Probe() {
   app = useApp();
-  return <span data-testid="ready">{app.audioReady ? 'hazır' : 'bekliyor'}</span>;
+  return <span data-testid="ready">{useAudioReady() ? 'hazır' : 'bekliyor'}</span>;
 }
 
 describe('ses eşlemesi ayrı indirilir', () => {
@@ -68,6 +68,17 @@ describe('ses eşlemesi ayrı indirilir', () => {
 
     act(() => { app.speak('قَلَم'); });
     expect(spoken).toEqual(['قَلَم']);
+  });
+
+  it('sayfa açılırken istenmez; ekrana ilk dokununca bir kez indirilir', async () => {
+    mockFetch(false);
+    const Plain = () => { app = useApp(); return null; };
+    render(<AppProvider audioV="bos"><Plain /></AppProvider>);
+    await act(async () => { await new Promise((r) => setTimeout(r, 20)); });
+    expect(mapRequests).toEqual([]);
+    await act(async () => { window.dispatchEvent(new Event('pointerdown')); window.dispatchEvent(new Event('pointerdown')); });
+    expect(mapRequests).toEqual(['/api/audio/map?v=bos']);
+    expect(app.hasAudio('كِتَابٌ')).toBe(true);
   });
 
   it('eşleme gelmeden basılan düğme bekler: tarayıcı sesine düşmez, eşleme gelince kaydı çalar', async () => {

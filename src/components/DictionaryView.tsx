@@ -1,18 +1,33 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Topic, Word } from '@/lib/types';
-import { isAr, normAr, searchKey } from '@/lib/text';
+import { esc, isAr, normAr, searchKey } from '@/lib/text';
 import { rootOf, spaced, type Root } from '@/lib/roots';
 import { useApp } from './AppProvider';
 import { I, Raw } from './icons';
 import AddToList from './lists/AddToList';
 
-type Row = Word & { topics: { id: string; name: string }[]; root: Root | null };
+/** slug: kelime sayfasının adresi (sayfası olmayan kelimede yok) */
+type DictWord = Word & { slug?: string };
+type Row = DictWord & { topics: { id: string; name: string }[]; root: Root | null };
 
-/** slugs: Arapça yazım -> kelime sayfası adresi */
-export default function DictionaryView({ topics, slugs = {} }: { topics: Pick<Topic, 'id' | 'n' | 'name' | 'words'>[]; slugs?: Record<string, string> }) {
+/* Bütün satırlar düğmeleriyle birden yazılınca sayfa 1,2 MB tutuyor ve telefonda saniyelerce donuyordu: satırlar STEP'er, sona
+   yaklaştıkça yazılır. Arama ve süzgeç her zaman bütün kelimelere bakar. */
+const STEP = 60;
+/** Süzgeçsiz listede yazılmış satır sayısı: kelime sayfasından geri dönünce kaydırılan yer bulunabilsin */
+let shown = STEP;
+
+/* Henüz yazılmayan kelimeler de ilk HTML'de bağlantılarıyla durur (arama motoru hepsini görür), ama ekranda yer kaplamaz.
+   hidden="until-found": tarayıcının sayfada bul'u (Ctrl+F) burada da arar, bulduğu parçayı gösterir. */
+const later = (words: Row[]) => Array.from({ length: Math.max(0, Math.ceil(words.length / STEP) - 1) }, (_, i) => (i + 1) * STEP)
+  .map((from) => `<ul hidden="until-found" data-from="${from}">${words.slice(from, from + STEP).map(plain).join('')}</ul>`).join('');
+const plain = (w: Row) => `<li>${w.slug ? `<a href="/kelime/${esc(w.slug)}">${esc(w.tr)}</a>` : esc(w.tr)} <span class="ar" lang="ar" dir="rtl">${esc(w.ar)}</span> <span class="tl">${esc(w.tl)}</span> ${w.en ? `<span class="en">EN: ${esc(w.en)}</span> ` : ''}${w.topics.map((t) => `<a href="/konu/${esc(t.id)}">${esc(t.name)}</a>`).join(', ')}</li>`;
+/** Tarayıcıda hep aynı boş nesne verilir: React sunucunun yazdığı satırlara dokunmaz */
+const KEEP = { __html: '' };
+
+export default function DictionaryView({ topics }: { topics: (Pick<Topic, 'id' | 'n' | 'name'> & { words: DictWord[] })[] }) {
   const { tx } = useApp();
   const [q, setQ] = useState('');
   const [konu, setKonu] = useState('');
@@ -44,6 +59,22 @@ export default function DictionaryView({ topics, slugs = {} }: { topics: Pick<To
       (!s || (!!qt && searchKey(w.tr + ' ' + (w.en || '') + ' ' + (w.tl || '')).includes(qt)) || (isAr(s) && normAr(w.ar).includes(qa))));
   }, [words, q, konu]);
 
+  const key = q.trim() + '|' + konu;
+  const [part, setPart] = useState({ key: '|', n: shown });
+  const n = part.key === key ? part.n : STEP;
+  const more = useRef<HTMLButtonElement>(null);
+  const rest = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (key === '|') shown = n;
+    // Yazılan parçanın sade kopyası kalkar
+    rest.current?.querySelectorAll<HTMLElement>('ul').forEach((u) => { if (Number(u.dataset.from) < shown) u.remove(); });
+    const el = more.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) setPart({ key, n: n + STEP }); }, { rootMargin: '1500px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [key, n]);
+
   return (
     <div className="max-w-[1000px] mx-auto px-4 sm:px-6 pt-10 pb-20 flex flex-col gap-7">
       <div className="flex flex-col gap-3">
@@ -71,7 +102,7 @@ export default function DictionaryView({ topics, slugs = {} }: { topics: Pick<To
       <div className="flex justify-between text-sm text-faint"><span>{list.length} kelime</span><span>Kelimeye dokunarak sesli dinleyebilirsin</span></div>
       <div className="rounded-[20px] bg-s1 border border-line overflow-hidden">
         {!list.length && <div className="p-10 text-center text-mute rounded-2xl border border-dashed border-line3">Eşleşen kelime yok.</div>}
-        {list.map((w, i) => {
+        {list.slice(0, n).map((w, i) => {
           const id = w.ar + '|' + w.tr;
           const isOpen = open === id && !!w.root;
           return (
@@ -82,7 +113,7 @@ export default function DictionaryView({ topics, slugs = {} }: { topics: Pick<To
               <Raw html={tx.ar(w.ar, 'text-[26px] text-ink')} />
             </div>
             <div className="flex flex-col min-w-0 flex-[1_1_150px] wrap-break-word">
-              {slugs[w.ar] ? <Link href={`/kelime/${slugs[w.ar]}`} prefetch={false} className="text-[16px] font-semibold text-ink hover:text-acct">{w.tr}</Link> : <span className="text-[16px] font-semibold text-ink">{w.tr}</span>}
+              {w.slug ? <Link href={`/kelime/${w.slug}`} prefetch={false} className="text-[16px] font-semibold text-ink hover:text-acct">{w.tr}</Link> : <span className="text-[16px] font-semibold text-ink">{w.tr}</span>}
               <span className="text-sm text-faint"><span className="tl">{w.tl || ''}</span>{w.en && <span className="en">{w.tl ? ' · ' : ''}EN: {w.en}</span>}</span>
             </div>
             <div className="flex flex-wrap gap-1.5 items-center">
@@ -92,7 +123,7 @@ export default function DictionaryView({ topics, slugs = {} }: { topics: Pick<To
                   Kök <span lang="ar" dir="rtl" className="font-ar text-[13px]">{spaced(w.root.letters)}</span>
                 </button>
               )}
-              {w.topics.map((t) => <Link key={t.id} href={`/konu/${t.id}`} className="px-2.5 py-1 rounded-full bg-s5 border border-line2 text-xs font-semibold text-soft hover:text-ink">{t.name}</Link>)}
+              {w.topics.map((t) => <Link key={t.id} href={`/konu/${t.id}`} prefetch={false} className="px-2.5 py-1 rounded-full bg-s5 border border-line2 text-xs font-semibold text-soft hover:text-ink">{t.name}</Link>)}
               <AddToList word={w} compact />
             </div>
           </div>
@@ -101,6 +132,12 @@ export default function DictionaryView({ topics, slugs = {} }: { topics: Pick<To
           );
         })}
       </div>
+      {list.length > n && (
+        <button ref={more} type="button" onClick={() => setPart({ key, n: n + STEP })} className="self-center h-11 px-5 rounded-xl border border-line3 bg-s2 text-soft font-semibold hover:text-ink hover:border-lineh">Daha fazla göster ({list.length - n} kelime)</button>
+      )}
+      <div ref={rest} hidden={key !== '|'} suppressHydrationWarning
+        className="text-sm text-faint [&_ul]:m-0 [&_ul]:p-0 [&_ul]:list-none [&_li]:px-5 [&_li]:py-1"
+        dangerouslySetInnerHTML={typeof window === 'undefined' ? { __html: later(words) } : KEEP} />
     </div>
   );
 }

@@ -27,7 +27,8 @@ export type Reading = {
 export const READING_TOPIC = 'okuma';
 export const READING_LEVELS = LEVELS;
 
-const s = (tr: string, ...w: Token[]): Sentence => ({ w, tr });
+// Yan etkisiz işareti: ilk kurulum metinleri (8 KB) kullanılmadığı sayfaların betiğine girmesin
+const s = /* @__NO_SIDE_EFFECTS__ */ (tr: string, ...w: Token[]): Sentence => ({ w, tr });
 
 /** İlk kurulumda veritabanına yüklenen metinler (npm run db:migrate, tablo boşsa) */
 export const DEFAULT_READINGS: Reading[] = [

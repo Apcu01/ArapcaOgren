@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { GUIDES, readMinutes } from '@/lib/guides';
 import { pageMeta } from '@/lib/seo';
 import { SITE_NAME, siteOrigin } from '@/lib/site';

@@ -31,7 +31,7 @@ export default function VerbHubPage() {
       <span className="font-ar text-[22px] shrink-0" lang="ar" dir="rtl">{v.ar}</span>
     </Link></li>
   );
-  const grid = 'm-0 p-0 list-none grid gap-2 grid-cols-[repeat(auto-fill,minmax(min(230px,100%),1fr))]';
+  const grid = 'gec-list m-0 p-0 list-none grid gap-2 grid-cols-[repeat(auto-fill,minmax(min(230px,100%),1fr))]';
   return (
     <div className="max-w-[1000px] mx-auto px-4 sm:px-6 pt-10 pb-20 flex flex-col gap-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(breadcrumbLd(siteOrigin(), [[SITE_NAME, '/'], ['Arapça fiil çekimi', '/fiil-cekimi']]))} />

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { notFound } from 'next/navigation';
 import FaqList from '@/components/FaqList';
 import { GuideBlock } from '@/components/GuideBody';
@@ -60,7 +60,7 @@ export default async function GuidePage({ params }: Params) {
       </nav>
 
       {g.sections.map((s) => (
-        <section key={s.id} id={s.id} className="scroll-mt-20 flex flex-col gap-3 leading-relaxed text-soft text-[17px] [&_ul]:m-0 [&_ul]:pl-5 [&_ul]:flex [&_ul]:flex-col [&_ul]:gap-2 [&_ul]:list-disc [&_ol]:m-0 [&_ol]:pl-5 [&_ol]:flex [&_ol]:flex-col [&_ol]:gap-2 [&_ol]:list-decimal [&_p]:m-0 [&_b]:text-ink">
+        <section key={s.id} id={s.id} className="gec scroll-mt-20 flex flex-col gap-3 leading-relaxed text-soft text-[17px] [&_ul]:m-0 [&_ul]:pl-5 [&_ul]:flex [&_ul]:flex-col [&_ul]:gap-2 [&_ul]:list-disc [&_ol]:m-0 [&_ol]:pl-5 [&_ol]:flex [&_ol]:flex-col [&_ol]:gap-2 [&_ol]:list-decimal [&_p]:m-0 [&_b]:text-ink">
           <h2 className="m-0 text-[24px] font-bold text-ink tracking-tight">{s.h}</h2>
           {s.blocks.map((b, i) => <GuideBlock key={i} b={b} />)}
         </section>

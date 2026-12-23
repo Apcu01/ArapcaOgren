@@ -1,0 +1,15 @@
+/* Ekranın altında kalan uzun bölümler: tarayıcı ekrana yaklaşana kadar stilini, yerleşimini ve çizimini atlar. Sayfa açılışı, sayfalar
+   arası geçiş ve Arapça yazı tipinin sonradan değişmesi telefonda belirgin hızlanır. İçerik HTML'de durur: arama motoru, ekran
+   okuyucu, sayfada bul (Ctrl+F) ve #bağlantılar çalışır.
+   .gec: tek bölüm (alt bilgi de böyle); .gec-list: uzun ızgara ya da listenin her satırı (--h: satır yüksekliği). Boylar yalnızca kaydırma çubuğu için
+   tahmindir; bir kez görülen bölümün gerçek boyu hatırlanır. */
+@supports selector(:has(*)) {
+  .gec, .gec-list > *, body > footer { content-visibility: auto; contain-intrinsic-block-size: auto 700px; overflow-clip-margin: 16px; }
+  .gec-list > * { contain-intrinsic-block-size: auto var(--h, 60px); }
+  /* html.tam: geri dönüşte ve sayfa yenilemede hepsi yerleşir, kaydırılan yer şaşmaz (kök düzendeki betik ekler).
+     İçinde pencere ya da açılır kutu olan bölüm de sınırlanmaz: fixed pencereler bölüme hapsolurdu. */
+  .tam :is(.gec, .gec-list > *, body > footer),
+  .gec:has([role="dialog"], [aria-expanded="true"]),
+  .gec-list > :has([role="dialog"], [aria-expanded="true"]) { content-visibility: visible; }
+  @media print { .gec, .gec-list > *, body > footer { content-visibility: visible; } }
+}

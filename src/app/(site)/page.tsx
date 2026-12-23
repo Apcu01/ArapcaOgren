@@ -46,11 +46,11 @@ export default async function HomePage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
       <HomeView topics={topics.map(topicSummary)} />
-      <div className="max-w-[1240px] mx-auto px-4 sm:px-6 -mt-8 pb-14 grid gap-8 lg:grid-cols-2">
+      <div className="gec max-w-[1240px] mx-auto px-4 sm:px-6 -mt-8 pb-14 grid gap-8 lg:grid-cols-2">
         <LinkShelf id="rehber-yazilari" title="Rehber yazıları" all="/rehber" allLabel="Bütün rehber" items={GUIDES.map((g) => ({ href: `/rehber/${g.slug}`, label: g.short }))} />
         <LinkShelf id="okuma-metinleri" title="Okuma metinleri" all="/okuma" allLabel="Bütün metinler" items={readings.map((r) => ({ href: `/okuma/${r.slug}`, label: `${r.title} · ${r.level}` }))} />
       </div>
-      <div className="max-w-[1240px] mx-auto px-4 sm:px-6 pb-20"><FaqList items={HOME_FAQ} /></div>
+      <div className="gec max-w-[1240px] mx-auto px-4 sm:px-6 pb-20"><FaqList items={HOME_FAQ} /></div>
     </>
   );
 }
