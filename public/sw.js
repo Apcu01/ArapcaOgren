@@ -5,6 +5,7 @@ const STATIC = 'static-' + VERSION;
 const MAPS = 'audiomap-' + VERSION;
 const OFFLINE = '/cevrimdisi';
 const AUDIO_MAP = '/api/audio/map';
+const SLOW = 3000;
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(PAGES).then((c) => c.addAll([OFFLINE, '/', '/logo.svg', '/icons/icon-192.png'])).then(() => self.skipWaiting()));
@@ -95,16 +96,19 @@ self.addEventListener('fetch', (e) => {
   // Diğer API'ler, yönetim paneli ve kodla açılan kitap sayfası asla önbelleğe alınmaz
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/admin') || url.pathname.startsWith('/kitap')) return;
 
-  // Sayfalar: önce ağ, olmazsa önbellek, o da yoksa çevrimdışı sayfası
+  // Sayfalar: önce ağ, olmazsa önbellek, o da yoksa çevrimdışı sayfası.
+  // Bağlantı var gibi görünüp yanıt gelmiyorsa (zayıf çekim) SLOW kadar beklenir, sonra varsa son kaydedilen sayfa açılır.
   if (req.mode === 'navigate') {
+    const net = fetch(req);
+    // Yanıt geç gelse de saklanır: sonraki açılışta güncel sayfa hazır olur (kopya, gövde okunmadan önce alınmalı)
+    e.waitUntil(net.then((r) => { if (!r.ok) return; const copy = r.clone(); return caches.open(PAGES).then((c) => c.put(req, copy)); }).catch(() => {}));
     e.respondWith((async () => {
+      const saved = async () => (await caches.open(PAGES)).match(req, { ignoreSearch: true });
+      const slow = new Promise((ok) => { setTimeout(ok, SLOW); }).then(saved).then((c) => c || net);
       try {
-        const r = await fetch(req);
-        if (r.ok) (await caches.open(PAGES)).put(req, r.clone());
-        return r;
+        return await Promise.race([net, slow]);
       } catch {
-        const c = await caches.open(PAGES);
-        return (await c.match(req, { ignoreSearch: true })) || (await c.match(OFFLINE)) || Response.error();
+        return (await saved()) || (await caches.match(OFFLINE)) || Response.error();
       }
     })());
   }

@@ -13,7 +13,11 @@ export default function ServiceWorker() {
       navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.unregister())).catch(() => null);
       return;
     }
-    navigator.serviceWorker.register('/sw.js').catch(() => null);
+    // Kurulum ilk ziyarette iki sayfa daha indirir (~38 KB): sayfanın kendi istekleriyle yarışmasın diye açılıştan sonraya kalır
+    let t: ReturnType<typeof setTimeout>;
+    const go = () => { t = setTimeout(() => { navigator.serviceWorker.register('/sw.js').catch(() => null); }, 4000); };
+    if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
+    return () => { clearTimeout(t); window.removeEventListener('load', go); };
   }, []);
   return null;
 }
