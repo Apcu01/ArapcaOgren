@@ -5,6 +5,7 @@ import { TYPE_LABEL } from './lexicon';
 import { getTopics } from './topics';
 import { wordSlug } from './slug';
 import { isInstruction } from './instructions';
+import type { SpellingRow } from './spelling-search';
 
 /* Kelime sayfaları (/kelime/[slug]): yerleşik sözlük ve ders kelimeleri tek listede */
 export type WordPage = {
@@ -53,6 +54,9 @@ export const getWordIndex = () => buildSafe(() => cached('words:index', async ()
 
 /** Kendi sayfası olan kelimeler: /kelime dizini, kelime sayfaları ve site haritası */
 export const getWordPages = async () => (await getWordIndex()).filter((w) => w.page);
+
+/** Kelime sayfaları, Türkçe anlamdan arama için kısa satırlar olarak */
+export const meaningRows = async (): Promise<SpellingRow[]> => (await getWordPages()).map((w) => [w.tr, w.ar, w.tl, `/kelime/${w.slug}`]);
 
 export async function getWord(slug: string) {
   return (await getWordIndex()).find((w) => w.slug === slug && w.page) ?? null;

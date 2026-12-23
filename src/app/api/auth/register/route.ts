@@ -1,10 +1,10 @@
-import bcrypt from 'bcryptjs';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { db, schema } from '@/db';
 import { createSession } from '@/lib/auth';
 import { fail, ok, parse } from '@/lib/api';
-import { limitCheck, recordAttempt } from '@/lib/ratelimit';
+import { BusyError, hashPassword } from '@/lib/password';
+import { busy, reserve } from '@/lib/ratelimit';
 
 const Body = z.object({
   name: z.string().trim().min(2, 'Adın en az 2 karakter olmalı.').max(80, 'Ad en fazla 80 karakter olabilir.'),
@@ -16,14 +16,17 @@ export async function POST(req: Request) {
   const p = await parse(req, Body);
   if ('res' in p) return p.res;
   const { name, email, password } = p.data;
-  const blocked = await limitCheck('register', req, null);
+  // Yer, e-posta sorgulanmadan ayrılır: "bu e-posta kayıtlı" yanıtıyla art arda adres denemek de sınıra girer
+  const blocked = await reserve('register', req, null);
   if (blocked) return blocked;
   const exists = await db.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.email, email)).limit(1);
   if (exists.length) return fail('Bu e-posta ile kayıtlı bir hesap zaten var.', 409);
-  const [r] = await db.insert(schema.users)
-    .values({ name, email, passwordHash: await bcrypt.hash(password, 12), lastSeenAt: new Date() })
-    .$returningId();
-  await recordAttempt('register', req, email, true);
+  let passwordHash: string;
+  try { passwordHash = await hashPassword(password); } catch (e) {
+    if (e instanceof BusyError) return busy();
+    throw e;
+  }
+  const [r] = await db.insert(schema.users).values({ name, email, passwordHash, lastSeenAt: new Date() }).$returningId();
   await createSession(r.id);
   return ok();
 }

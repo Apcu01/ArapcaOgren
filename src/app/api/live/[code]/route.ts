@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { fail, ok, parse } from '@/lib/api';
 import { getSessionUser } from '@/lib/auth';
 import { answer, correctChoice, host, hostView, join, LIVE, peek, playerView } from '@/lib/live';
-import { throttle } from '@/lib/throttle';
+import { throttle, throttled } from '@/lib/throttle';
 
 type Ctx = { params: Promise<{ code: string }> };
 const noStore = { 'Cache-Control': 'no-store' };
@@ -19,7 +19,10 @@ export async function GET(req: Request, { params }: Ctx) {
     return v ? Response.json(v, { headers: noStore }) : fail('Yarışma bulunamadı.', 404);
   }
   if (u.get('p') && u.get('pk')) return Response.json(playerView(code, u.get('p')!, u.get('pk')!), { headers: noStore });
+  const many = throttled('livePin', req);
+  if (many) return many;
   const v = peek(code);
+  if (!v) throttle('livePin', req);
   return v ? Response.json(v, { headers: noStore }) : fail('Bu PIN ile süren bir yarışma yok.', 404);
 }
 
@@ -46,6 +49,11 @@ export async function POST(req: Request, { params }: Ctx) {
     const r = answer(code, b.pid, b.pkey, b.q, c);
     if ('error' in r) return fail(r.error!, 400);
     return ok({ ...r, choice: c });
+  }
+  if (b.action === 'join') {
+    const many = throttled('livePin', req);
+    if (many) return many;
+    if (!peek(code)) throttle('livePin', req);
   }
   const r = b.action === 'join' ? join(code, b.name.slice(0, LIVE.nameMax + 10))
     : b.action === 'answer' ? answer(code, b.pid, b.pkey, b.q, b.choice)

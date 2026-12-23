@@ -6,7 +6,7 @@
 import { config } from 'dotenv';
 import mysql from 'mysql2/promise';
 import { dbConfig } from '../src/db/connection';
-import bcrypt from 'bcryptjs';
+import { hash } from '@node-rs/bcrypt';
 
 config({ path: '.env.local' });
 config();
@@ -19,11 +19,11 @@ async function main() {
   const [rows] = await conn.query<mysql.RowDataPacket[]>('SELECT id FROM users WHERE email = ?', [mail]);
   if (rows.length) {
     await conn.query("UPDATE users SET role = 'admin' WHERE id = ?", [rows[0].id]);
-    if (password) await conn.query('UPDATE users SET password_hash = ? WHERE id = ?', [await bcrypt.hash(password, 12), rows[0].id]);
+    if (password) await conn.query('UPDATE users SET password_hash = ? WHERE id = ?', [await hash(password, { cost: 12 }), rows[0].id]);
     console.log(`✓ ${mail} artık yönetici.${password ? ' Şifresi güncellendi.' : ''}`);
   } else {
     if (!password || password.length < 8) { console.log('Yeni hesap için en az 8 karakterlik bir şifre gerekli.'); process.exit(1); }
-    await conn.query("INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, 'admin')", [name || 'Yönetici', mail, await bcrypt.hash(password, 12)]);
+    await conn.query("INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, 'admin')", [name || 'Yönetici', mail, await hash(password, { cost: 12 })]);
     console.log(`✓ Yönetici hesabı oluşturuldu: ${mail}`);
   }
   await conn.end();

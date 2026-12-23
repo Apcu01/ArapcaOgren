@@ -7,6 +7,7 @@ export default function UserActions({ id, role, self }: { id: number; role: 'use
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [temp, setTemp] = useState('');
 
   async function call(method: 'PATCH' | 'DELETE', body?: unknown) {
     setBusy(true);
@@ -15,6 +16,7 @@ export default function UserActions({ id, role, self }: { id: number; role: 'use
     const j = await r.json().catch(() => ({}));
     setBusy(false);
     if (!r.ok) { setErr(j.error || 'İşlem başarısız.'); return false; }
+    if (j.password) setTemp(j.password);
     return true;
   }
 
@@ -35,12 +37,23 @@ export default function UserActions({ id, role, self }: { id: number; role: 'use
           İlerlemeyi sıfırla
         </button>
         {!self && (
+          <button type="button" disabled={busy} className={`${btn} border-line3 bg-s2 text-soft hover:border-lineh`}
+            onClick={() => { if (confirm('Üyeye geçici bir şifre verilsin mi? Eski şifresi geçersiz olur ve açık oturumları kapanır. İsteğin üyenin kayıtlı e-posta adresinden geldiğinden emin ol.')) call('PATCH', { tempPassword: true }); }}>
+            Geçici şifre ver
+          </button>
+        )}
+        {!self && (
           <button type="button" disabled={busy} className={`${btn} border-badln text-bad hover:bg-badbg`}
             onClick={async () => { if (confirm('Kullanıcı ve tüm verileri kalıcı olarak silinsin mi?') && (await call('DELETE'))) { router.push('/admin/kullanicilar'); router.refresh(); } }}>
             Kullanıcıyı sil
           </button>
         )}
       </div>
+      {temp && (
+        <p role="status" className="m-0 max-w-[420px] p-3 rounded-xl bg-okbg border border-okln text-sm text-okt leading-relaxed">
+          Geçici şifre: <b className="font-mono text-base text-ink select-all">{temp}</b><br />Üyenin kayıtlı e-postasına gönder; giriş yapınca Hesabım sayfasından değiştirsin. Bu sayfadan çıkınca bir daha görünmez.
+        </p>
+      )}
       {err && <p role="alert" className="m-0 text-sm text-bad">{err}</p>}
     </div>
   );

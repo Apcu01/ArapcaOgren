@@ -67,22 +67,38 @@ test.describe.serial('kelime bul', () => {
   });
 
   test('"Bu kelime nerede geçiyor?" bağlamına uyan anlam öne çıkar', async ({ page }) => {
-    // Gerçek API (yerleşik sözlük): "ayn" hem "nerede" (eyne) hem "göz" (ayn); bağlam vücut olunca göz öne gelir
+    // Gerçek API (yerleşik sözlük): "matar" derslerde "yağmur", sözlükte "havaalanı" da olur; bağlam ulaşım olunca havaalanı öne gelir
     await page.goto('/kelime-bul');
-    await page.getByPlaceholder('Örnek: ketebe, afvan, müderris').fill('ayn');
-    await page.getByPlaceholder(/Örneğin: teknoloji ünitesi/).fill('vücut ünitesinde');
+    await page.getByPlaceholder('Örnek: ketebe, afvan, müderris').fill('matar');
+    await page.getByPlaceholder(/Örneğin: teknoloji ünitesi/).fill('ulaşım ünitesinde');
     await page.getByRole('button', { name: 'Bul', exact: true }).click();
     const lex = page.locator('section', { has: page.getByRole('heading', { name: 'Sözlüğümüzden' }) });
     await expect(lex.getByText('Bağlama uygun')).toHaveCount(1);
     // Uyan sonuç grubun ilk kartı
-    await expect(lex.getByText(/^(göz|nerede)$/).first()).toHaveText('göz');
-    await expect(page).toHaveURL(/\?q=ayn&b=v%C3%BCcut%20%C3%BCnitesinde$/);
+    await expect(lex.locator('article').first()).toContainText('havaalanı');
+    await expect(page).toHaveURL(/\?q=matar&b=ula%C5%9F%C4%B1m%20%C3%BCnitesinde$/);
     // Sözlük grubu, bağlama uymayan ders sonuçlarının üstünde
     const order = await page.locator('h2').allTextContents();
     expect(order.indexOf('Sözlüğümüzden')).toBeLessThan(order.indexOf('Derslerde geçiyor'));
     await page.getByRole('button', { name: 'Bağlamı kaldır' }).click();
-    await expect(page).toHaveURL(/\?q=ayn$/);
+    await expect(page).toHaveURL(/\?q=matar$/);
     await expect(page.getByText('Bağlama uygun')).toHaveCount(0);
+  });
+
+  test('Türkçe yazılan kelimenin Arapçası en üstte gösterilir, giriş istenmez', async ({ page }) => {
+    await page.unroute('**/api/lookup/log');
+    const cards = page.locator('main article');
+    // Okunuşu yalnızca andıran ders kelimeleri (لَمْ) altta kalır
+    await page.goto('/kelime-bul?q=elma');
+    await expect(page.locator('main h2').first()).toHaveText('Türkçe “elma” kelimesinin Arapçası');
+    await expect(cards.first()).toContainText('تُفَّاح');
+    // Tam karşılığı yoksa yakın anlamlar
+    await page.goto('/kelime-bul?q=' + encodeURIComponent('teşekkür'));
+    await expect(page.getByRole('heading', { name: 'Türkçe anlamı yakın olanlar' })).toBeVisible();
+    await expect(page.getByText('Yapay zekâya sormak için giriş yap')).toHaveCount(0);
+    // Arapça okunuşu birebir olan kelime önce, Türkçesi sonra
+    await page.goto('/kelime-bul?q=kum');
+    await expect(page.locator('main h2')).toHaveText(['Derslerde geçiyor', 'Türkçe “kum” kelimesinin Arapçası']);
   });
 
   test('yerleşik sözlükten ve yapay zekâdan gelen sonuçlar ayrı gösterilir', async ({ browser }) => {

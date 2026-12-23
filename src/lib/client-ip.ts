@@ -37,3 +37,21 @@ export function clientIp(req: Request) {
   if (isCloudflare(peer)) return normIp(h.get('cf-connecting-ip')) ?? peer;
   return peer;
 }
+
+/** IPv6 adresinin ait olduğu /64 ağ ("2a02:ff0:1:2::/64") */
+function net64(ip: string) {
+  const [head, tail] = ip.toLowerCase().split('%')[0].split('::');
+  const left = head ? head.split(':') : [];
+  const right = tail ? tail.split(':') : [];
+  // Sondaki IPv4 yazımı (::1.2.3.4) iki bölüm yer tutar
+  const size = left.length + right.length + (ip.includes('.') ? 1 : 0);
+  const all = tail === undefined ? left : [...left, ...Array<string>(Math.max(0, 8 - size)).fill('0'), ...right];
+  return all.slice(0, 4).map((x) => x.replace(/^0+(?=.)/, '')).join(':') + '::/64';
+}
+
+/** Hız sınırlarının anahtarı. IPv6'da her ev ve telefon en az bir /64 ağ alır ve içindeki adreslerin (2^64) hepsini kullanabilir:
+    tam adrese göre sınırlamak, adresini her istekte değiştiren birini hiç sınırlamazdı. Bu yüzden IPv6'da ağın kendisi sayılır. */
+export function limitKey(req: Request) {
+  const ip = clientIp(req);
+  return isIP(ip) === 6 ? net64(ip) : ip;
+}

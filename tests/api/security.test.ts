@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import bcrypt from 'bcryptjs';
+import { hashSync } from '@node-rs/bcrypt';
 import { config } from 'dotenv';
 import mysql from 'mysql2/promise';
 import { dbConfig } from '../../src/db/connection';
@@ -36,7 +36,7 @@ async function call(path: string, init: { method?: string; body?: unknown; cooki
 async function makeUser(n: string, opts: { hidden?: boolean } = {}) {
   const [r] = await db.query<mysql.ResultSetHeader>(
     'INSERT INTO users (name, email, password_hash, role, league_hidden) VALUES (?, ?, ?, ?, ?)',
-    [`Güvenlik ${n}`, mail(n), bcrypt.hashSync(PASS, 4), 'user', opts.hidden ? 1 : 0]
+    [`Güvenlik ${n}`, mail(n), hashSync(PASS, { cost: 4 }), 'user', opts.hidden ? 1 : 0]
   );
   const token = crypto.randomBytes(32).toString('base64url');
   await db.query('INSERT INTO sessions (id, user_id, expires_at) VALUES (?, ?, ?)', [sha(token), r.insertId, new Date(Date.now() + 864e5)]);
@@ -52,7 +52,8 @@ beforeAll(async () => {
 afterAll(async () => {
   if (!db) return;
   await db.query('DELETE FROM users WHERE email LIKE ?', [`apitest-${RUN}-sec-%`]);
-  await db.query('DELETE FROM auth_attempts WHERE email LIKE ?', [`apitest-${RUN}-sec-%`]);
+  await db.query('DELETE FROM auth_attempts WHERE email LIKE ? OR ip LIKE ? OR ip LIKE ?', [`apitest-${RUN}-sec-%`, '2001:db8:%', '198.51.100.%']);
+  await db.query('DELETE FROM users WHERE email LIKE ?', [`apitest-${RUN}-hiz-%`]);
   await db.end();
 });
 
@@ -224,5 +225,99 @@ describe('rozet: lig ilk üçü', () => {
     expect((await stats(p3)).podiums).toBe(1);
     expect(await stats(p4)).toMatchObject({ podiums: 1, xp: 780000 });
     expect((await stats(p5)).podiums).toBe(0);
+  });
+});
+
+// Site Cloudflare'ın arkasındayken gelen istek gibi: ziyaretçinin adresi CF-Connecting-IP'de. Adresler belge için ayrılmış aralıklardan
+const from = (ip: string) => ({ 'x-forwarded-for': '104.23.172.5', 'cf-connecting-ip': ip });
+const count = (list: Res[], status: number) => list.filter((r) => r.status === status).length;
+const login = (n: string, password: string, ip: string) => call('/api/auth/login', { body: { email: mail(n), password }, headers: from(ip) });
+
+describe('hız sınırları atlatılamaz', () => {
+  it('aynı anda gönderilen 40 yanlış girişten yalnızca 5 tanesi denenir', async () => {
+    await makeUser('esz');
+    const all = await Promise.all(Array.from({ length: 40 }, (_, i) => login('esz', 'yanlis' + i, '198.51.100.1')));
+    expect([count(all, 401), count(all, 429)]).toEqual([5, 35]);
+  });
+
+  it('başkası kilitleyince hesabın sahibi kendi ağından girebilir', async () => {
+    await makeUser('kilit');
+    for (let i = 0; i < 6; i++) await login('kilit', 'yanlis', '198.51.100.2');
+    expect((await login('kilit', PASS, '198.51.100.2')).status).toBe(429);
+    expect((await login('kilit', PASS, '198.51.100.3')).status).toBe(200);
+  });
+
+  it('bir sınıf aynı ağdan aynı anda doğru şifreyle girebilir', async () => {
+    const names = Array.from({ length: 30 }, (_, i) => `ogr${i}`);
+    await Promise.all(names.map((n) => makeUser(n)));
+    const all = await Promise.all(names.map((n) => login(n, PASS, '198.51.100.4')));
+    expect(count(all, 200)).toBe(30);
+  });
+
+  it('IPv6 adresini her istekte değiştirmek kayıt sınırını aşmaz; aynı anda gelenler de sayılır', async () => {
+    const reg = (i: number, ip: string) => call('/api/auth/register', { body: { name: 'Hız Testi', email: `apitest-${RUN}-hiz-${i}@example.com`, password: PASS }, headers: from(ip) });
+    const all = await Promise.all(Array.from({ length: 12 }, (_, i) => reg(i, `2001:db8:1:2::${(i + 1).toString(16)}`)));
+    expect([count(all, 200), count(all, 429)]).toEqual([5, 7]);
+    // Başka bir ev (başka /64 ağ) etkilenmez
+    expect((await reg(99, '2001:db8:1:3::1')).status).toBe(200);
+  });
+
+  it('kayıtlı e-postaları art arda sormak da kayıt sınırına girer', async () => {
+    const all: Res[] = [];
+    for (let i = 0; i < 7; i++) all.push(await call('/api/auth/register', { body: { name: 'Hız Testi', email: mail('kilit'), password: PASS }, headers: from('198.51.100.5') }));
+    expect([count(all, 409), count(all, 429)]).toEqual([5, 2]);
+  });
+
+  it('kitap kodu: aynı anda ve farklı adreslerle denenince de ağ başına 8', async () => {
+    const all = await Promise.all(Array.from({ length: 20 }, (_, i) => call('/api/kitap/giris', { body: { code: 'yanlis' + i }, headers: from(`2001:db8:5:5::${(i + 1).toString(16)}`) })));
+    expect([count(all, 403), count(all, 429)]).toEqual([8, 12]);
+  });
+
+  it('girişler sürerken site öteki istekleri bekletmez', async () => {
+    const times: number[] = [];
+    let busy = true;
+    const work = Promise.all(Array.from({ length: 24 }, (_, i) => login('yok' + i, 'x', `198.51.100.${20 + i}`))).finally(() => { busy = false; });
+    while (busy) { const t = performance.now(); await fetch(BASE + '/api/me'); times.push(performance.now() - t); await new Promise((r) => setTimeout(r, 20)); }
+    await work;
+    times.sort((a, b) => a - b);
+    expect(times.length).toBeGreaterThan(10);
+    expect(times[Math.floor(times.length * 0.9)]).toBeLessThan(150);
+  });
+
+  it('çok büyük gövde okunmadan reddedilir (boyut başlığı yazılmasa da)', async () => {
+    const big = 'x'.repeat(3_000_000);
+    expect((await call('/api/events', { body: { type: 'view', path: big } })).status).toBe(413);
+    const stream = new ReadableStream({ start(c) { for (let i = 0; i < 30; i++) c.enqueue(new TextEncoder().encode('x'.repeat(100_000))); c.close(); } });
+    const r = await fetch(BASE + '/api/events', { method: 'POST', body: stream, duplex: 'half', headers: { 'Content-Type': 'application/json' } } as RequestInit & { duplex: string });
+    expect(r.status).toBe(413);
+  });
+
+  it("yarışma PIN'leri sırayla denenemez; süren yarışmanın öğrencileri etkilenmez", async () => {
+    const g = (await call('/api/live', { body: { source: { type: 'topic', id: 'renkler' }, count: 3, seconds: 10, dir: 'ar' }, headers: from('198.51.100.60') })).json as { code: string; hostKey: string };
+    const ip = from('198.51.100.61');
+    const j = (await call(`/api/live/${g.code}`, { body: { action: 'join', name: 'Zeynep' }, headers: ip })).json as { pid: string; pkey: string };
+    const all: Res[] = [];
+    for (let i = 0; i < 130; i++) all.push(await call(`/api/live/${String(100000 + i)}`, { headers: ip }));
+    expect(count(all, 429)).toBeGreaterThanOrEqual(29);
+    // Sınır dolunca doğru PIN de söylenmez, ama katılmış öğrenci oynamaya devam eder
+    expect((await call(`/api/live/${g.code}`, { headers: ip })).status).toBe(429);
+    expect((await call(`/api/live/${g.code}?p=${j.pid}&pk=${j.pkey}`, { headers: ip })).status).toBe(200);
+    await call(`/api/live/${g.code}`, { body: { action: 'end', k: g.hostKey } });
+  });
+});
+
+describe('yöneticinin verdiği geçici şifre', () => {
+  it('yalnızca yönetici verebilir; eski şifre ve açık oturumlar geçersiz olur', async () => {
+    const admin = await makeUser('yon'), u = await makeUser('unutan');
+    await db.query("UPDATE users SET role = 'admin' WHERE id = ?", [admin.id]);
+    const give = (cookie: string | null) => call(`/api/admin/users/${u.id}`, { method: 'PATCH', body: { tempPassword: true }, cookie });
+    expect((await give(u.cookie)).status).toBe(403);
+    expect((await give(null)).status).toBe(401);
+    const r = await give(admin.cookie);
+    expect(r.status).toBe(200);
+    expect(r.json.password).toMatch(/^[a-z2-9]{12}$/);
+    expect((await call('/api/me', { cookie: u.cookie })).json.user).toBeNull();
+    expect((await login('unutan', PASS, '198.51.100.70')).status).toBe(401);
+    expect((await login('unutan', r.json.password, '198.51.100.70')).status).toBe(200);
   });
 });

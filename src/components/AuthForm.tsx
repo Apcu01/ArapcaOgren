@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { I, Raw } from './icons';
-import { safeNext } from '@/lib/site';
+import { CONTACT_EMAIL, safeNext } from '@/lib/site';
 
 const LS_KEY = 'arblearn:v1';
 const MISTAKES_KEY = 'arblearn:mistakes';
@@ -107,7 +107,7 @@ export default function AuthForm({ mode, google = false, error }: { mode: 'login
         {google && (
           <>
             <a href="/api/auth/google" onClick={(e) => { e.currentTarget.href = googleHref(); }}
-              className="h-[50px] rounded-xl bg-ink text-onacc font-bold text-[15px] inline-flex items-center justify-center gap-3 hover:text-onacc hover:brightness-95">
+              className="h-[50px] rounded-xl bg-ink text-bg font-bold text-[15px] inline-flex items-center justify-center gap-3 hover:text-bg hover:brightness-95">
               <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
                 <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z" />
                 <path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z" />
@@ -124,6 +124,15 @@ export default function AuthForm({ mode, google = false, error }: { mode: 'login
         <Field label="Şifre" hint={isReg ? 'En az 8 karakter.' : undefined}>
           <input name="password" type="password" required minLength={isReg ? 8 : 1} autoComplete={isReg ? 'new-password' : 'current-password'} className={inputCls} />
         </Field>
+        {!isReg && (
+          <details className="-mt-2 text-sm">
+            <summary className="w-fit cursor-pointer font-semibold text-acct hover:text-ink">Şifremi unuttum</summary>
+            <p className="m-0 mt-2 leading-relaxed text-mute">
+              {google && <>E-posta adresin bir Google hesabınınsa yukarıdaki <b className="text-soft">Google ile devam et</b> düğmesiyle gir: aynı hesabın açılır, ilerlemen durur ve yeni şifreni Hesabım sayfasından belirlersin. Değilse </>}
+              {google ? 'kayıtlı' : 'Kayıtlı'} adresinden <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Şifremi unuttum')}`}>{CONTACT_EMAIL}</a> adresine yaz, sana geçici bir şifre gönderelim.
+            </p>
+          </details>
+        )}
         {err && <p role="alert" className="m-0 px-4 py-3 rounded-xl bg-badbg border border-badln text-bad text-sm">{err}</p>}
         <button type="submit" disabled={busy} className="h-[50px] rounded-xl bg-acc text-onacc font-bold text-[15px] inline-flex items-center justify-center gap-2 disabled:opacity-60">
           {busy ? 'Lütfen bekle' : isReg ? 'Hesabı oluştur' : 'Giriş yap'} {!busy && <Raw html={I.arrow()} />}

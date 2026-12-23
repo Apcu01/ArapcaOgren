@@ -52,6 +52,32 @@ describe('makeText', () => {
     expect(tx.text('<script>')).toBe('&lt;script&gt;');
   });
 
+  // Sarılan parçaları ⟨ ⟩ ile gösterir: sıralama hataları gözle okunur
+  const show = (h: string) => h.replace(/<span class="ar[^>]*>/g, '⟨').replace(/<\/span>/g, '⟩');
+
+  it('kök harflerini tek parça sarar: ayrı sarılırsa soldan sağa, ters dizilir', () => {
+    expect(show(tx.text('Kök harfleri: ح-م-ر (kırmızı)'))).toBe('Kök harfleri: ⟨ح-م-ر⟩ (kırmızı)');
+    expect(tx.text('ك-ت-ب kökü')).toContain('whitespace-nowrap');
+    expect(tx.text('كِتَاب demek')).not.toContain('whitespace-nowrap');
+  });
+
+  it('virgül sonraki kelimeye yapışmaz', () => {
+    expect(show(tx.rich('ث-ل-ث → {{ثَالِثَة}}، ر-ب-ع → {{رَابِعَة}} olur'))).toBe('⟨ث-ل-ث⟩ → ⟨ثَالِثَة⟩، ⟨ر-ب-ع⟩ → ⟨رَابِعَة⟩ olur');
+  });
+
+  it('Türkçe cümledeki kelime listesi Türkçenin yönünde dizilir, açıklama doğru kelimenin yanında kalır', () => {
+    expect(show(tx.text('cezm edatları لَمْ، لَا (nehy)، لِـ (emir)، إِنْ'))).toBe('cezm edatları ⟨لَمْ⟩، ⟨لَا⟩ (nehy)، ⟨لِـ⟩ (emir)، ⟨إِنْ⟩');
+  });
+
+  it('Arapça cümle virgülden bölünmez', () => {
+    expect(show(tx.text('Örnek: نَعَمْ، أَنَا طَالِبٌ جَدِيدٌ'))).toBe('Örnek: ⟨نَعَمْ، أَنَا طَالِبٌ جَدِيدٌ⟩');
+    expect(show(tx.text('يَا أَحْمَدُ، ___ فِي الدَّفْتَرِ'))).toBe('⟨يَا أَحْمَدُ،⟩ ___ ⟨فِي الدَّفْتَرِ⟩');
+  });
+
+  it('HTML etiketleri metni karışık saydırmaz', () => {
+    expect(show(tx.rich('<b>مَا، لَا</b>'))).toBe('<b>⟨مَا، لَا⟩</b>');
+  });
+
   it('auto: yalnızca Arapça olanı tek alan yapar, karışık metni parçalar', () => {
     expect(tx.auto('بَيْتٌ')).toMatch(/^<span class="ar/);
     expect(tx.auto('Güneş harfi')).toBe('Güneş harfi');

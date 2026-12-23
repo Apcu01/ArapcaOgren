@@ -70,7 +70,7 @@ export default function AlphabetView() {
             <button key={l[0]} type="button" data-say={l[2]} aria-label={`${l[1]} harfini dinle`} className="cat text-left p-5 rounded-[18px] bg-s3 border border-line flex flex-col gap-3 text-ink">
               <span className="flex items-start justify-between gap-3 w-full">
                 <span className="flex flex-col"><span className="text-xl font-bold">{l[1]}</span><span className="text-sm text-acct font-semibold">{l[3]}</span></span>
-                <span className="font-ar text-[56px] leading-none text-ink" lang="ar">{l[0]}</span>
+                <span className="font-ar text-[56px] leading-[1.45] text-ink" lang="ar">{l[0]}</span>
               </span>
               <span className="grid grid-cols-4 gap-1 w-full rounded-xl bg-s1 border border-line p-2 text-center" dir="ltr">
                 {['Tek', 'Başta', 'Ortada', 'Sonda'].map((h, i) => (
@@ -135,7 +135,7 @@ export default function AlphabetView() {
             </button>
           ))}
         </div>
-        <p className="m-0 text-sm text-mute2">Karışanlar: <Raw html={tx.ar('٢ ٣')} /> (2 ve 3), <Raw html={tx.ar('٤ ٦')} /> (4 ve 6), <Raw html={tx.ar('٧ ٨')} /> (7 ve 8). <Raw html={tx.ar('٥')} /> beştir; sıfır ise küçük bir noktadır: <Raw html={tx.ar('٠')} />.</p>
+        <p className="m-0 text-sm text-mute2">Karışanlar: {([[2, 3], [4, 6], [7, 8]] as const).map(([a, b]) => <span key={a} className="whitespace-nowrap"><Raw html={tx.ar(toArDigits(a))} /> = {a} ile <Raw html={tx.ar(toArDigits(b))} /> = {b}, </span>)}<Raw html={tx.ar('٥')} /> beştir; sıfır ise küçük bir noktadır: <Raw html={tx.ar('٠')} />.</p>
       </section>
 
       <Link href="/alfabe/klavye" className="cat flex flex-wrap items-center gap-5 p-6 rounded-[20px] bg-s4 border border-line3 text-ink hover:text-ink">

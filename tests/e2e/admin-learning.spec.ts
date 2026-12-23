@@ -118,7 +118,7 @@ test.describe.serial('yönetim: okuma metinleri, istatistik, sınıf duyurusu', 
 
     // İstatistik sayfası
     await page.goto('/admin/ogrenme');
-    await expect(page.getByRole('heading', { name: 'Okuma, dikte, sınıf, lig' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Okuma, dikte, yazı, sınıf, lig' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'E2E Kitabım' })).toBeVisible();
     await expect(page.getByText('Haftalık lig').first()).toBeVisible();
 

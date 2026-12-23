@@ -97,7 +97,7 @@ export default function TopicView({ topic: t, prev, next, narr }: { topic: Topic
           <Raw html={ring(st.pct)} />
           <div className="flex flex-col gap-2.5">
             <span className="text-[15px] text-mute">{st.done} / {st.total} etkinlik{st.lesson ? ' · konu okundu' : ''}</span>
-            <button type="button" onClick={goNext} className="inline-flex items-center justify-center gap-2 px-5 h-[46px] rounded-xl bg-acc text-onacc font-bold text-[15px]">
+            <button type="button" onClick={goNext} className="inline-flex items-center justify-center gap-2 px-5 h-[46px] rounded-xl bg-acc text-onacc font-bold text-[15px] whitespace-nowrap">
               {!st.lesson ? 'Konuyu oku' : nextAct ? 'Sıradakine geç' : 'Tekrar et'} <Raw html={I.arrow()} />
             </button>
             {st.pct === 100 && (

@@ -6,11 +6,31 @@ const ago = (min: number) => new Date(now.getTime() - min * 60e3);
 const fail = (email: string | null, ip: string, min: number): AttemptRow => ({ email, ip, ok: false, createdAt: ago(min) });
 
 describe('giriş denemesi sınırı', () => {
-  it('aynı e-postaya 4 hatalı denemede engel yok, 5.de var', () => {
+  it('aynı ağdan aynı e-postaya 4 hatalı denemede engel yok, 5.de var', () => {
     const rows = [1, 2, 3, 4].map((m) => fail('a@x.com', '1.1.1.1', m));
     expect(blockedFor('login', rows, 'a@x.com', '1.1.1.1', now)).toBe(0);
-    rows.push(fail('a@x.com', '2.2.2.2', 0.5));
+    rows.push(fail('a@x.com', '1.1.1.1', 0.5));
     expect(blockedFor('login', rows, 'a@x.com', '1.1.1.1', now)).toBeGreaterThan(0);
+  });
+
+  it('başkasının hatalı denemeleri hesabın sahibini dışarıda bırakmaz', () => {
+    const rows = [1, 2, 3, 4, 5].map((m) => fail('a@x.com', '6.6.6.6', m));
+    expect(blockedFor('login', rows, 'a@x.com', '6.6.6.6', now)).toBeGreaterThan(0);
+    expect(blockedFor('login', rows, 'a@x.com', '1.1.1.1', now)).toBe(0);
+  });
+
+  it('ağ değiştirerek denemenin de sınırı var: e-postaya toplam 30', () => {
+    const rows = Array.from({ length: 30 }, (_, i) => fail('a@x.com', `7.7.7.${i % 10}`, 1));
+    expect(blockedFor('login', rows.slice(1), 'a@x.com', '1.1.1.1', now)).toBe(0);
+    expect(blockedFor('login', rows, 'a@x.com', '1.1.1.1', now)).toBeGreaterThan(0);
+  });
+
+  it('kitap kodu: ağ başına 8, bütün siteden 60 hatalı deneme', () => {
+    const one = Array.from({ length: 8 }, () => fail(null, '5.5.5.5', 1));
+    expect(blockedFor('book', one, null, '5.5.5.5', now)).toBeGreaterThan(0);
+    expect(blockedFor('book', one, null, '4.4.4.4', now)).toBe(0);
+    const many = Array.from({ length: 60 }, (_, i) => fail(null, `5.5.${i}.1`, 1));
+    expect(blockedFor('book', many, null, '4.4.4.4', now)).toBeGreaterThan(0);
   });
 
   it('engel en eski sayılan deneme pencereden çıkınca kalkar', () => {

@@ -57,7 +57,7 @@ function Overview({ list, update, reload }: { list: WordList; update: (fn: (l: W
             <h1 className="m-0 text-[30px] sm:text-[38px] leading-tight font-bold tracking-tight wrap-break-word">{list.title}</h1>
             <span className="text-mute">{n} kelime{list.description ? ' · ' + list.description : ''}</span>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {n >= 4 && <Link href={`/canli?liste=${list.id}`} className="h-11 px-4 rounded-xl border border-line3 bg-s2 text-soft font-semibold inline-flex items-center gap-2 hover:text-ink hover:border-lineh"><Raw html={I.play(14)} /> Canlı yarışma</Link>}
             {n > 0 && <ShareButton list={list} update={update} />}
             <Link href={`/listelerim/${list.id}/duzenle`} className="h-11 px-4 rounded-xl border border-line3 bg-s2 text-soft font-semibold inline-flex items-center gap-2 hover:text-ink hover:border-lineh"><Raw html={I.edit(16)} /> Düzenle</Link>
@@ -142,14 +142,16 @@ function Overview({ list, update, reload }: { list: WordList; update: (fn: (l: W
           {onlyStar && !starred && <p className="m-0 text-sm text-mute">Yıldızlı kelime yok. Zorlandığın kelimeleri yıldızla; çalışma modlarında yalnız onları seçebilirsin.</p>}
           <div className="flex flex-col gap-2">
             {shown.map((it) => (
-              <div key={it.id} className="flex items-center gap-3 sm:gap-5 px-4 sm:px-5 py-3 rounded-2xl bg-s4 border border-line3">
-                <div className="flex-1 min-w-0 flex flex-col">
-                  <span className="text-[16px] font-semibold text-ink wrap-break-word">{it.tr}</span>
-                  {it.note && <span className="text-xs text-faint">{it.note}</span>}
-                </div>
-                <div className="flex flex-col items-end">
-                  <Ar t={it.ar} className="text-[24px] text-ink leading-[1.5]" />
-                  {it.tl && <span className="tl text-xs text-mute">{it.tl}</span>}
+              <div key={it.id} className="flex items-center gap-2.5 sm:gap-5 pl-3.5 pr-2.5 sm:px-5 py-3 rounded-2xl bg-s4 border border-line3">
+                <div className="flex-1 min-w-0 flex flex-wrap items-center justify-between gap-x-3 sm:gap-x-5 gap-y-1">
+                  <div className="flex-[1_1_130px] min-w-0 flex flex-col">
+                    <span className="text-[15px] sm:text-[16px] font-semibold text-ink wrap-break-word">{it.tr}</span>
+                    {it.note && <span className="text-xs text-faint">{it.note}</span>}
+                  </div>
+                  <div className="ml-auto max-w-full flex flex-col items-end text-right">
+                    <Ar t={it.ar} className="text-[22px] sm:text-[24px] text-ink leading-[1.5]" />
+                    {it.tl && <span className="tl text-xs text-mute">{it.tl}</span>}
+                  </div>
                 </div>
                 <SayBtn text={it.ar} />
                 <button type="button" onClick={() => star(it)} aria-pressed={it.starred} aria-label={it.starred ? 'Yıldızı kaldır' : 'Yıldızla'}

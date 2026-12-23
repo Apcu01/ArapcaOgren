@@ -210,7 +210,8 @@ test('canlı yarışma: bitince aynı oyuncularla yeni tur açılır', async ({ 
   await host.getByRole('button', { name: 'Başlat' }).click();
   await expect(pl.getByText('Soru 1 / 3', { exact: false })).toBeVisible();
   await pl.locator('button[style*="background"]').first().click();
-  await expect(pl.getByText('Cevabın alındı')).toBeVisible();
+  // Tek oyuncu cevaplayınca sonuç hemen açılır; "Cevabın alındı" görünmeden geçebilir
+  await expect(pl.getByText(/^(Cevabın alındı|Doğru!|Yanlış)$/).first()).toBeVisible();
 
   for (const p of [host, pl]) await p.context().close();
 });

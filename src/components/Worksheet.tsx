@@ -95,7 +95,7 @@ export default function Worksheet({ title, words }: { title: string; words: Shee
           {hasKey && <label className="flex items-center gap-2 min-h-11 text-soft font-semibold cursor-pointer"><input type="checkbox" checked={key} onChange={(e) => setKey(e.target.checked)} className="w-5 h-5" />Cevap anahtarı ekle</label>}
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => window.print()} className={`${btn} bg-okbg border-okln text-okt hover:text-ink`}>Yazdır ya da PDF kaydet</button>
+          <button type="button" onClick={() => window.print()} className={`${btn} bg-acc border-acc text-onacc`}>Yazdır ya da PDF kaydet</button>
           <button type="button" onClick={() => setSeed((s) => s + 1)} className={`${btn} bg-s2 border-line3 text-soft hover:text-ink hover:border-lineh`}>Kelimeleri karıştır</button>
         </div>
         <p className="m-0 text-sm text-mute2">PDF için açılan pencerede yazıcı olarak “PDF olarak kaydet”i seç.</p>
@@ -115,7 +115,7 @@ export function LetterSheet({ letters }: { letters: SheetLetter[] }) {
   return (
     <div className="flex flex-col gap-6">
       <div className="no-print flex flex-col gap-2 p-5 rounded-[20px] bg-s1 border border-line">
-        <button type="button" onClick={() => window.print()} className="self-start h-11 px-4 rounded-xl border font-semibold bg-okbg border-okln text-okt hover:text-ink">Yazdır ya da PDF kaydet</button>
+        <button type="button" onClick={() => window.print()} className="self-start h-11 px-4 rounded-xl border font-semibold bg-acc border-acc text-onacc">Yazdır ya da PDF kaydet</button>
         <p className="m-0 text-sm text-mute2">28 harf, sayfa başına dört harf. Yalnızca birkaç harf için yazdırma penceresinde sayfa aralığı seç.</p>
       </div>
       <div className="sheets">

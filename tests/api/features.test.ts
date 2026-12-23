@@ -104,13 +104,19 @@ describe('Kelime bul: yazılan harfler birebir aranır', () => {
     expect(r.json.source).toBe('lexicon');
     expect((r.json.results as { ar: string }[]).map((x) => x.ar)).toEqual(['شِتَاء']);
   });
-  it('kış: sad ile yazılan قِصَّة önerilmez (misafire yapay zekâ için giriş istenir)', async () => {
+  it('kış: sad ile yazılan قِصَّة önerilmez; Türkçe kelime olduğu için Arapçası gösterilir', async () => {
     const r = await find('kış');
+    expect(r.status).toBe(200);
+    expect(r.json).toMatchObject({ source: 'meaning', results: [], meaning: { near: false } });
+    expect((r.json.meaning as { rows: string[][] }).rows.map((x) => x[1])).toEqual(['شِتَاء']);
+  });
+  it('hiçbir yerde olmayan kelimede misafirden yapay zekâ için giriş istenir', async () => {
+    const r = await find('zqxwvt');
     expect(r.status).toBe(401);
     expect(r.json.needLogin).toBe(true);
   });
   it('harekeleri farklı yazımda aynı harflerle yazılan kelimeler "yakın" olarak gelir', async () => {
-    const r = await find('uhavile');
+    const r = await find('hivale');
     expect(r.json.source).toBe('lexicon');
     expect(r.json.match).toBe('near');
     expect((r.json.results as { ar: string }[]).map((x) => x.ar)).toContain('حَاوَلَ');

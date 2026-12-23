@@ -106,7 +106,7 @@ export default async function WordPageView({ params }: Props) {
           </div>
         </div>
         <div className="-mt-2">
-          <AddToList word={w} />
+          <AddToList word={w} big />
         </div>
         <dl className="m-0 grid gap-3 sm:grid-cols-2">
           <div className="p-4 rounded-xl bg-s1 border border-line"><dt className="text-xs font-bold tracking-[.08em] uppercase text-lab">Okunuşu</dt><dd className="m-0 mt-1 text-lg font-semibold">{w.tl}</dd></div>

@@ -14,6 +14,10 @@ describe('girişten sonra dönülecek adres', () => {
     for (const n of ['//evil.com', '/' + BS + 'evil.com', '/' + BS + BS + 'evil.com', '/' + TAB + '/evil.com', '/' + NL + '/evil.com', 'https://evil.com', 'javascript:alert(1)', '', null, undefined]) {
       expect(safeNext(n), JSON.stringify(n)).toBe('/');
     }
+    // Çözülünce "//evil.com" olan yollar
+    for (const n of ['/.//evil.com', '/a/..//evil.com', '/%2e//evil.com', '/./' + BS + 'evil.com', '/..//evil.com/x?y#z']) {
+      expect(safeNext(n), JSON.stringify(n)).toBe('/');
+    }
     // Kodlanmış ters bölü sitenin içinde bir yol olarak kalır (başka siteye gitmez)
     expect(safeNext('/%5Cevil.com').startsWith('//')).toBe(false);
   });

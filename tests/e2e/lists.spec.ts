@@ -43,7 +43,7 @@ test.describe.serial('kelime listeleri', () => {
     await expect(page.getByRole('heading', { name: 'Kelime listeleri için giriş yap' })).toBeVisible();
     // Hazır listeler hesapsız görülebilir, kopyalamak için giriş istenir
     await page.getByRole('link', { name: /hazır kelime listeleri/ }).click();
-    await page.getByRole('link', { name: /Hayvanlar/ }).click();
+    await page.locator('main a[href="/hazir-listeler/hayvanlar"]').click();
     await expect(page.getByRole('link', { name: 'Giriş yap ve kopyala' })).toHaveAttribute('href', /next=%2Fhazir-listeler%2Fhayvanlar/);
   });
 

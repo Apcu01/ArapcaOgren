@@ -5,7 +5,8 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { LookupResult } from '@/lib/types';
-import { isAr, normAr, searchKey, strip } from '@/lib/text';
+import type { Meaning } from '@/lib/spelling-search';
+import { isAr, normAr, normTr, searchKey, strip } from '@/lib/text';
 import { LOOKUP_RE } from '@/lib/translit';
 import { arabicSeq, hasConsonant, latinSeq, soundMatch, type Seq } from '@/lib/soundmatch';
 import { recognizer, type SR } from '@/lib/speech';
@@ -45,10 +46,10 @@ function seqsOf(w: DictWord) {
  */
 function searchLocal(words: DictWord[], q: string) {
   const s = q.trim();
-  if (!s) return { sound: [] as DictWord[], meaning: [] as DictWord[] };
+  if (!s) return { sound: [] as DictWord[], meaning: [] as DictWord[], clean: true };
   if (isAr(s)) {
     const k = arKey(s);
-    return { sound: words.filter((w) => arKey(w.ar) === k || arKey(w.ar).split(' ').includes(k)), meaning: [] };
+    return { sound: words.filter((w) => arKey(w.ar) === k || arKey(w.ar).split(' ').includes(k)), meaning: [], clean: true };
   }
   const L = latinSeq(s);
   const scored: { w: DictWord; pen: number }[] = [];
@@ -68,7 +69,8 @@ function searchLocal(words: DictWord[], q: string) {
   const sound = scored.filter((x) => x.pen <= scored[0].pen + 0.12).map((x) => x.w);
   const sk = searchKey(s);
   const meaning = sk.length < 2 ? [] : words.filter((w) => !sound.includes(w) && w.tr.split(/[,/;()]+|\s+/).some((t) => searchKey(t) === sk));
-  return { sound, meaning };
+  // clean: okunuş neredeyse birebir (ketebe). Değilse ses yalnızca andırıyordur (elma: lem) ve yazılan kelime Türkçe olabilir
+  return { sound, meaning, clean: !!scored.length && scored[0].pen <= 0.03 };
 }
 
 /** slugs: Arapça yazım -> kelime sayfası adresi (/kelime/...) */
@@ -78,6 +80,8 @@ export default function LookupView({ words, slugs }: { words: DictWord[]; slugs:
 
 /** Yapay zekâya sormak hesap ister (maliyetli tek adım bu); sözlük aramaları herkese açık */
 function AiLoginCard() {
+  // Girişten sonra aynı aramaya dönülür (kart yalnızca aramadan sonra, tarayıcıda çizilir)
+  const back = '?next=' + encodeURIComponent(location.pathname + location.search);
   return (
     <div className="pop p-5 sm:p-6 rounded-[20px] bg-s3 border border-line3 flex flex-col sm:flex-row sm:items-center gap-4">
       <span className="w-12 h-12 shrink-0 rounded-xl bg-chip border border-chipln text-acct flex items-center justify-center"><Raw html={I.bulb(22)} /></span>
@@ -86,8 +90,8 @@ function AiLoginCard() {
         <span className="text-sm text-mute leading-relaxed">Ders kelimeleri ve sözlüğümüz herkese açık. Sözlükte olmayan kelimeleri yapay zekâ ile bulmak için ücretsiz bir hesap yeterli.</span>
       </div>
       <div className="flex flex-wrap gap-2">
-        <Link href="/giris" className="h-11 px-5 rounded-xl bg-acc text-onacc font-bold inline-flex items-center gap-2 hover:text-onacc">Giriş yap</Link>
-        <Link href="/kayit" className="h-11 px-5 rounded-xl border border-line3 bg-s2 text-soft font-semibold inline-flex items-center hover:text-ink hover:border-lineh">Hesap aç</Link>
+        <Link href={'/giris' + back} className="h-11 px-5 rounded-xl bg-acc text-onacc font-bold inline-flex items-center gap-2 hover:text-onacc">Giriş yap</Link>
+        <Link href={'/kayit' + back} className="h-11 px-5 rounded-xl border border-line3 bg-s2 text-soft font-semibold inline-flex items-center hover:text-ink hover:border-lineh">Hesap aç</Link>
       </div>
     </div>
   );
@@ -104,6 +108,9 @@ function Lookup({ words, slugs }: { words: DictWord[]; slugs: Record<string, str
   const [ai, setAi] = useState<Ai>({ status: 'idle' });
   // Yerleşik sözlük sonucu ayrı tutulur: yapay zekâya da sorulunca ikisi birlikte görünür
   const [lex, setLex] = useState<{ data: LookupResult; near: boolean } | null>(null);
+  // Yazılan kelime Türkçeyse Arapçası; hold: okunuş yalnızca andırıyorsa bu cevap gelmeden sonuç gösterilmez (yanlış kelime öne çıkmasın)
+  const [meaning, setMeaning] = useState<Meaning | null>(null);
+  const [hold, setHold] = useState(false);
   const [err, setErr] = useState('');
   const [recent, setRecent] = useState<string[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -114,7 +121,7 @@ function Lookup({ words, slugs }: { words: DictWord[]; slugs: Record<string, str
     const r = searchLocal(words, q);
     if (!terms) return r;
     const rank = (list: DictWord[]) => rankByContext(list, (w) => localFit(terms, w));
-    return { sound: rank(r.sound), meaning: rank(r.meaning) };
+    return { sound: rank(r.sound), meaning: rank(r.meaning), clean: r.clean };
   }, [words, q, terms]);
   const dictByAr = useMemo(() => {
     const m = new Map<string, DictWord>();
@@ -131,9 +138,11 @@ function Lookup({ words, slugs }: { words: DictWord[]; slugs: Record<string, str
     setAi({ status: 'loading' });
     const r = await fetch('/api/lookup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: text, ai: forceAi || undefined, anonId: anonId(), ctx: context || undefined }) }).catch(() => null);
     if (id !== reqId.current) return;
-    const j = (await r?.json().catch(() => null)) as (LookupResult & { source?: Source; match?: string; error?: string; needLogin?: boolean; ctxMiss?: boolean }) | null;
+    const j = (await r?.json().catch(() => null)) as (LookupResult & { source?: Source | 'meaning'; match?: string; error?: string; needLogin?: boolean; ctxMiss?: boolean; meaning?: Meaning | null }) | null;
     if (r?.status === 401 && j?.needLogin) { setAi({ status: 'login' }); return; }
     if (!r || !r.ok || !j) { setAi({ status: 'error', msg: j?.error || 'Bağlantı kurulamadı. İnternetini kontrol et.' }); return; }
+    if (j.meaning) setMeaning(j.meaning);
+    if (j.source === 'meaning') { setAi({ status: 'idle' }); return; }
     if (j.source === 'lexicon') { setLex({ data: { results: j.results || [], note: j.note }, near: j.match === 'near' }); setCtxMiss(!!j.ctxMiss); setAi({ status: 'idle' }); return; }
     setAi({ status: 'done', data: { results: j.results || [], note: j.note }, source: j.source || 'ai', near: false });
   }, []);
@@ -157,15 +166,20 @@ function Lookup({ words, slugs }: { words: DictWord[]; slugs: Record<string, str
     });
     // Derslerde okunuşuyla bulunduysa yapay zekâya otomatik gidilmez (ücretsiz ve kesin sonuç)
     setLex(null);
+    setMeaning(null);
+    setHold(false);
     // Bağlam verildiyse ders kelimelerinden bağlama uyan yoksa sözlüğe ve yapay zekâya da bakılır
     const t = contextTerms(c);
-    const sound = searchLocal(words, s).sound;
+    const { sound, clean } = searchLocal(words, s);
     const hit = t ? sound.find((w) => localFit(t, w) > 0) : sound[0];
     if (hit) {
-      reqId.current++;
+      const id = ++reqId.current;
       setAi({ status: 'idle' });
-      // Sayfada bulunan arama sunucuya gitmediği için yönetim panelindeki arama günlüğüne ayrıca bildirilir
-      fetch('/api/lookup/log', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({ q: s, ar: hit.ar, tr: hit.tr, anonId: anonId(), ctx: c || undefined }) }).catch(() => null);
+      setHold(!clean);
+      // Sayfada bulunan arama günlüğe bildirilir; cevapta, yazılan kelime Türkçeyse Arapçası gelir
+      fetch('/api/lookup/log', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({ q: s, ar: hit.ar, tr: hit.tr, anonId: anonId(), ctx: c || undefined }), signal: AbortSignal.timeout(4000) })
+        .then((r) => (r.ok ? r.json() : null)).catch(() => null)
+        .then((j: { meaning?: Meaning | null } | null) => { if (id !== reqId.current) return; if (j?.meaning) setMeaning(j.meaning); setHold(false); });
     } else void askAi(s, false, c);
   }, [words, askAi, metric, ctxInput]);
 
@@ -216,25 +230,41 @@ function Lookup({ words, slugs }: { words: DictWord[]; slugs: Record<string, str
   // Sonuçlar yalnızca arama değişince yeniden çizilir: kutuya yazarken her tuşta bütün kartlar çizilmez (telefonda yazma gecikmesi)
   const results = useMemo(() => {
   if (!q) return null;
+  if (hold) return <Searching text="Aranıyor" />;
   const markFit = (w: DictWord): Card => ({ ...w, root: '', slug: slugs[w.ar], fit: !!terms && localFit(terms, w) > 0 });
   const aiCards: Card[] = ai.status === 'done'
     ? ai.data.results.map((r) => ({ ...r, topics: dictByAr.get(arKey(r.ar))?.topics }))
     : [];
   const hasLocal = local.sound.length + local.meaning.length > 0;
-  const lexCards: Card[] = (lex?.data.results || []).map((r) => ({ ...r, topics: dictByAr.get(arKey(r.ar))?.topics }));
+  const lexAll: Card[] = (lex?.data.results || []).map((r) => ({ ...r, topics: dictByAr.get(arKey(r.ar))?.topics }));
+  // Yazılan kelime Türkçeyse Arapçası: okunuş birebir uymuyorsa en üstte, uyuyorsa (kum: "kalk") altta. Aynı kelime iki kez gösterilmez
+  const trTop = !local.sound.length || !local.clean;
+  const inTr = new Set(meaning?.rows.map((r) => r[1]));
+  const inSound = new Set(local.sound.map((w) => w.ar));
+  const trRows = meaning?.rows.filter((r) => trTop || !inSound.has(r[1])) ?? [];
+  const sounds = trTop ? local.sound.filter((w) => !inTr.has(w.ar)) : local.sound;
+  // Yazılan kelime Türkçede birebir varsa yalnızca andıranlar gösterilmez: su için şu, okul için kul (söyle)
+  const exactTr = !!meaning && !meaning.near;
+  const others = local.meaning.filter((w) => !inTr.has(w.ar) && (!exactTr || w.tr.split(/[,/;()]+|\s+/).some((t) => normTr(t) === normTr(q))));
+  const lexCards = trTop ? lexAll.filter((c) => !inTr.has(c.ar)) : lexAll;
   // Bağlama uyan ders kelimesi yoksa ders sonuçları, bağlama uyan sözlük ya da yapay zekâ sonucunun altına iner
   const localLast = !!terms && ![...local.sound, ...local.meaning].some((w) => localFit(terms, w) > 0)
     && (lexCards.some((c) => c.fit) || (ai.status === 'done' && aiCards.length > 0));
+  const trGroup = trRows.length > 0 && (
+    <Group title={meaning!.near ? 'Türkçe anlamı yakın olanlar' : `Türkçe “${q}” kelimesinin Arapçası`} sub={meaning!.near ? undefined : 'Türkçe anlamı bu olan kelimeler.'}>
+      {trRows.map(([tr, ar, tl, href]) => <ResultCard key={href} c={{ ...(lexAll.find((c) => c.ar === ar) ?? { ar, tl, tr, topics: dictByAr.get(arKey(ar))?.topics }), slug: href.slice('/kelime/'.length) }} />)}
+    </Group>
+  );
   const localGroups = (
     <>
-      {local.sound.length > 0 && (
-        <Group title="Derslerde geçiyor" sub="Bu kelimeler derslerimizde var; anlamları kesin.">
-          {local.sound.map((w) => <ResultCard key={w.ar + w.tr} c={markFit(w)} />)}
+      {sounds.length > 0 && (
+        <Group title="Derslerde geçiyor" sub={local.clean ? 'Okunuşu yazdığın gibi olan ders kelimeleri.' : 'Okunuşu yazdığını andıran ders kelimeleri.'}>
+          {sounds.map((w) => <ResultCard key={w.ar + w.tr} c={markFit(w)} />)}
         </Group>
       )}
-      {local.meaning.length > 0 && (
-        <Group title="Türkçe anlamı eşleşenler" sub={`"${q}" anlamına gelen ders kelimeleri.`}>
-          {local.meaning.map((w) => <ResultCard key={w.ar + w.tr} c={markFit(w)} />)}
+      {others.length > 0 && (
+        <Group title="Türkçe anlamı eşleşenler" sub={`Anlamında "${q}" geçen ders kelimeleri.`}>
+          {others.map((w) => <ResultCard key={w.ar + w.tr} c={markFit(w)} />)}
         </Group>
       )}
     </>
@@ -248,14 +278,16 @@ function Lookup({ words, slugs }: { words: DictWord[]; slugs: Record<string, str
               <button type="button" onClick={clearCtx} className="text-faint hover:text-ink text-xs font-semibold">Bağlamı kaldır</button>
             </div>
           )}
+          {trTop && trGroup}
           {!localLast && localGroups}
+          {!trTop && !localLast && trGroup}
 
-          {lex && (
+          {lex && lexCards.length > 0 && !(lex.near && exactTr) && (
             <Group title={lex.near ? 'Bunu mu demek istedin?' : 'Sözlüğümüzden'} sub={lex.near ? 'Yazdığına tam uyan kelime yok; aynı harflerle yazılan, harekeleri farklı kelimeler.' : 'Kontrol edilmiş sözlüğümüzde bulundu.'}>
               {lexCards.map((c) => <ResultCard key={c.ar + c.tr} c={{ ...c, slug: slugs[c.ar] }} />)}
             </Group>
           )}
-          {ai.status === 'idle' && (hasLocal || lex) && (
+          {ai.status === 'idle' && (hasLocal || lex || trRows.length > 0) && (
             <div className={`flex flex-wrap items-center gap-3 p-4 rounded-2xl border border-dashed ${ctxMiss ? 'border-acc' : 'border-line3'}`}>
               <span className="text-sm text-mute flex-1 min-w-[220px]">{ctxMiss
                 ? 'Bulunan sonuçlar verdiğin bağlamla eşleşmedi. Yapay zekâ, kelimeyi bu bağlama göre arayabilir.'
@@ -264,11 +296,7 @@ function Lookup({ words, slugs }: { words: DictWord[]; slugs: Record<string, str
             </div>
           )}
 
-          {ai.status === 'loading' && (
-            <div className="p-6 rounded-2xl bg-s1 border border-line flex items-center gap-3 text-mute" role="status">
-              <span className="w-4 h-4 rounded-full border-2 border-acc border-t-transparent animate-spin" aria-hidden="true" /> Aranıyor, birkaç saniye sürebilir
-            </div>
-          )}
+          {ai.status === 'loading' && <Searching text="Aranıyor, birkaç saniye sürebilir" />}
           {ai.status === 'login' && <AiLoginCard />}
           {ai.status === 'error' && <p role="alert" className="m-0 px-4 py-3 rounded-xl bg-badbg border border-badln text-bad">{ai.msg}</p>}
           {ai.status === 'done' && (
@@ -280,9 +308,10 @@ function Lookup({ words, slugs }: { words: DictWord[]; slugs: Record<string, str
             </Group>
           )}
           {localLast && localGroups}
+          {!trTop && localLast && trGroup}
         </div>
   );
-  }, [q, ctx, ctxMiss, terms, local, lex, ai, slugs, dictByAr, askAi, clearCtx]);
+  }, [q, ctx, ctxMiss, terms, local, lex, ai, meaning, hold, slugs, dictByAr, askAi, clearCtx]);
 
   return (
     <div className="max-w-[900px] mx-auto px-4 sm:px-6 pt-10 pb-20 flex flex-col gap-7">
@@ -324,6 +353,14 @@ function Lookup({ words, slugs }: { words: DictWord[]; slugs: Record<string, str
       </form>
 
       {results}
+    </div>
+  );
+}
+
+function Searching({ text }: { text: string }) {
+  return (
+    <div className="p-6 rounded-2xl bg-s1 border border-line flex items-center gap-3 text-mute" role="status">
+      <span className="w-4 h-4 rounded-full border-2 border-acc border-t-transparent animate-spin" aria-hidden="true" /> {text}
     </div>
   );
 }

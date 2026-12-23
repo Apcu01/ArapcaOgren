@@ -101,3 +101,23 @@ test.describe('mobil', () => {
     await expect(page.locator('#mobil-menu')).toHaveCount(0);
   });
 });
+
+test('telefonda "Listeye ekle" penceresi ekranın içinde açılır, girişten sonra aynı kelimeye dönülür', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  for (const url of ['/kelime/kitab', '/sozluk']) {
+    await page.goto(url);
+    await page.locator('main button[title="Listeye ekle"]').first().click();
+    const link = page.getByRole('link', { name: 'Giriş yap', exact: true }).last();
+    await expect(link).toHaveAttribute('href', '/giris?next=' + encodeURIComponent(url));
+    const box = (await link.boundingBox())!;
+    expect(box.x).toBeGreaterThan(0);
+    expect(box.x + box.width).toBeLessThan(360);
+  }
+});
+
+test('Türkçe cümledeki kök harfleri tek parça ve sağdan sola yazılır', async ({ page }) => {
+  await page.goto('/konu/renkler');
+  const root = page.locator('.ar[data-v="ح-م-ر"]').first();
+  await expect(root).toHaveAttribute('dir', 'rtl');
+  await expect(root).toHaveText('ح-م-ر');
+});

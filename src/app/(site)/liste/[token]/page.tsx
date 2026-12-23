@@ -46,14 +46,16 @@ export default async function SharedListPage({ params }: Params) {
         <h2 className="m-0 text-[22px] font-bold">Kelimeler ({l.count})</h2>
         <div className="flex flex-col gap-2">
           {l.items.map((it, i) => (
-            <div key={i} className="flex items-center gap-3 sm:gap-5 px-4 sm:px-5 py-3 rounded-2xl bg-s4 border border-line3">
-              <div className="flex-1 min-w-0 flex flex-col">
-                <span className="text-[16px] font-semibold text-ink wrap-break-word">{it.tr}</span>
-                {it.note && <span className="text-xs text-faint">{it.note}</span>}
-              </div>
-              <div className="flex flex-col items-end">
-                <Ar t={it.ar} className="text-[24px] text-ink leading-[1.5]" />
-                {it.tl && <span className="tl text-xs text-mute">{it.tl}</span>}
+            <div key={i} className="flex items-center gap-2.5 sm:gap-5 pl-3.5 pr-2.5 sm:px-5 py-3 rounded-2xl bg-s4 border border-line3">
+              <div className="flex-1 min-w-0 flex flex-wrap items-center justify-between gap-x-3 sm:gap-x-5 gap-y-1">
+                <div className="flex-[1_1_130px] min-w-0 flex flex-col">
+                  <span className="text-[15px] sm:text-[16px] font-semibold text-ink wrap-break-word">{it.tr}</span>
+                  {it.note && <span className="text-xs text-faint">{it.note}</span>}
+                </div>
+                <div className="ml-auto max-w-full flex flex-col items-end text-right">
+                  <Ar t={it.ar} className="text-[22px] sm:text-[24px] text-ink leading-[1.5]" />
+                  {it.tl && <span className="tl text-xs text-mute">{it.tl}</span>}
+                </div>
               </div>
               <SayBtn text={it.ar} />
             </div>

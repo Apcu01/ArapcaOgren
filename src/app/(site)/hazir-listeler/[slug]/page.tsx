@@ -48,7 +48,7 @@ export default async function ReadyListPage({ params }: Params) {
         <section className="flex flex-col gap-3">
           <h2 className="m-0 text-[20px] font-bold">Aynı gruptaki diğer listeler</h2>
           <div className="flex flex-wrap gap-2">
-            {others.map((o) => <Link key={o.slug} href={`/hazir-listeler/${o.slug}`} className="px-4 h-10 rounded-full bg-s2 border border-line3 text-soft font-semibold inline-flex items-center hover:text-ink hover:border-lineh">{o.title}</Link>)}
+            {others.map((o) => <Link key={o.slug} href={`/hazir-listeler/${o.slug}`} className="px-4 min-h-10 py-1.5 rounded-[20px] bg-s2 border border-line3 text-soft font-semibold inline-flex items-center hover:text-ink hover:border-lineh">{o.title}</Link>)}
           </div>
         </section>
       )}

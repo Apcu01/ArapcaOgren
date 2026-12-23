@@ -1,5 +1,6 @@
 import 'server-only';
 import crypto from 'node:crypto';
+import { promisify } from 'node:util';
 import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import { cookies } from 'next/headers';
 import { db, schema } from '@/db';
@@ -23,6 +24,8 @@ async function storedHash() {
   return r?.v ?? null;
 }
 
+// Ayrı iş parçacığında: denemeler sırasında sitenin geri kalanı beklemez
+const scrypt = promisify<string, string, number, Buffer>(crypto.scrypt);
 const cookieToken = (stored: string) => crypto.createHash('sha256').update(stored + '|kitap').digest('base64url');
 
 /** Kod doğruysa çerez değerini döndürür */
@@ -31,7 +34,7 @@ export async function checkCode(code: string) {
   if (!stored) return null;
   const [, salt, hex] = stored.split('$');
   const want = Buffer.from(hex, 'hex');
-  const got = crypto.scryptSync(normCode(code), salt, want.length);
+  const got = await scrypt(normCode(code), salt, want.length);
   return crypto.timingSafeEqual(want, got) ? cookieToken(stored) : null;
 }
 

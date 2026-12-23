@@ -60,7 +60,11 @@ export const normTr = (s: unknown) =>
 export const searchKey = (s: unknown) =>
   normTr(s).replace(/ı/g, 'i').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/[^a-z0-9]/g, '');
 const LATIN = /[A-Za-zÇĞİÖŞÜçğıöşüâîû]/;
-const AR_RUN = /[؀-ۿ][؀-ۿ\s]*[؀-ۿ؟]|[؀-ۿ]/g;
+/* Metindeki Arapça parçalar ayrı sarılır. Kök yazımındaki tire (ك-ت-ب) parçanın içindedir: dışarıda kalırsa her harf ayrı
+   sarılır ve kök soldan sağa, yani ters dizilir. AR_PART Türkçe cümlenin içindeki parçadır: harfle başlar, harfle ya da ؟ ile
+   biter; baştaki ve sondaki virgül Türkçe cümleye aittir. */
+const AR_RUN = /[\u0600-\u06FF](?:[\u0600-\u06FF\s]|[-–](?=[\u0621-\u06D3]))*[\u0600-\u06FF]|[\u0600-\u06FF]/g;
+const AR_PART = /[\u0621-\u06D3](?:[\u0600-\u06FF\s]|[-–](?=[\u0621-\u06D3]))*[\u0621-\u06FF\u061F]|[\u0621-\u06D3\u061F]/g;
 
 export function shuffle<T>(a: T[]): T[] {
   const r = a.slice();
@@ -76,20 +80,32 @@ export function makeText(harakat: boolean) {
   const showAr = (s: string) => (harakat ? s : strip(s));
   const ar = (text: string, cls = '') =>
     `<span class="ar ${cls}" lang="ar" dir="rtl" data-v="${esc(text)}">${esc(showAr(text))}</span>`;
+  const run = (s: string, cls: string) => ar(s, /[-–]/.test(s) ? `${cls} whitespace-nowrap` : cls);
+  /* Türkçe metinde virgülle ayrılmış kısa parçalar (لَمْ، لَا) cümle değil listedir: her biri ayrı sarılır ki Türkçe cümlenin
+     yönünde dizilsin ve ardından gelen açıklama doğru kelimenin yanında kalsın. Uzun parçalar cümledir, bölünmez. */
+  const wrap = (s: string, cls: string, mixed: boolean) =>
+    !mixed ? s.replace(AR_RUN, (m) => run(m, cls)) : s.replace(AR_PART, (m) => {
+      const parts = m.split(/(\s*[،؛]\s*)/);
+      if (parts.some((p, i) => i % 2 === 0 && p.split(/\s+/).length > 2)) return run(m, cls);
+      return parts.map((p, i) => (i % 2 ? p : run(p, cls))).join('');
+    });
   // {{...}} işaretli ve işaretsiz Arapçayı sarar (içerik güvenilir ders verisidir, HTML içerebilir)
-  const rich = (html: string | undefined | null, cls = '') =>
-    String(html || '')
+  const rich = (html: string | undefined | null, cls = '') => {
+    const v = String(html || '');
+    const mixed = LATIN.test(v.replace(/<[^>]*>|&[#\w]+;/g, ' '));
+    return v
       .split(/(\{\{.+?\}\})/)
       .map((part) => {
         const m = part.match(/^\{\{(.+)\}\}$/);
-        return m ? ar(m[1], cls) : part.replace(AR_RUN, (r) => ar(r, cls));
+        return m ? ar(m[1], cls) : wrap(part, cls, mixed);
       })
       .join('');
+  };
   const text = (s: unknown, cls = '') => {
     const v = String(s ?? '');
     if (v.includes('{{')) return rich(v, cls);
     if (!isAr(v)) return esc(v);
-    return esc(v).replace(AR_RUN, (m) => ar(m, cls));
+    return wrap(esc(v), cls, LATIN.test(v));
   };
   const auto = (s: unknown, cls = '') => {
     const v = String(s ?? '');

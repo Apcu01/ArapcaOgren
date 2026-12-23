@@ -20,13 +20,24 @@ async function myLists(force = false) {
   return cache.lists;
 }
 
-export default function AddToList({ word, className = '', compact = false }: { word: Word; className?: string; compact?: boolean }) {
+/** Pencerenin genişliği (px) ve ekran kenarına en az uzaklığı */
+const W = 270, EDGE = 12;
+
+/** big: kelime sayfasındaki ana düğme; compact: yalnızca + simgesi */
+export default function AddToList({ word, className = '', compact = false, big = false }: { word: Word; className?: string; compact?: boolean; big?: boolean }) {
   const { user, toast } = useApp();
   const [open, setOpen] = useState(false);
   const [lists, setLists] = useState<ListSummary[] | null>(null);
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
   const box = useRef<HTMLSpanElement>(null);
+  const [left, setLeft] = useState(0);
+  // Pencere düğmenin sağına hizalanır, ekranın dışında kalacaksa içeri kaydırılır (telefonda düğme çoğu sayfada solda)
+  function toggle() {
+    const r = box.current?.getBoundingClientRect();
+    if (r) setLeft(Math.max(EDGE, Math.min(r.right - W, document.documentElement.clientWidth - W - EDGE)) - r.left);
+    setOpen(!open);
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -61,18 +72,18 @@ export default function AddToList({ word, className = '', compact = false }: { w
 
   return (
     <span ref={box} className={`relative inline-flex ${className}`}>
-      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={compact ? `${word.tr}: listeye ekle` : undefined} title="Listeye ekle"
+      <button type="button" onClick={toggle} aria-expanded={open} aria-label={compact ? `${word.tr}: listeye ekle` : undefined} title="Listeye ekle"
         className={compact
           ? 'w-9 h-9 rounded-full text-faint hover:text-ink hover:bg-s5 flex items-center justify-center'
-          : 'px-2.5 py-1 rounded-full bg-s2 border border-line3 text-soft text-xs font-semibold hover:text-ink hover:border-lineh inline-flex items-center gap-1.5'}>
-        <Raw html={I.plus(compact ? 17 : 13)} />{!compact && ' Listeye ekle'}
+          : `${big ? 'h-11 px-4 text-sm gap-2' : 'px-2.5 py-1 text-xs gap-1.5'} rounded-full bg-s2 border border-line3 text-soft font-semibold hover:text-ink hover:border-lineh inline-flex items-center`}>
+        <Raw html={I.plus(compact || big ? 17 : 13)} />{!compact && ' Listeye ekle'}
       </button>
       {open && (
-        <span className="absolute z-40 right-0 top-full mt-2 w-[270px] p-2 rounded-2xl bg-s4 border border-line3 shadow-2xl flex flex-col gap-1 text-left">
+        <span style={{ left, width: W }} className="absolute z-40 top-full mt-2 p-2 rounded-2xl bg-s4 border border-line3 shadow-2xl flex flex-col gap-1 text-left">
           {!user ? (
             <span className="p-3 flex flex-col gap-2 text-sm text-mute">
               Kelimeyi kendi listene eklemek için giriş yap.
-              <Link href="/giris" className="self-start h-9 px-4 rounded-lg bg-acc text-onacc font-bold inline-flex items-center hover:text-onacc">Giriş yap</Link>
+              <Link href={'/giris?next=' + encodeURIComponent(location.pathname + location.search)} className="self-start h-9 px-4 rounded-lg bg-acc text-onacc font-bold inline-flex items-center hover:text-onacc">Giriş yap</Link>
             </span>
           ) : (
             <>

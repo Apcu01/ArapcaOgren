@@ -91,7 +91,7 @@ export default function PlacementTest() {
         )}
         <div className="flex flex-wrap gap-3">
           <button type="button" onClick={begin} className="h-[50px] px-6 rounded-xl bg-acc text-onacc font-bold inline-flex items-center gap-2">Teste başla <Raw html={I.arrow()} /></button>
-          <Link href="/alfabe" className="h-[50px] px-6 rounded-xl border border-line2 bg-s2 text-soft font-semibold inline-flex items-center hover:text-ink">Arapça harfleri henüz okuyamıyorum</Link>
+          <Link href="/alfabe" className="min-h-[50px] px-6 py-2.5 rounded-xl border border-line2 bg-s2 text-soft font-semibold inline-flex items-center hover:text-ink">Arapça harfleri henüz okuyamıyorum</Link>
         </div>
       </div>
     );

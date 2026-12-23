@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { and, eq, ne, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { db, schema } from '@/db';
@@ -5,6 +6,7 @@ import { adminOrFail } from '@/lib/admin';
 import { fail, ok, parse } from '@/lib/api';
 import { resetProgress } from '@/lib/progress';
 import { clearSessionCache } from '@/lib/auth';
+import { hashPassword } from '@/lib/password';
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -13,7 +15,10 @@ async function otherAdmins(id: number) {
   return Number(r.n);
 }
 
-const Patch = z.object({ role: z.enum(['user', 'admin']).optional(), resetProgress: z.boolean().optional() });
+const Patch = z.object({ role: z.enum(['user', 'admin']).optional(), resetProgress: z.boolean().optional(), tempPassword: z.boolean().optional() });
+
+/** Okunurken karışmayan harf ve rakamlar (l, 1, 0, o yok); 12 karakter */
+const tempPassword = () => Array.from({ length: 12 }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[crypto.randomInt(32)]).join('');
 
 export async function PATCH(req: Request, { params }: Ctx) {
   const a = await adminOrFail();
@@ -29,6 +34,15 @@ export async function PATCH(req: Request, { params }: Ctx) {
     clearSessionCache();
   }
   if (p.data.resetProgress) await resetProgress(id);
+  // Şifresini unutan üye: yeni şifre yalnızca bu cevapta görünür, üyenin açık oturumları kapanır
+  if (p.data.tempPassword) {
+    if (id === a.user.id) return fail('Kendi şifreni Hesabım sayfasından değiştirebilirsin.');
+    const password = tempPassword();
+    await db.update(schema.users).set({ passwordHash: await hashPassword(password) }).where(eq(schema.users.id, id));
+    await db.delete(schema.sessions).where(eq(schema.sessions.userId, id));
+    clearSessionCache();
+    return ok({ ok: true, password });
+  }
   return ok();
 }
 

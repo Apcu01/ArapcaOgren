@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clientIp, isCloudflare } from '@/lib/client-ip';
+import { clientIp, isCloudflare, limitKey } from '@/lib/client-ip';
 
 const req = (h: Record<string, string>) => new Request('https://arapcaogren.com/api/x', { headers: h });
 
@@ -23,6 +23,24 @@ describe('clientIp', () => {
     expect(clientIp(req({ 'x-forwarded-for': '::ffff:85.10.20.30' }))).toBe('85.10.20.30');
     expect(clientIp(req({ 'x-real-ip': '85.10.20.30' }))).toBe('85.10.20.30');
     expect(clientIp(req({}))).toBe('yerel');
+  });
+});
+
+describe('limitKey', () => {
+  const key = (ip: string) => limitKey(req({ 'x-forwarded-for': '104.23.172.5', 'cf-connecting-ip': ip }));
+  it("IPv4'te adresin kendisi", () => {
+    expect(key('88.230.1.2')).toBe('88.230.1.2');
+    expect(limitKey(req({}))).toBe('yerel');
+  });
+  it("IPv6'da aynı evin ya da telefonun bütün adresleri tek anahtar", () => {
+    const same = ['2a02:ff0:12:34::1', '2a02:ff0:12:34:abcd:1:2:3', '2A02:0FF0:0012:0034::ffff', '2a02:ff0:12:34:0:0:0:9'];
+    expect(new Set(same.map(key))).toEqual(new Set(['2a02:ff0:12:34::/64']));
+    expect(key('2a02:ff0:12:35::1')).not.toBe(key(same[0]));
+  });
+  it('kısaltılmış yazımları doğru açar', () => {
+    expect(key('2001:db8::1')).toBe('2001:db8:0:0::/64');
+    expect(key('2001:db8:0:0:1::')).toBe('2001:db8:0:0::/64');
+    expect(key('::1')).toBe('0:0:0:0::/64');
   });
 });
 
