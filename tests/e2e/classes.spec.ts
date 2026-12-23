@@ -129,7 +129,7 @@ test.describe.serial('sınıflar, okuma ve lig', () => {
     // Sayfada hesapsız gibi çalışılan kelime kopyaya taşındı
     await expect(page.getByRole('button', { name: /Öğrenmeye devam edilenler/ })).toContainText('1');
     await page.goto(classUrl);
-    await expect(listTask.getByText('Başlanmadı')).toHaveCount(0);
+    await expect(listTask.getByText('%0', { exact: true })).toBeVisible();
 
     // Genel lig: kendi sırası görünür
     await page.goto('/lig');
@@ -144,6 +144,8 @@ test.describe.serial('sınıflar, okuma ve lig', () => {
     const ctx = await browser.newContext({ storageState: users.teacher.state });
     const page = await ctx.newPage();
     page.on('dialog', (d) => d.accept());
+    await page.goto('/siniflar');
+    await expect(page.getByRole('link', { name: /E2E Sınıf/ })).toContainText(/1 öğrenci.*3 ödev/);
     await page.goto(classUrl);
     const task = page.locator('article', { hasText: 'Ailem' });
     await expect(task.getByText(/Tamamlayan:\s*1\s*\/\s*1/)).toBeVisible();

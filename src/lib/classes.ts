@@ -31,8 +31,9 @@ async function freeCode() {
 }
 
 export async function myClasses(userId: number): Promise<ClassSummary[]> {
-  const memberCount = sql<number>`(SELECT COUNT(*) FROM class_members cm WHERE cm.class_id = ${C.id})`;
-  const taskCount = sql<number>`(SELECT COUNT(*) FROM class_tasks ct WHERE ct.class_id = ${C.id})`;
+  // Dış tablonun adı elle yazılır: ${C.id} tek tablolu sorguda yalnızca `id` olur ve alt sorgunun kendi id sütununa bağlanır (sayı hep yanlış çıkıyordu)
+  const memberCount = sql<number>`(SELECT COUNT(*) FROM class_members cm WHERE cm.class_id = classes.id)`;
+  const taskCount = sql<number>`(SELECT COUNT(*) FROM class_tasks ct WHERE ct.class_id = classes.id)`;
   const [owned, joined] = await Promise.all([
     db.select({ id: C.id, name: C.name, code: C.code, members: memberCount, tasks: taskCount }).from(C).where(eq(C.ownerId, userId)).orderBy(desc(C.createdAt)),
     db.select({ id: C.id, name: C.name, owner: schema.users.name, members: memberCount, tasks: taskCount })
@@ -95,11 +96,12 @@ async function statuses(tasks: (typeof T.$inferSelect)[], users: number[], owner
     topicIds.length ? db.select().from(TP).where(and(inArray(TP.userId, users), inArray(TP.topicId, topicIds))) : Promise.resolve([]),
     topicIds.length ? db.select().from(AP).where(and(inArray(AP.userId, users), inArray(AP.topicId, topicIds))) : Promise.resolve([]),
     slugs.length ? db.select().from(AP).where(and(inArray(AP.userId, users), eq(AP.topicId, READING_TOPIC), inArray(AP.actKey, slugs))) : Promise.resolve([]),
+    // word_lists.id elle yazılır, nedeni myClasses'ta
     listIds.length ? db.select({
       id: L.id, userId: L.userId, source: L.sourceListId,
-      total: sql<number>`(SELECT COUNT(*) FROM word_list_items i WHERE i.list_id = ${L.id})`,
-      learned: sql<number>`(SELECT COUNT(*) FROM word_list_items i WHERE i.list_id = ${L.id} AND i.streak >= 2)`,
-      tried: sql<number>`(SELECT COUNT(*) FROM word_list_items i WHERE i.list_id = ${L.id} AND i.correct + i.wrong > 0)`
+      total: sql<number>`(SELECT COUNT(*) FROM word_list_items i WHERE i.list_id = word_lists.id)`,
+      learned: sql<number>`(SELECT COUNT(*) FROM word_list_items i WHERE i.list_id = word_lists.id AND i.streak >= 2)`,
+      tried: sql<number>`(SELECT COUNT(*) FROM word_list_items i WHERE i.list_id = word_lists.id AND i.correct + i.wrong > 0)`
     }).from(L).where(and(inArray(L.userId, users), inArray(L.sourceListId, listIds))) : Promise.resolve([]),
     listIds.length ? db.select({ id: L.id, token: L.shareToken }).from(L).where(and(eq(L.userId, ownerId), inArray(L.id, listIds))) : Promise.resolve([])
   ]);
