@@ -23,7 +23,8 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: '/arapca-yazilisi', label: 'Arapça yazılışı', desc: 'Kelimeler ve isimler Arapça nasıl yazılır' },
       { href: '/arapca-yazilisi/dini-ifadeler', label: 'Dinî ifadeler', desc: 'Maşallah, hayırlı cumalar: yazılışı ve cevabı' },
       { href: '/fiil-cekimi', label: 'Fiil çekimi', desc: 'Mazi, muzari ve emir çekim tabloları' },
-      { href: '/fiil-cekimi/emsile', label: 'Emsile', desc: '24 siga tablosu, istediğin fiille' }
+      { href: '/fiil-cekimi/emsile', label: 'Emsile', desc: '24 siga tablosu, istediğin fiille' },
+      { href: '/video', label: 'Videolardaki kelimeler', desc: 'Instagram ve TikTok videolarında geçenler' }
     ]
   },
   {

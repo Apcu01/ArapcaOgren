@@ -2,6 +2,7 @@ import 'server-only';
 import { desc, sql } from 'drizzle-orm';
 import { db, schema } from '@/db';
 import { ALPHABET_TOPIC } from './alphabet';
+import { LEVEL_TOPIC } from './levels';
 import { actsOf, TYPE } from './text';
 import type { ActType } from './types';
 
@@ -57,12 +58,12 @@ export async function getStats() {
       FROM events e
       LEFT JOIN topics t ON t.id = e.topic_id
       LEFT JOIN activities a ON a.id = (CASE WHEN e.act_key REGEXP '^[0-9]+$' THEN CAST(e.act_key AS UNSIGNED) END)
-      WHERE e.type = 'activity'
+      WHERE e.type = 'activity' AND e.topic_id <> ${LEVEL_TOPIC}
       GROUP BY e.topic_id, e.act_key, t.name, a.title, a.type
       HAVING n >= 3 ORDER BY avg ASC LIMIT 8`),
     q(sql`SELECT COALESCE(a.type, 'alfabe') type, COUNT(*) n
       FROM events e LEFT JOIN activities a ON a.id = (CASE WHEN e.act_key REGEXP '^[0-9]+$' THEN CAST(e.act_key AS UNSIGNED) END)
-      WHERE e.type = 'activity' GROUP BY COALESCE(a.type, 'alfabe') ORDER BY n DESC`),
+      WHERE e.type = 'activity' AND e.topic_id <> ${LEVEL_TOPIC} GROUP BY COALESCE(a.type, 'alfabe') ORDER BY n DESC`),
     q(sql`SELECT path, COUNT(*) n FROM events WHERE type = 'view' AND created_at >= NOW() - INTERVAL 30 DAY
       GROUP BY path ORDER BY n DESC LIMIT 8`),
     db.select({ id: schema.users.id, name: schema.users.name, email: schema.users.email, createdAt: schema.users.createdAt })
@@ -91,7 +92,7 @@ export async function getStats() {
     totals: Object.fromEntries(Object.entries(totals).map(([k, v]) => [k, num(v)])) as Record<string, number>,
     ev: Object.fromEntries(Object.entries(ev).map(([k, v]) => [k, num(v)])) as Record<string, number>,
     days,
-    topTopics: topTopics.map((r) => ({ topicId: String(r.topicId), name: (r.name as string) || (r.topicId === 'alfabe' ? 'Alfabe' : String(r.topicId)), n: num(r.n), avg: num(r.avg), people: num(r.people) })),
+    topTopics: topTopics.map((r) => ({ topicId: String(r.topicId), name: (r.name as string) || (r.topicId === 'alfabe' ? 'Alfabe' : r.topicId === LEVEL_TOPIC ? 'Seviye testi' : String(r.topicId)), n: num(r.n), avg: num(r.avg), people: num(r.people) })),
     hardest: hardest.map((r) => ({
       topicName: (r.topicName as string) || (r.topicId === 'alfabe' ? 'Alfabe' : String(r.topicId)),
       title: actTitle(r.topicId, r.actKey, r.title),

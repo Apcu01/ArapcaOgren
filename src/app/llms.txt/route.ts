@@ -60,6 +60,7 @@ export async function GET() {
   L.push(`- [Öğretmenler için](${base}/ogretmenler): ünite kâğıtları, canlı yarışma, sınıf ve ödev takibi`);
   L.push(`- [Kelime bul](${base}/kelime-bul): duyduğun kelimeyi Latin harfleriyle yazarak bul`);
   L.push(`- [Türkçedeki Arapça kelimeler](${base}/turkcedeki-arapca): Türkçeye Arapçadan geçen kelimeler ve anlam farkları`);
+  L.push(`- [Videolardaki kelimeler](${base}/video): sosyal medya videolarında geçen Arapça kelimeler, sesli`);
   L.push(`- [Zıt ve eş anlamlılar](${base}/zit-es-anlamlilar)`);
   L.push(`- [Yazı atölyesi: Arapça yazım denetimi](${base}/yazma)`);
   L.push(`- [Alıştırmalar ve kelime oyunları](${base}/alistir): üyelik istemeyen kartlar, testler ve oyunlar`);

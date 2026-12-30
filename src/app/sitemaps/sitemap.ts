@@ -40,6 +40,7 @@ async function section(id: SitemapSection, base: string): Promise<MetadataRoute.
         { url: `${base}/zit-es-anlamlilar`, changeFrequency: 'monthly', priority: 0.6 },
         { url: `${base}/yazma`, changeFrequency: 'monthly', priority: 0.6 },
         { url: `${base}/turkcedeki-arapca`, changeFrequency: 'monthly', priority: 0.7 },
+        { url: `${base}/video`, changeFrequency: 'weekly', priority: 0.5 },
         { url: `${base}/sozluk`, lastModified: page > last ? page : last, changeFrequency: 'weekly', priority: 0.6 },
         { url: `${base}/yenilikler`, changeFrequency: 'weekly', priority: 0.3 },
         { url: `${base}/hakkinda`, changeFrequency: 'monthly', priority: 0.4 },

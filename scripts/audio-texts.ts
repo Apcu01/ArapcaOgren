@@ -6,6 +6,7 @@ import { endlessTexts } from '../src/lib/endless';
 import { bareWord, sentenceAr, type Sentence } from '../src/lib/readings';
 import { audioKey, isAr } from '../src/lib/text';
 import type { Item, LookupResult, Section, Word } from '../src/lib/types';
+import { videoTexts } from '../src/lib/video-words';
 
 /** alts: aynı harekesiz anahtara düşen öbür yazımlar (harekesi farklı kelimeleri bulmak için) */
 export type AudioText = { key: string; text: string; group: string; alts: string[] };
@@ -43,6 +44,7 @@ export async function collectTexts(conn: mysql.Connection): Promise<AudioText[]>
   }
   for (let h = 1; h <= 12; h++) for (let m = 0; m < 60; m += 5) add('Saat pratiği', 'السَّاعَةُ ' + timeAr(h, m));
   for (const s of endlessTexts()) add('Sınırsız pratik', s);
+  for (const s of videoTexts()) add('Videolardaki kelimeler', s);
   // Okuma metinleri: cümleler (baştan sona dinleme) ve kelimeye dokununca okunan tek kelimeler
   const [readings] = await conn.query<mysql.RowDataPacket[]>('SELECT ar, sentences FROM readings ORDER BY position');
   for (const r of readings) {

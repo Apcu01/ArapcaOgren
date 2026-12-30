@@ -2,11 +2,13 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { LEVELS, LEVEL_INFO, type Level } from '@/lib/levels';
+import { LEVEL_TOPIC, LEVELS, LEVEL_INFO, type Level } from '@/lib/levels';
+import { useApp } from './AppProvider';
 import { I, Raw } from './icons';
 
 /* Seviye testi: her seviyeden beşer soru. Bir seviyenin en az dördü doğruysa o seviye geçilmiş sayılır;
-   önerilen seviye geçilemeyen ilk seviyedir. Harfleri okuyamayan alfabeden başlar. Sonuç yalnızca bu tarayıcıda saklanır. */
+   önerilen seviye geçilemeyen ilk seviyedir. Harfleri okuyamayan alfabeden başlar. Sonuç yalnızca bu tarayıcıda saklanır; istatistik için
+   testin başlatıldığı sayılır, bitince önerilen seviye ve doğru sayısı alıştırma kaydı olarak gider (yönetim panelindeki "Seviye testi"). */
 
 type Q = { level: Level; q: string; ar?: string; options: string[]; a: string };
 
@@ -46,6 +48,7 @@ function shuffle<T>(a: T[]) {
 }
 
 export default function PlacementTest() {
+  const { track, metric } = useApp();
   const [phase, setPhase] = useState<'start' | 'test' | 'done'>('start');
   const [i, setI] = useState(0);
   const [answers, setAnswers] = useState<string[]>([]);
@@ -58,7 +61,7 @@ export default function PlacementTest() {
     try { const r = JSON.parse(localStorage.getItem(KEY) || 'null'); if (r?.level) setPrev(r); } catch { /* yok */ }
   }, []);
 
-  const begin = () => { setOpts(QUESTIONS.map((q) => shuffle(q.options))); setAnswers([]); setI(0); setPhase('test'); };
+  const begin = () => { setOpts(QUESTIONS.map((q) => shuffle(q.options))); setAnswers([]); setI(0); setPhase('test'); metric('level_start'); };
 
   const finish = (all: string[]) => {
     const scores: Record<string, number> = {};
@@ -68,6 +71,7 @@ export default function PlacementTest() {
     try { localStorage.setItem(KEY, JSON.stringify(r)); } catch { /* yok */ }
     setResult(r);
     setPhase('done');
+    track('activity', { topicId: LEVEL_TOPIC, actKey: level, score: QUESTIONS.filter((q, k) => all[k] === q.a).length / QUESTIONS.length });
   };
 
   const choose = (o: string) => {

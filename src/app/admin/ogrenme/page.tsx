@@ -55,6 +55,15 @@ export default async function AdminLearningPage() {
         )}
       </Card>
 
+      <Card title="Seviye testi" right={<Link href="/seviye-testi" className="text-sm font-semibold">Testi aç</Link>}>
+        <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
+          <Stat label="Sayfayı açan" value={s.level.opened} sub="kişi, son 30 gün" />
+          <Stat label="Testi başlatan" value={s.level.started} sub="başlatma" />
+          <Stat label="Bitiren" value={s.level.done} sub={s.level.started ? `başlatmaların ${pct(Math.min(1, s.level.done / s.level.started))} kadarı` : 'bitirme'} />
+          <Stat label="Önerilen seviye" value={s.level.done ? s.level.results.reduce((a, b) => (b.n > a.n ? b : a)).level : '-'} sub={s.level.results.map((r) => `${r.level} ${r.n}`).join(' · ')} />
+        </div>
+      </Card>
+
       <Card title="Dikte ve hareke koyma">
         <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
           <Stat label="Dikte (ders sayfası)" value={prac(DICTATE_KEY).n} sub={`${prac(DICTATE_KEY).people} kişi · ortalama ${pct(prac(DICTATE_KEY).n ? prac(DICTATE_KEY).avg : null)}`} />

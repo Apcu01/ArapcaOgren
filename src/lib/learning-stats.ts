@@ -2,6 +2,7 @@ import 'server-only';
 import { sql } from 'drizzle-orm';
 import { db } from '@/db';
 import { addDays, trDay, weekStart } from './league';
+import { LEVEL_TOPIC, LEVELS } from './levels';
 import { getReadings } from './reading-store';
 import { READING_TOPIC } from './readings';
 import { DICTATE_KEY, HARAKAT_KEY } from './text';
@@ -17,7 +18,7 @@ async function q<T = Row>(query: ReturnType<typeof sql>): Promise<T[]> {
 export async function learningStats() {
   const week = weekStart(trDay());
   const lastWeek = addDays(week, -7);
-  const [readings, views, results, attempts, qstats, wordErr, practice, [cls], topClasses, [lg], [lgLast], topLeague, [push], pushKinds, pushSends] = await Promise.all([
+  const [readings, views, results, attempts, qstats, wordErr, practice, [cls], topClasses, [lg], [lgLast], topLeague, [push], pushKinds, pushSends, [lvOpen], [lvStart], lvDone] = await Promise.all([
     getReadings({ all: true }),
     q(sql`SELECT path, COUNT(*) n, COUNT(DISTINCT COALESCE(CONCAT('u', user_id), anon_id)) people FROM events WHERE type = 'view' AND path LIKE '/okuma/%' GROUP BY path`),
     // Üyelerin sonuçları (en iyi skor)
@@ -45,7 +46,11 @@ export async function learningStats() {
     q(sql`SELECT u.id, u.name, u.league_hidden hidden, SUM(x.xp) xp FROM xp_log x JOIN users u ON u.id = x.user_id WHERE x.day >= ${week} GROUP BY u.id, u.name, u.league_hidden ORDER BY xp DESC LIMIT 10`),
     q(sql`SELECT COUNT(*) subs, COUNT(DISTINCT user_id) users FROM push_subscriptions`),
     q(sql`SELECT k.kind, COUNT(*) n FROM push_subscriptions s, JSON_TABLE(s.kinds, '$[*]' COLUMNS (kind VARCHAR(16) PATH '$')) k GROUP BY k.kind`),
-    q(sql`SELECT kind, COUNT(*) n FROM push_sends WHERE created_at >= NOW() - INTERVAL 7 DAY GROUP BY kind`)
+    q(sql`SELECT kind, COUNT(*) n FROM push_sends WHERE created_at >= NOW() - INTERVAL 7 DAY GROUP BY kind`),
+    // Seviye testi, son 30 gün: sayfayı açan, başlatan ve bitiren (misafirler dahil)
+    q(sql`SELECT COUNT(DISTINCT COALESCE(CONCAT('u', user_id), anon_id)) people FROM events WHERE type = 'view' AND path = '/seviye-testi' AND created_at >= NOW() - INTERVAL 30 DAY`),
+    q(sql`SELECT COALESCE(SUM(n), 0) n FROM daily_metrics WHERE metric = 'level_start' AND day >= DATE_FORMAT(CURDATE() - INTERVAL 30 DAY, '%Y-%m-%d')`),
+    q(sql`SELECT act_key k, COUNT(*) n, AVG(score) avg FROM events WHERE type = 'activity' AND topic_id = ${LEVEL_TOPIC} AND created_at >= NOW() - INTERVAL 30 DAY GROUP BY act_key`)
   ]);
 
   const v = new Map(views.map((r) => [String(r.path).replace('/okuma/', ''), r]));
@@ -68,6 +73,10 @@ export async function learningStats() {
     words: wordErr.map((r) => ({ kind: String(r.k), topic: String(r.t), label: String(r.label), attempts: num(r.attempts), wrong: num(r.attempts) - num(r.correct) })),
     practice: Object.fromEntries(practice.map((r) => [String(r.k), { n: num(r.n), avg: num(r.avg), people: num(r.people) }])) as Record<string, { n: number; avg: number; people: number }>,
     classes: { classes: num(cls.classes), teachers: num(cls.teachers), members: num(cls.members), students: num(cls.students), tasks: num(cls.tasks), posts: num(cls.posts), new30: num(cls.new30) },
+    level: {
+      opened: num(lvOpen.people), started: num(lvStart.n), done: lvDone.reduce((a, r) => a + num(r.n), 0),
+      results: LEVELS.map((l) => ({ level: l, n: num(lvDone.find((r) => r.k === l)?.n) }))
+    },
     topClasses: topClasses.map((r) => ({ id: num(r.id), name: String(r.name), owner: String(r.owner), members: num(r.members), tasks: num(r.tasks), xp: num(r.xp) })),
     league: { week, people: num(lg.people), xp: num(lg.xp), lastPeople: num(lgLast.people), lastXp: num(lgLast.xp), top: topLeague.map((r) => ({ id: num(r.id), name: String(r.name), hidden: !!num(r.hidden), xp: num(r.xp) })) },
     push: { subs: num(push.subs), users: num(push.users), kinds: Object.fromEntries(pushKinds.map((r) => [String(r.kind), num(r.n)])), sends: Object.fromEntries(pushSends.map((r) => [String(r.kind), num(r.n)])) as Record<string, number> }

@@ -16,3 +16,6 @@ export const levelRank = (l: string) => {
   const i = LEVELS.indexOf(l as Level);
   return i < 0 ? LEVELS.length : i;
 };
+
+/** Seviye testinin istatistik kayıtlarındaki konu adı (events) */
+export const LEVEL_TOPIC = 'seviye-testi';
