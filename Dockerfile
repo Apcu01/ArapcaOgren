@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
-# Node sürümü sabit: package.json "engines" ile aynı (21 Ekim 2026 güvenlik yamalı sürüm)
-FROM node:24.22.1-bookworm-slim AS base
+# Node sürümü sabit: package.json "engines" ile aynı (9 Aralık 2026 güvenlik yamalı sürüm)
+FROM node:24.24.0-bookworm-slim AS base
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 
