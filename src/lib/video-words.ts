@@ -23,7 +23,7 @@ const w = (ar: string, tl: string, tr: string): VideoWord => ({ ar, tl, tr });
 const at = (day: string, hour: 13 | 20) => `${day}T${hour}:00:00+03:00`;
 const ALPHABET = { href: '/alfabe', label: 'Bütün harfleri öğren' };
 
-/** Çıkış sırasıyla, eskiden yeniye */
+/** Çıkış sırasıyla, eskiden yeniye. Her gün 13.00'te bir kelime videosu, 20.00'de bir zil bölümü */
 export const VIDEO_WORDS: VideoEntry[] = [
   { id: 'nar', on: at('2026-12-25', 13), title: 'Lokantada "nar!" diye bağırdı', heard: 'nar (meyve)', words: [w('نَار', 'nâr', 'ateş'), w('رُمَّان', 'rummân', 'nar')] },
   { id: 'kum', on: at('2026-12-26', 13), title: 'Plajda "kum!" diye bağırdılar', heard: 'kum', words: [w('قُمْ', 'kum', 'kalk'), w('رَمْل', 'reml', 'kum')] },
@@ -41,20 +41,22 @@ export const VIDEO_WORDS: VideoEntry[] = [
   { id: 'yemin', on: at('2027-01-01', 13), title: 'Navigasyon "yemîn" dedi', heard: 'yemin', words: [w('يَمِين', 'yemîn', 'sağ'), w('يَسَار', 'yesâr', 'sol')] },
   { id: 'siparis', on: at('2027-01-01', 20), title: 'Arapça kelime söylemeden sipariş ver', words: [w('مَرْحَبًا', 'merhaben', 'merhaba'), w('قَهْوَة', 'kahve', 'kahve'), w('عَجَبًا', '‘aceben', 'acaba'), w('كَبَاب', 'kebâb', 'kebap'), w('حِسَاب', 'hisâb', 'hesap'), w('عَافِيَة', '‘âfiye', 'sağlık (afiyet)')] },
   { id: 'kayip-p', on: at('2027-01-02', 13), title: 'Arapçada P harfi yok', words: [w('بُرْتُقَال', 'burtukâl', 'portakal'), w('بَطَاطِس', 'batâtıs', 'patates'), w('بَنْطَلُون', 'bantalûn', 'pantolon')] },
-  { id: 'ene', on: at('2027-01-02', 20), title: 'Kapıdaki "ene!" dedi', heard: 'ana', words: [w('أَنَا', 'ene', 'ben'), w('أُمّ', 'umm', 'anne')] },
-  { id: 'dort-harf', on: at('2027-01-03', 13), title: 'Dört harf, 20 saniye', words: [], note: '{{ب}} be, {{ت}} te, {{ث}} se, {{ن}} nun: gövdeleri benzer, noktaları ayırır.', link: ALPHABET },
-  { id: 'ebi', on: at('2027-01-03', 20), title: 'Kayıp çocuk "ebî!" dedi', heard: 'abi', words: [w('أَبِي', 'ebî', 'babam'), w('أَخِي', 'ahî', 'kardeşim')] },
-  { id: 'dayf', on: at('2027-01-04', 13), title: 'Misafirlikte "dayf!" dediler', heard: 'zayıf', words: [w('ضَيْف', 'dayf', 'misafir'), w('كُلْ', 'kul', 'ye'), w('حَلْوَى', 'halvâ', 'tatlı')] },
-  { id: 'ayn', on: at('2027-01-04', 20), title: 'Ayn belgeseli', words: [w('عَقْل', '‘akl', 'akıl'), w('شِعْر', 'şi‘r', 'şiir'), w('جَامِع', 'câmi‘', 'cami')], link: ALPHABET },
-  { id: 'fulus', on: at('2027-01-05', 13), title: 'Kasiyer "fulûs!" dedi', heard: 'polis', words: [w('فُلُوس', 'fulûs', 'para'), w('شُرْطَة', 'şurta', 'polis')] },
-  { id: 'zehr', on: at('2027-01-05', 20), title: 'Çayına "zehr" koydular', heard: 'zehir', words: [w('زَهْر', 'zehr', 'çiçek'), w('سُمّ', 'summ', 'zehir')] },
-  { id: 'mase', on: at('2027-01-06', 13), title: 'Kral "mâse" verdi', heard: 'masa', words: [w('مَاسَة', 'mâse', 'elmas'), w('طَاوِلَة', 'tâvile', 'masa')] },
-  { id: 'kok', on: at('2027-01-06', 20), title: 'Üç harften beş kelime', words: [w('كِتَاب', 'kitâb', 'kitap'), w('كَاتِب', 'kâtib', 'yazar'), w('مَكْتُوب', 'mektûb', 'yazılmış, mektup'), w('مَكْتَب', 'mekteb', 'büro, çalışma masası')] },
-  { id: 'musaade', on: at('2027-01-07', 13), title: '"Musâade!" diye bağırdı', heard: 'müsaade', words: [w('مُسَاعَدَة', 'musâ‘ade', 'yardım')] },
-  { id: 'sehl', on: at('2027-01-07', 20), title: 'Hoca "sınav sehl" dedi', heard: 'sahil', words: [w('سَهْل', 'sehl', 'kolay'), w('صَعْب', 'sa‘b', 'zor')] },
-  { id: 'mumtaz', on: at('2027-01-08', 13), title: 'Kâğıtta "mümtâz" yazıyordu', heard: 'Mümtaz', words: [w('مُمْتَاز', 'mumtâz', 'mükemmel')] },
-  { id: 'sagir', on: at('2027-01-08', 20), title: 'Mağazada "sağîr!" dediler', heard: 'sağır', words: [w('صَغِير', 'sağîr', 'küçük'), w('كَبِير', 'kebîr', 'büyük')] },
-  { id: 'teal', on: at('2027-01-09', 13), title: 'Pazarcı "teâl!" dedi', heard: 'al', words: [w('تَعَالَ', 'te‘âle', 'gel'), w('خُذْ', 'huz', 'al')] }
+  { id: 'kiz-isteme', on: at('2027-01-02', 20), title: 'Arapça kelimeye bir kaşık tuz', words: [w('مُهَنْدِس', 'muhendis', 'mühendis'), w('مَعَاش', 'ma‘âş', 'geçim, maaş'), w('كِرَاء', "kirâ'", 'kira'), w('سَبَب', 'sebeb', 'sebep'), w('زِيَارَة', 'ziyâra', 'ziyaret'), w('مَعْلُوم', 'ma‘lûm', 'bilinen (malum)'), w('خَيْر', 'hayr', 'iyilik (hayır)')] },
+  { id: 'ene', on: at('2027-01-03', 13), title: 'Kapıdaki "ene!" dedi', heard: 'ana', words: [w('أَنَا', 'ene', 'ben'), w('أُمّ', 'umm', 'anne')] },
+  { id: 'berber', on: at('2027-01-03', 20), title: 'Arapça kelime söyleyen kel kalır', words: [w('خَفِيف', 'hafîf', 'hafif'), w('مِقَصّ', 'mikass', 'makas'), w('صِفْر', 'sıfr', 'sıfır'), w('أَمَان', 'emân', 'güven (aman)'), w('إِمْدَاد', 'imdâd', 'yardım gönderme (imdat)'), w('سَاعَة', 'sâ‘a', 'saat'), w('شَيْء', "şey'", 'şey'), w('صِحَّة', 'sıhha', 'sağlık (sıhhat)')] },
+  { id: 'dort-harf', on: at('2027-01-04', 13), title: 'Dört harf, 20 saniye', words: [], note: '{{ب}} be, {{ت}} te, {{ث}} se, {{ن}} nun: gövdeleri benzer, noktaları ayırır.', link: ALPHABET },
+  { id: 'ebi', on: at('2027-01-05', 13), title: 'Kayıp çocuk "ebî!" dedi', heard: 'abi', words: [w('أَبِي', 'ebî', 'babam'), w('أَخِي', 'ahî', 'kardeşim')] },
+  { id: 'dayf', on: at('2027-01-06', 13), title: 'Misafirlikte "dayf!" dediler', heard: 'zayıf', words: [w('ضَيْف', 'dayf', 'misafir'), w('كُلْ', 'kul', 'ye'), w('حَلْوَى', 'halvâ', 'tatlı')] },
+  { id: 'ayn', on: at('2027-01-07', 13), title: 'Ayn belgeseli', words: [w('عَقْل', '‘akl', 'akıl'), w('شِعْر', 'şi‘r', 'şiir'), w('جَامِع', 'câmi‘', 'cami')], link: ALPHABET },
+  { id: 'fulus', on: at('2027-01-08', 13), title: 'Kasiyer "fulûs!" dedi', heard: 'polis', words: [w('فُلُوس', 'fulûs', 'para'), w('شُرْطَة', 'şurta', 'polis')] },
+  { id: 'zehr', on: at('2027-01-09', 13), title: 'Çayına "zehr" koydular', heard: 'zehir', words: [w('زَهْر', 'zehr', 'çiçek'), w('سُمّ', 'summ', 'zehir')] },
+  { id: 'mase', on: at('2027-01-10', 13), title: 'Kral "mâse" verdi', heard: 'masa', words: [w('مَاسَة', 'mâse', 'elmas'), w('طَاوِلَة', 'tâvile', 'masa')] },
+  { id: 'kok', on: at('2027-01-11', 13), title: 'Üç harften beş kelime', words: [w('كِتَاب', 'kitâb', 'kitap'), w('كَاتِب', 'kâtib', 'yazar'), w('مَكْتُوب', 'mektûb', 'yazılmış, mektup'), w('مَكْتَب', 'mekteb', 'büro, çalışma masası')] },
+  { id: 'musaade', on: at('2027-01-12', 13), title: '"Musâade!" diye bağırdı', heard: 'müsaade', words: [w('مُسَاعَدَة', 'musâ‘ade', 'yardım')] },
+  { id: 'sehl', on: at('2027-01-13', 13), title: 'Hoca "sınav sehl" dedi', heard: 'sahil', words: [w('سَهْل', 'sehl', 'kolay'), w('صَعْب', 'sa‘b', 'zor')] },
+  { id: 'mumtaz', on: at('2027-01-14', 13), title: 'Kâğıtta "mümtâz" yazıyordu', heard: 'Mümtaz', words: [w('مُمْتَاز', 'mumtâz', 'mükemmel')] },
+  { id: 'sagir', on: at('2027-01-15', 13), title: 'Mağazada "sağîr!" dediler', heard: 'sağır', words: [w('صَغِير', 'sağîr', 'küçük'), w('كَبِير', 'kebîr', 'büyük')] },
+  { id: 'teal', on: at('2027-01-16', 13), title: 'Pazarcı "teâl!" dedi', heard: 'al', words: [w('تَعَالَ', 'te‘âle', 'gel'), w('خُذْ', 'huz', 'al')] }
 ];
 
 /** Sayfa ve Cloudflare kopyası birer saat eski olabilir: video çıktığında kelimesi hazır dursun */
