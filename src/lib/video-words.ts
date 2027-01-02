@@ -67,7 +67,9 @@ export const VIDEO_WORDS: VideoEntry[] = [
   { id: 'mumtaz', on: at('2027-01-14', 13), title: 'Kâğıtta "mümtâz" yazıyordu', heard: 'Mümtaz', words: [w('مُمْتَاز', 'mumtâz', 'mükemmel')] },
   { id: 'mahkeme', on: at('2027-01-14', 20), title: 'Arapça kelimeye bir yıl', words: [w('مَعْصُوم', 'ma‘sûm', 'günahsız (masum)'), w('شَاهِد', 'şâhid', 'şahit, tanık'), w('دَلِيل', 'delîl', 'delil, kanıt'), w('اِعْتِرَاض', 'i‘tirâd', 'itiraz'), w('اِفْتِرَاء', "iftirâ'", 'iftira'), w('مَحْكَمَة', 'mahkeme', 'mahkeme')] },
   { id: 'sagir', on: at('2027-01-15', 13), title: 'Mağazada "sağîr!" dediler', heard: 'sağır', words: [w('صَغِير', 'sağîr', 'küçük'), w('كَبِير', 'kebîr', 'büyük')] },
-  { id: 'teal', on: at('2027-01-16', 13), title: 'Pazarcı "teâl!" dedi', heard: 'al', words: [w('تَعَالَ', 'te‘âle', 'gel'), w('خُذْ', 'huz', 'al')] }
+  { id: 'ucak', on: at('2027-01-15', 20), title: 'Arapça kelimeye bir kemer', words: [w('بَطَّانِيَّة', 'battâniyye', 'battaniye'), w('هَيَجَان', 'heyecân', 'coşma (heyecan)'), w('قَلْب', 'kalb', 'kalp'), w('جَسَارَة', 'cesâra', 'cesaret'), w('مَتَانَة', 'metâne', 'sağlamlık (metanet)'), w('مُمْكِن', 'mumkin', 'mümkün')] },
+  { id: 'teal', on: at('2027-01-16', 13), title: 'Pazarcı "teâl!" dedi', heard: 'al', words: [w('تَعَالَ', 'te‘âle', 'gel'), w('خُذْ', 'huz', 'al')] },
+  { id: 'hali-saha', on: at('2027-01-16', 20), title: 'Arapça kelimeye bir gol', words: [w('قَلْعَة', 'kal‘a', 'kale'), w('حَكَم', 'hakem', 'hakem'), w('حَقّ', 'hakk', 'hak, gerçek'), w('هُجُوم', 'hucûm', 'hücum, saldırı'), w('مُدَافَعَة', 'mudâfa‘a', 'müdafaa, savunma'), w('إِبْطَال', 'ibtâl', 'iptal')] }
 ];
 
 /** Sayfa ve Cloudflare kopyası birer saat eski olabilir: video çıktığında kelimesi hazır dursun */
